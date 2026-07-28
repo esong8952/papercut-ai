@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>乐清细纹刻纸 · AR 体验</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/gsap.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+/* ================================================================
+   乐清细纹刻纸 AR 体验页 — 3D 纹样展示 + 相机 AR
+   ================================================================ */
+:root {
+  --bg: #faf7f2; --bg-2: #f0ebe3; --bg-card: #ffffff;
+  --ink: #2c2420; --ink-2: #5a4e44; --ink-3: #8b7d6e; --ink-4: #c4b8a8;
+  --gold: #b8956a; --gold-l: #d4b078; --gold-d: #8e7048;
+  --red: #c73e3a; --red-dk: #a52e2a; --red-deep: #7d201c; --red-br: #e04a46;
+  --sep: rgba(44,36,32,.08); --shadow: 0 8px 36px rgba(44,36,32,.08);
+  --font-cn: "Source Han Serif CN","Noto Serif CJK SC","STSong","SimSun",serif;
+  --font-en: "Cormorant Garamond","Playfair Display","Georgia",serif;
+  --ease-out: cubic-bezier(.22,1,.36,1);
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-cn); background: var(--bg); color: var(--ink);
+  -webkit-font-smoothing: antialiased; user-select: none;
+}
+
+/* --- Header --- */
+.hdr {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 56px;
+  background: linear-gradient(180deg, var(--red-dk), var(--red-deep));
+  display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+  box-shadow: 0 2px 16px rgba(125,32,28,.15);
+}
+.hdr-logo { display: flex; align-items: baseline; gap: 12px; }
+.hdr-logo .cn { font-size: 18px; font-weight: 700; color: var(--gold-l); letter-spacing: 4px; }
+.hdr-logo .en {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--gold-d); letter-spacing: 2px; font-style: italic;
+}
+.hdr-nav { display: flex; gap: 4px; }
+.hdr-nav .nv {
+  padding: 6px 14px; border-radius: 4px; font-size: 12px; color: var(--gold-d);
+  cursor: pointer; transition: all .3s var(--ease-out); letter-spacing: 2px;
+  border: 1px solid transparent;
+}
+.hdr-nav .nv:hover { color: var(--gold-l); background: rgba(255,255,255,.06); }
+.hdr-nav .nv.on { color: var(--bg); background: var(--gold-d); border-color: var(--gold); font-weight: 600; }
+
+/* --- Main Layout --- */
+.main { padding-top: 56px; height: 100vh; display: flex; }
+
+/* --- Left: 3D Viewer --- */
+.viewer {
+  flex: 1; position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, var(--bg-2) 0%, var(--bg) 70%);
+}
+.viewer canvas { display: block; width: 100%; height: 100%; }
+.viewer-overlay {
+  position: absolute; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10;
+}
+.vo-btn {
+  padding: 7px 14px; font-size: 11px; letter-spacing: 2px;
+  border: 1px solid var(--sep); color: var(--ink-3); background: rgba(255,255,255,.85);
+  backdrop-filter: blur(8px); cursor: pointer; transition: all .3s var(--ease-out);
+  border-radius: 4px; font-family: var(--font-cn);
+}
+.vo-btn:hover { color: var(--gold); border-color: var(--gold-d); background: rgba(255,255,255,.95); }
+.vo-btn.on { color: var(--bg); background: var(--gold-d); border-color: var(--gold); }
+
+/* Camera toggle */
+.cam-toggle {
+  position: absolute; bottom: 16px; left: 16px; z-index: 10;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; background: rgba(255,255,255,.85); backdrop-filter: blur(8px);
+  border: 1px solid var(--sep); border-radius: 20px; cursor: pointer;
+  font-size: 11px; color: var(--ink-3); letter-spacing: 2px; transition: all .3s;
+}
+.cam-toggle:hover { background: rgba(255,255,255,.95); color: var(--gold); }
+.cam-toggle.on { background: var(--gold-d); color: var(--bg); border-color: var(--gold); }
+.cam-toggle svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+/* Info badge */
+.info-badge {
+  position: absolute; bottom: 16px; right: 16px; z-index: 10;
+  padding: 10px 18px; background: rgba(255,255,255,.85); backdrop-filter: blur(8px);
+  border: 1px solid var(--sep); border-radius: 4px; text-align: right; max-width: 220px;
+}
+.info-badge .t { font-size: 16px; color: var(--gold-l); letter-spacing: 3px; font-weight: 600; }
+.info-badge .d { font-size: 11px; color: var(--ink-3); margin-top: 6px; line-height: 1.8; letter-spacing: 1px; }
+.info-badge .cat {
+  display: inline-block; margin-top: 6px; padding: 2px 8px;
+  border: 1px solid var(--sep); font-size: 9px; color: var(--gold-d); letter-spacing: 2px; border-radius: 2px;
+}
+
+/* Camera video */
+.cam-video {
+  position: absolute; inset: 0; z-index: -1; object-fit: cover;
+  width: 100%; height: 100%; opacity: 0; transition: opacity .5s;
+}
+.cam-video.on { opacity: 1; }
+
+/* Loading */
+.loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); z-index: 50; transition: opacity .6s ease; pointer-events: all;
+}
+.loading.done { opacity: 0; pointer-events: none; visibility: hidden; }
+.loading-inner { text-align: center; }
+.loading-inner .spinner {
+  width: 36px; height: 36px; border: 2px solid var(--sep); border-top-color: var(--gold);
+  border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 12px;
+}
+.loading-inner p { font-size: 12px; color: var(--ink-3); letter-spacing: 2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- Right: Pattern Selector --- */
+.sidebar {
+  width: 280px; background: var(--bg-card); border-left: 1px solid var(--sep);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sb-head {
+  padding: 20px 20px 16px; border-bottom: 1px solid var(--sep);
+}
+.sb-head .tag {
+  font-family: var(--font-en); font-size: 10px; font-weight: 300;
+  color: var(--ink-4); letter-spacing: 4px; text-transform: uppercase; font-style: italic;
+}
+.sb-head h2 {
+  font-size: 18px; color: var(--gold-l); letter-spacing: 6px; margin-top: 8px; font-weight: 600;
+}
+.sb-filters {
+  display: flex; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--sep); flex-wrap: wrap;
+}
+.sb-flt {
+  padding: 4px 10px; font-size: 11px; letter-spacing: 1px;
+  border: 1px solid var(--sep); color: var(--ink-3); background: transparent;
+  cursor: pointer; transition: all .25s; font-family: var(--font-cn); border-radius: 2px;
+}
+.sb-flt:hover { color: var(--gold); border-color: var(--gold-d); }
+.sb-flt.on { color: var(--bg); background: var(--gold-d); border-color: var(--gold); }
+.sb-list { flex: 1; overflow-y: auto; padding: 12px; }
+.sb-list::-webkit-scrollbar { width: 4px; }
+.sb-list::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 2px; }
+.sb-item {
+  padding: 12px; margin-bottom: 8px; border: 1px solid var(--sep); border-radius: 4px;
+  cursor: pointer; transition: all .3s var(--ease-out); display: flex; gap: 12px; align-items: center;
+}
+.sb-item:hover { border-color: rgba(212,175,106,.2); background: #faf5ed; transform: translateX(-2px); }
+.sb-item.on { border-color: var(--gold); background: #faf5ed; box-shadow: 0 0 24px rgba(184,149,106,.12); }
+.sb-item .preview {
+  width: 56px; height: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); border: 1px solid var(--sep); border-radius: 2px; overflow: hidden;
+}
+.sb-item .preview svg { width: 48px; height: 48px; }
+.sb-item .meta h4 { font-size: 13px; color: var(--gold-l); letter-spacing: 2px; }
+.sb-item .meta .row { display: flex; gap: 6px; margin-top: 4px; }
+.sb-item .meta .badge {
+  font-size: 9px; color: var(--ink-3); letter-spacing: 1px;
+  padding: 1px 5px; border: 1px solid var(--sep); border-radius: 2px;
+}
+
+/* --- Annotation tooltip --- */
+.annotation {
+  position: absolute; z-index: 20; pointer-events: none;
+  padding: 12px 16px; background: rgba(44,36,32,.92); color: #f0ebe3;
+  border-radius: 4px; max-width: 240px; opacity: 0; transition: opacity .3s;
+  backdrop-filter: blur(4px);
+}
+.annotation.vis { opacity: 1; }
+.annotation h4 { font-size: 13px; color: var(--gold-l); letter-spacing: 2px; margin-bottom: 6px; }
+.annotation p { font-size: 11px; line-height: 1.8; letter-spacing: 1px; color: #c4b8a8; }
+.annotation .sem { margin-top: 6px; font-size: 10px; color: var(--gold); letter-spacing: 1px; }
+
+/* --- Responsive --- */
+@media (max-width: 900px) {
+  .main { flex-direction: column-reverse; }
+  .sidebar { width: 100%; height: 180px; border-left: none; border-top: 1px solid var(--sep); }
+  .sb-head { padding: 10px 16px 8px; }
+  .sb-head h2 { font-size: 14px; letter-spacing: 4px; margin-top: 4px; }
+  .sb-list { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding: 8px 12px; }
+  .sb-item { flex-direction: column; min-width: 100px; padding: 8px; margin-bottom: 0; }
+  .sb-item .preview { width: 48px; height: 48px; }
+  .sb-filters { padding: 8px 12px; }
+  .info-badge { max-width: 160px; }
+  .info-badge .t { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hdr">
+    <div class="hdr-logo">
+      <span class="cn">乐清细纹刻纸</span>
+      <span class="en">AR Experience</span>
+    </div>
+    <div class="hdr-nav">
+      <div class="nv" :class="{on: mode==='3d'}" @click="setMode('3d')">3D 展示</div>
+      <div class="nv" :class="{on: mode==='ar'}" @click="setMode('ar')">相机 AR</div>
+      <div class="nv" :class="{on: mode==='explode'}" @click="setMode('explode')">层级解构</div>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="viewer" ref="elViewer">
+      <video class="cam-video" :class="{on: mode==='ar' && camOn}" ref="elVideo" autoplay playsinline muted></video>
+      <div class="loading" :class="{done: !loading}">
+        <div class="loading-inner"><div class="spinner"></div><p>加载 3D 引擎...</p></div>
+      </div>
+      <div class="viewer-overlay">
+        <button class="vo-btn" :class="{on: autoRotate}" @click="autoRotate=!autoRotate">自动旋转</button>
+        <button class="vo-btn" :class="{on: showWireframe}" @click="toggleWireframe">线框模式</button>
+        <button class="vo-btn" :class="{on: animating}" @click="playCarving">刻制动画</button>
+      </div>
+      <div class="cam-toggle" :class="{on: camOn}" @click="toggleCamera">
+        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        {{ camOn ? '关闭相机' : '开启相机' }}
+      </div>
+      <div class="info-badge">
+        <div class="t">{{ curPattern.name }}</div>
+        <div class="d">{{ curPattern.desc }}</div>
+        <div class="cat">{{ curPattern.cat }} · {{ curPattern.comp }}</div>
+      </div>
+      <div class="annotation" :class="{vis: annotation.vis}" :style="annotation.pos">
+        <h4>{{ annotation.title }}</h4>
+        <p>{{ annotation.text }}</p>
+        <div class="sem">{{ annotation.sem }}</div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="sb-head">
+        <span class="tag">Pattern · 3D Viewer</span>
+        <h2>纹样展示</h2>
+      </div>
+      <div class="sb-filters">
+        <button class="sb-flt" :class="{on: filter==='all'}" @click="filter='all'">全部</button>
+        <button class="sb-flt" v-for="c in cats" :key="c" :class="{on: filter===c}" @click="filter=c">{{ c }}</button>
+      </div>
+      <div class="sb-list">
+        <div class="sb-item" v-for="p in filtered" :key="p.name" :class="{on: curPattern===p}" @click="selectPattern(p)">
+          <div class="preview" v-html="p.svg120"></div>
+          <div class="meta">
+            <h4>{{ p.name }}</h4>
+            <div class="row">
+              <span class="badge">{{ p.cat }}</span>
+              <span class="badge">{{ p.comp }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const { createApp, ref, computed, watch, onMounted, nextTick } = Vue;
+
+/* ====================== PATTERN DATA (from v4) ====================== */
+const RED = '#c73e3a', GREEN = '#2a6e4a', GOLD = '#b8956a', BLUE = '#5a98b5';
+const mk120 = inner => `<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/>${inner}</svg>`;
+
+const PATTERNS = [
+  { name:'牡丹纹', cat:'花鸟', comp:'放射式', desc:'花中之王，寓意富贵荣华。多层花瓣以同心放射排列。',
+    sem:'富贵荣华·花中之王',
+    svg400: `<g transform="translate(200,200)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-72" rx="20" ry="42" fill="none" stroke="${RED}" stroke-width="1.2" transform="rotate(${a})"/><ellipse cx="0" cy="-72" rx="10" ry="30" fill="none" stroke="${RED}" stroke-width=".6" transform="rotate(${a})"/>`).join('')}${[22,67,112,157,202,247,292,337].map(a=>`<ellipse cx="0" cy="-48" rx="14" ry="28" fill="none" stroke="${RED}" stroke-width="1" transform="rotate(${a})"/>`).join('')}${[0,60,120,180,240,300].map(a=>`<ellipse cx="0" cy="-26" rx="9" ry="16" fill="none" stroke="${RED}" stroke-width="1" transform="rotate(${a})"/>`).join('')}<circle r="10" fill="${RED}"/><circle r="5" fill="#fff"/></g>`,
+    svg120: mk120(`<g transform="translate(60,60)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-22" rx="7" ry="14" fill="none" stroke="${RED}" stroke-width="1" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="${RED}"/></g>`) },
+  { name:'龙凤呈祥', cat:'吉祥', comp:'放射式', desc:'龙凤和鸣，祥瑞之兆。同心圆搭配放射状花纹，彰显对称美学。',
+    sem:'龙凤呈祥·阴阳和合',
+    svg400: `<circle cx="200" cy="200" r="175" fill="none" stroke="${RED}" stroke-width="2"/><circle cx="200" cy="200" r="155" fill="none" stroke="${RED}" stroke-width="1" stroke-dasharray="8,6"/><circle cx="200" cy="200" r="130" fill="none" stroke="${RED}" stroke-width="1.5"/><g transform="translate(200,200)">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="${RED}" stroke-width="1.2" transform="rotate(${a})"/><circle cx="0" cy="-95" r="4" fill="none" stroke="${RED}" stroke-width="1" transform="rotate(${a})"/>`).join('')}</g><circle cx="200" cy="200" r="42" fill="none" stroke="${RED}" stroke-width="2"/><circle cx="200" cy="200" r="16" fill="${RED}"/><circle cx="200" cy="200" r="8" fill="#fff"/>`,
+    svg120: mk120(`<circle cx="60" cy="60" r="50" fill="none" stroke="${RED}" stroke-width="1.5"/><circle cx="60" cy="60" r="35" fill="none" stroke="${RED}" stroke-width=".8" stroke-dasharray="4,3"/><circle cx="60" cy="60" r="8" fill="${RED}"/><circle cx="60" cy="60" r="4" fill="#fff"/>`) },
+  { name:'万字连环', cat:'几何', comp:'适合纹样', desc:'万字纹与连环套叠，寓意万事如意、绵延不绝。纯几何构图。',
+    sem:'万事如意·绵延不绝',
+    svg400: `<rect x="60" y="60" width="280" height="280" fill="none" stroke="${RED}" stroke-width="1.5"/><rect x="80" y="80" width="240" height="240" fill="none" stroke="${RED}" stroke-width="1"/>${(()=>{let s='';for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x=100+i*50,y=100+j*50;s+=`<g transform="translate(${x},${y})"><path d="M-8,-8 L8,-8 L8,0 L0,0 L0,8 L-8,8 Z" fill="none" stroke="${RED}" stroke-width="1"/><circle r="3" fill="none" stroke="${RED}" stroke-width=".6"/></g>`;}return s;})()}<circle cx="200" cy="200" r="60" fill="none" stroke="${RED}" stroke-width="1"/><path d="M180,200 L200,180 L220,200 L200,220 Z" fill="none" stroke="${RED}" stroke-width="1.2"/>`,
+    svg120: mk120(`<rect x="14" y="14" width="92" height="92" fill="none" stroke="${RED}" stroke-width="1.2"/><path d="M40,40 L80,40 L80,56 L56,56 L56,80 L40,80 Z" fill="none" stroke="${RED}" stroke-width="1"/><circle cx="60" cy="60" r="12" fill="none" stroke="${RED}" stroke-width=".8"/>`) },
+  { name:'蝴蝶纹', cat:'花鸟', comp:'对称式', desc:'蝶谐音"耋"，寓意长寿。翅膀镂空技法是刻纸的典型特征。',
+    sem:'长寿吉祥·玲珑剔透',
+    svg400: `<g transform="translate(200,180) scale(3.2)"><ellipse cx="-11" cy="-5" rx="13" ry="9" fill="none" stroke="${RED}" stroke-width=".7"/><ellipse cx="11" cy="-5" rx="13" ry="9" fill="none" stroke="${RED}" stroke-width=".7"/><ellipse cx="-7" cy="7" rx="8" ry="5" fill="none" stroke="${RED}" stroke-width=".5"/><ellipse cx="7" cy="7" rx="8" ry="5" fill="none" stroke="${RED}" stroke-width=".5"/><line x1="0" y1="-14" x2="0" y2="12" stroke="${RED}" stroke-width=".6"/><circle cx="-11" cy="-5" r="4.5" fill="none" stroke="${RED}" stroke-width=".3"/><circle cx="11" cy="-5" r="4.5" fill="none" stroke="${RED}" stroke-width=".3"/><circle cx="-11" cy="-5" r="2" fill="none" stroke="${RED}" stroke-width=".3"/><circle cx="11" cy="-5" r="2" fill="none" stroke="${RED}" stroke-width=".3"/></g>`,
+    svg120: mk120(`<g transform="translate(60,55) scale(1.8)"><ellipse cx="-8" cy="-4" rx="10" ry="7" fill="none" stroke="${RED}" stroke-width=".8"/><ellipse cx="8" cy="-4" rx="10" ry="7" fill="none" stroke="${RED}" stroke-width=".8"/><ellipse cx="-5" cy="5" rx="6" ry="4" fill="none" stroke="${RED}" stroke-width=".5"/><ellipse cx="5" cy="5" rx="6" ry="4" fill="none" stroke="${RED}" stroke-width=".5"/><line x1="0" y1="-10" x2="0" y2="8" stroke="${RED}" stroke-width=".6"/></g>`) },
+  { name:'双鱼纹', cat:'花鸟', comp:'对称式', desc:'鱼谐音"余"，寓意年年有余。双鱼对称布局，灵动活泼。',
+    sem:'年年有余·生生不息',
+    svg400: `<g transform="translate(140,200) scale(2.8)"><ellipse rx="36" ry="15" fill="none" stroke="${RED}" stroke-width="1"/><polygon points="33,-13 52,0 33,13" fill="none" stroke="${RED}" stroke-width="1"/><circle cx="-20" cy="-4" r="2.5" fill="${RED}"/><path d="M-12,-7 Q0,-13 12,-7" fill="none" stroke="${RED}" stroke-width=".8"/><path d="M-10,5 Q0,0 10,5" fill="none" stroke="${RED}" stroke-width=".8"/></g><g transform="translate(260,200) scale(-2.8,2.8)"><ellipse rx="36" ry="15" fill="none" stroke="${RED}" stroke-width="1"/><polygon points="33,-13 52,0 33,13" fill="none" stroke="${RED}" stroke-width="1"/><circle cx="-20" cy="-4" r="2.5" fill="${RED}"/><path d="M-12,-7 Q0,-13 12,-7" fill="none" stroke="${RED}" stroke-width=".8"/><path d="M-10,5 Q0,0 10,5" fill="none" stroke="${RED}" stroke-width=".8"/></g>`,
+    svg120: mk120(`<g transform="translate(38,60) scale(1.3)"><ellipse rx="18" ry="8" fill="none" stroke="${RED}" stroke-width="1"/><polygon points="16,-7 26,0 16,7" fill="none" stroke="${RED}" stroke-width="1"/><circle cx="-10" cy="-2" r="1.5" fill="${RED}"/></g><g transform="translate(82,60) scale(-1.3,1.3)"><ellipse rx="18" ry="8" fill="none" stroke="${RED}" stroke-width="1"/><polygon points="16,-7 26,0 16,7" fill="none" stroke="${RED}" stroke-width="1"/><circle cx="-10" cy="-2" r="1.5" fill="${RED}"/></g>`) },
+  { name:'莲花纹', cat:'花鸟', comp:'放射式', desc:'出淤泥而不染，象征纯洁高雅。佛教文化中为圣花。',
+    sem:'纯洁高雅·佛门圣花',
+    svg400: `<g transform="translate(200,190)">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="0" cy="-80" rx="12" ry="40" fill="none" stroke="${GREEN}" stroke-width="1" transform="rotate(${a})"/>`).join('')}<circle r="18" fill="${GREEN}" opacity=".2"/><circle r="9" fill="${GREEN}"/></g><path d="M80,340 Q200,300 320,340" fill="none" stroke="${GREEN}" stroke-width="1.2"/>`,
+    svg120: mk120(`<g transform="translate(60,55)">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="0" cy="-22" rx="4" ry="14" fill="none" stroke="${GREEN}" stroke-width=".8" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="${GREEN}"/></g><path d="M20,90 Q60,80 100,90" fill="none" stroke="${GREEN}" stroke-width=".8"/>`) },
+  { name:'回纹', cat:'几何', comp:'连续纹样', desc:'回旋往复的几何纹样，源自青铜器装饰。寓意连绵不断。',
+    sem:'连绵不断·吉利深长',
+    svg400: (()=>{let s='';for(let i=0;i<4;i++)for(let j=0;j<4;j++)s+=`<g transform="translate(${80+i*65},${80+j*65})"><path d="M0,0 L50,0 L50,50 L14,50 L14,14 L36,14 L36,36" fill="none" stroke="${RED}" stroke-width="1.2"/></g>`;return s;})(),
+    svg120: mk120((()=>{let s='';for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=`<g transform="translate(${10+i*34},${10+j*34})"><path d="M0,0 L26,0 L26,26 L8,26 L8,8 L18,8 L18,18" fill="none" stroke="${RED}" stroke-width="1"/></g>`;return s;})()) },
+  { name:'如意纹', cat:'吉祥', comp:'对称式', desc:'如意形似灵芝云朵，寓意事事如意、心想事成。',
+    sem:'事事如意·心想事成',
+    svg400: `<g transform="translate(200,220)"><path d="M0,-120 Q-70,-70 -90,0 Q-50,40 0,20 Q50,40 90,0 Q70,-70 0,-120" fill="none" stroke="${RED}" stroke-width="1.5"/><path d="M0,-85 Q-42,-48 -56,0 Q-28,22 0,10 Q28,22 56,0 Q42,-48 0,-85" fill="none" stroke="${RED}" stroke-width="1"/><path d="M0,20 L0,140" stroke="${RED}" stroke-width="1.5"/><path d="M-28,140 Q0,160 28,140" fill="none" stroke="${RED}" stroke-width="1.2"/></g>`,
+    svg120: mk120(`<g transform="translate(60,65) scale(.4)"><path d="M0,-120 Q-70,-70 -90,0 Q-50,40 0,20 Q50,40 90,0 Q70,-70 0,-120" fill="none" stroke="${RED}" stroke-width="3"/><path d="M0,20 L0,140" stroke="${RED}" stroke-width="3"/><path d="M-28,140 Q0,160 28,140" fill="none" stroke="${RED}" stroke-width="2.5"/></g>`) }
+];
+
+/* ====================== VUE APP ====================== */
+createApp({
+  setup() {
+    const elViewer = ref(null), elVideo = ref(null);
+    const loading = ref(true);
+    const mode = ref('3d');
+    const filter = ref('all');
+    const cats = ['花鸟','吉祥','几何'];
+    const curPattern = ref(PATTERNS[0]);
+    const autoRotate = ref(true);
+    const showWireframe = ref(false);
+    const animating = ref(false);
+    const camOn = ref(false);
+    const annotation = ref({ vis: false, pos: {}, title: '', text: '', sem: '' });
+
+    const filtered = computed(() => {
+      if (filter.value === 'all') return PATTERNS;
+      return PATTERNS.filter(p => p.cat === filter.value);
+    });
+
+    /* ===== Three.js Scene ===== */
+    let renderer, scene, camera, controls, OrbitControlsRef;
+    let paperMesh = null, layerMeshes = [], paperGroup;
+    let clock, rafId;
+    OrbitControlsRef = OrbitControls;
+
+    function initThree() {
+      const container = elViewer.value;
+      const w = container.clientWidth, h = container.clientHeight;
+
+      // Renderer
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+      container.insertBefore(renderer.domElement, container.firstChild);
+
+      // Scene
+      scene = new THREE.Scene();
+
+      // Camera
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(0, 0, 5);
+
+      // Controls (orbit for 3D preview mode)
+      controls = new OrbitControlsRef(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 1.5;
+      controls.minDistance = 2;
+      controls.maxDistance = 12;
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xfff5e6, 0.5));
+      const keyLight = new THREE.DirectionalLight(0xffe8cc, 1.2);
+      keyLight.position.set(3, 4, 5);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      scene.add(keyLight);
+      const backLight = new THREE.DirectionalLight(0xfff0e0, 0.6);
+      backLight.position.set(0, 1, -4);
+      scene.add(backLight);
+      const rimLight = new THREE.PointLight(0xffd4a0, 0.4, 15);
+      rimLight.position.set(-4, 2, 0);
+      scene.add(rimLight);
+
+      // Shadow plane
+      const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(20, 20),
+        new THREE.ShadowMaterial({ opacity: 0.08 })
+      );
+      shadowPlane.receiveShadow = true;
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.y = -2.2;
+      scene.add(shadowPlane);
+
+      // Paper group
+      paperGroup = new THREE.Group();
+      scene.add(paperGroup);
+
+      // Build initial pattern
+      buildPattern(curPattern.value);
+
+      // Animate
+      clock = new THREE.Clock();
+      animate();
+
+      // Hide loading with delay for smooth transition
+      setTimeout(() => { loading.value = false; }, 300);
+    }
+
+    /* ===== Build 3D Pattern from SVG ===== */
+    function buildPattern(pattern) {
+      // Clear previous
+      while (paperGroup.children.length) paperGroup.remove(paperGroup.children[0]);
+      layerMeshes = [];
+
+      // Render SVG to canvas texture
+      const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#ffffff"/>${pattern.svg400}</svg>`;
+      const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas');
+        cv.width = 1024; cv.height = 1024;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 1024, 1024);
+        ctx.drawImage(img, 0, 0, 1024, 1024);
+        URL.revokeObjectURL(url);
+
+        const texture = new THREE.CanvasTexture(cv);
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+        // Main paper plane with SVG texture
+        const geo = new THREE.BoxGeometry(3, 3, 0.04);
+        const mat = new THREE.MeshStandardMaterial({
+          map: texture,
+          roughness: 0.85,
+          metalness: 0,
+          side: THREE.DoubleSide,
+        });
+        paperMesh = new THREE.Mesh(geo, mat);
+        paperMesh.castShadow = true;
+        paperMesh.receiveShadow = true;
+        paperGroup.add(paperMesh);
+
+        // Red tinted back side
+        const backGeo = new THREE.BoxGeometry(3.02, 3.02, 0.005);
+        const backMat = new THREE.MeshStandardMaterial({
+          color: 0xfaf5ed, roughness: 0.9, side: THREE.BackSide
+        });
+        const backMesh = new THREE.Mesh(backGeo, backMat);
+        backMesh.position.z = -0.025;
+        paperGroup.add(backMesh);
+
+        // Frame border
+        const frameGeo = new THREE.BoxGeometry(3.2, 3.2, 0.06);
+        const frameMat = new THREE.MeshStandardMaterial({
+          color: 0xe8e0d4, roughness: 0.7, metalness: 0.05
+        });
+        const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+        frameMesh.position.z = -0.04;
+        // Cut center hole (visual frame)
+        paperGroup.add(frameMesh);
+        // Re-order: frame behind paper
+        paperGroup.children.sort((a, b) => {
+          if (a === paperMesh) return -1;
+          if (a === frameMesh) return 1;
+          return 0;
+        });
+
+        // Entrance animation
+        gsap.fromTo(paperGroup.scale, { x: 0, y: 0, z: 0 },
+          { x: 1, y: 1, z: 1, duration: 0.8, ease: 'back.out(1.4)' });
+        gsap.fromTo(paperGroup.rotation, { y: -0.3 },
+          { y: 0, duration: 1, ease: 'power2.out' });
+
+        // Build layer meshes for explode mode
+        buildLayers(pattern);
+      };
+      img.src = url;
+    }
+
+    /* ===== Build layer groups for explode mode ===== */
+    function buildLayers(pattern) {
+      layerMeshes = [];
+      // Simulate layers: outer frame, middle frame, center motif
+      const layerColors = [0xc73e3a, 0xd04a46, 0xe05552];
+      for (let i = 0; i < 3; i++) {
+        const r = 1.4 - i * 0.3; // decreasing radius
+        const geo = new THREE.RingGeometry(r - 0.25, r, 64);
+        const mat = new THREE.MeshStandardMaterial({
+          color: layerColors[i % layerColors.length],
+          roughness: 0.85, metalness: 0, side: THREE.DoubleSide,
+          transparent: true, opacity: 0.9
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.z = 0;
+        mesh.visible = false;
+        layerMeshes.push(mesh);
+        paperGroup.add(mesh);
+      }
+    }
+
+    /* ===== Animation loop ===== */
+    function animate() {
+      rafId = requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      controls.autoRotate = autoRotate.value && mode.value !== 'explode';
+      controls.update();
+
+      // Explode mode: spread layers
+      if (mode.value === 'explode') {
+        layerMeshes.forEach((m, i) => {
+          m.visible = true;
+          if (paperMesh) paperMesh.material.opacity = 0.3;
+          const targetZ = (i - 1) * 0.8;
+          m.position.z += (targetZ - m.position.z) * 0.05;
+        });
+      } else {
+        layerMeshes.forEach(m => {
+          m.visible = false;
+          m.position.z += (0 - m.position.z) * 0.1;
+        });
+        if (paperMesh) paperMesh.material.opacity = 1;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ===== Carving animation (stroke-by-stroke reveal) ===== */
+    function playCarving() {
+      if (!paperMesh || animating.value) return;
+      animating.value = true;
+
+      // Re-render SVG with progressive stroke animation
+      const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#ffffff"/>${curPattern.value.svg400}</svg>`;
+      const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        // Animate: fade in the texture progressively
+        paperMesh.material.opacity = 0;
+        const cv = document.createElement('canvas');
+        cv.width = 1024; cv.height = 1024;
+        const ctx = cv.getContext('2d');
+
+        // Draw SVG to canvas, then animate opacity
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 1024, 1024);
+        ctx.drawImage(img, 0, 0, 1024, 1024);
+        const texture = new THREE.CanvasTexture(cv);
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        paperMesh.material.map = texture;
+        paperMesh.material.needsUpdate = true;
+        URL.revokeObjectURL(url);
+
+        // GSAP: scale + rotate + fade
+        const tl = gsap.timeline({
+          onComplete: () => { animating.value = false; }
+        });
+        tl.fromTo(paperGroup.scale, { x: 0.8, y: 0.8, z: 0.8 },
+            { x: 1, y: 1, z: 1, duration: 1.2, ease: 'power2.out' })
+          .fromTo(paperGroup.rotation, { z: -0.1 },
+            { z: 0, duration: 1.5, ease: 'power2.out' }, '<')
+          .fromTo(paperMesh.material, { opacity: 0 },
+            { opacity: 1, duration: 2, ease: 'power1.inOut' }, '<');
+      };
+      img.src = url;
+    }
+
+    /* ===== Wireframe toggle ===== */
+    function toggleWireframe() {
+      showWireframe.value = !showWireframe.value;
+      paperGroup.traverse(child => {
+        if (child.isMesh && child.material) {
+          child.material.wireframe = showWireframe.value;
+        }
+      });
+    }
+
+    /* ===== Camera toggle ===== */
+    async function toggleCamera() {
+      if (camOn.value) {
+        // Stop camera
+        if (elVideo.value && elVideo.value.srcObject) {
+          elVideo.value.srcObject.getTracks().forEach(t => t.stop());
+          elVideo.value.srcObject = null;
+        }
+        camOn.value = false;
+        renderer.setClearColor(0x000000, 0);
+        scene.background = null;
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        elVideo.value.srcObject = stream;
+        camOn.value = true;
+        renderer.setClearColor(0x000000, 0); // transparent background
+      } catch (e) {
+        console.warn('Camera access denied:', e);
+        alert('无法访问相机。请确保已授权相机权限。');
+      }
+    }
+
+    /* ===== Mode switch ===== */
+    function setMode(m) {
+      mode.value = m;
+      if (m === '3d') {
+        controls.autoRotate = autoRotate.value;
+        camera.position.set(0, 0, 5);
+        controls.target.set(0, 0, 0);
+      } else if (m === 'ar') {
+        controls.autoRotate = false;
+        if (!camOn.value) toggleCamera();
+      } else if (m === 'explode') {
+        controls.autoRotate = false;
+        camera.position.set(2, 1.5, 4);
+        controls.target.set(0, 0, 0);
+      }
+    }
+
+    /* ===== Pattern selection ===== */
+    function selectPattern(p) {
+      if (curPattern.value === p) return;
+      curPattern.value = p;
+      // Exit animation
+      gsap.to(paperGroup.scale, {
+        x: 0, y: 0, z: 0, duration: 0.3, ease: 'power2.in',
+        onComplete: () => buildPattern(p)
+      });
+    }
+
+    /* ===== Resize ===== */
+    function onResize() {
+      if (!elViewer.value || !renderer) return;
+      const w = elViewer.value.clientWidth, h = elViewer.value.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    /* ===== Lifecycle ===== */
+    onMounted(() => {
+      nextTick(() => {
+        initThree();
+        window.addEventListener('resize', onResize);
+      });
+    });
+
+    return {
+      elViewer, elVideo, loading, mode, filter, cats, curPattern, filtered,
+      autoRotate, showWireframe, animating, camOn, annotation,
+      setMode, selectPattern, playCarving, toggleWireframe, toggleCamera
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

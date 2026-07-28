@@ -1,0 +1,72 @@
+[
+  {
+    "id": "dragon-phoenix",
+    "title": "龙凤呈祥",
+    "titleEn": "Dragon & Phoenix",
+    "desc": "龙凤呈祥，阴阳和合。同心圆与放射纹层层相叠，疏密有致，象征天地和谐。",
+    "descEn": "Concentric circles and radial patterns, symbolizing cosmic harmony.",
+    "category": "吉祥",
+    "svgString": "<svg viewBox=\"0 0 400 400\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"400\" fill=\"var(--canvas)\"/><circle cx=\"200\" cy=\"200\" r=\"170\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.8\"/><circle cx=\"200\" cy=\"200\" r=\"130\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/><circle cx=\"200\" cy=\"200\" r=\"60\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"1\"/><circle cx=\"200\" cy=\"200\" r=\"20\" fill=\"var(--accent)\" opacity=\"0.15\"/><circle cx=\"200\" cy=\"200\" r=\"8\" fill=\"var(--accent)\" opacity=\"0.3\"/></svg>",
+    "thumbSvg": "<svg viewBox=\"0 0 60 60\"><rect width=\"60\" height=\"60\" fill=\"var(--canvas)\" rx=\"2\"/><circle cx=\"30\" cy=\"30\" r=\"22\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"1\"/><circle cx=\"30\" cy=\"30\" r=\"6\" fill=\"var(--accent)\" opacity=\"0.3\"/></svg>"
+  },
+  {
+    "id": "fish-lotus",
+    "title": "鱼戏莲叶",
+    "titleEn": "Fish Among Lotus",
+    "desc": "鱼跃莲池，生生不息。以细纹技法表现水中灵动，线条疏密有致。",
+    "descEn": "Fish leaping among lotus leaves, expressing vitality through fine linework.",
+    "category": "花鸟",
+    "svgString": "<svg viewBox=\"0 0 400 400\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"400\" fill=\"var(--canvas)\"/><ellipse cx=\"240\" cy=\"160\" rx=\"60\" ry=\"40\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/><circle cx=\"200\" cy=\"260\" r=\"50\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/><ellipse cx=\"140\" cy=\"220\" rx=\"30\" ry=\"14\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.8\"/></svg>",
+    "thumbSvg": "<svg viewBox=\"0 0 60 60\"><rect width=\"60\" height=\"60\" fill=\"var(--canvas)\" rx=\"2\"/><ellipse cx=\"36\" cy=\"22\" rx=\"12\" ry=\"7\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.8\"/><circle cx=\"25\" cy=\"38\" r=\"10\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/></svg>"
+  },
+  {
+    "id": "four-gentlemen",
+    "title": "梅兰竹菊",
+    "titleEn": "Four Gentlemen",
+    "desc": "四君子齐聚，清雅高洁。以极细线条勾勒花中四君子的风骨神韵。",
+    "descEn": "Plum, orchid, bamboo, and chrysanthemum — the four noble plants rendered in delicate strokes.",
+    "category": "花鸟",
+    "svgString": "<svg viewBox=\"0 0 400 400\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"400\" fill=\"var(--canvas)\"/><rect x=\"100\" y=\"100\" width=\"200\" height=\"200\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.5\" stroke-dasharray=\"4,4\"/><circle cx=\"120\" cy=\"120\" r=\"30\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/><circle cx=\"280\" cy=\"120\" r=\"30\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/><circle cx=\"120\" cy=\"280\" r=\"30\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/><circle cx=\"280\" cy=\"280\" r=\"30\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/></svg>",
+    "thumbSvg": "<svg viewBox=\"0 0 60 60\"><rect width=\"60\" height=\"60\" fill=\"var(--canvas)\" rx=\"2\"/><rect x=\"15\" y=\"15\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\" stroke-dasharray=\"3,3\"/></svg>"
+  },
+  {
+    "id": "butterflies",
+    "title": "百蝶穿花",
+    "titleEn": "Butterflies in Bloom",
+    "desc": "蝶舞花间，生机盎然。多层镂空技法展现蝴蝶翅膀的玲珑剔透。",
+    "descEn": "Butterflies dancing among blossoms, showcasing multi-layer cutout technique.",
+    "category": "花鸟",
+    "svgString": "<svg viewBox=\"0 0 400 400\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"400\" fill=\"var(--canvas)\"/><ellipse cx=\"180\" cy=\"180\" rx=\"60\" ry=\"40\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/><ellipse cx=\"220\" cy=\"180\" rx=\"60\" ry=\"40\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/><circle cx=\"180\" cy=\"180\" r=\"20\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.4\"/><circle cx=\"220\" cy=\"180\" r=\"20\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.4\"/></svg>",
+    "thumbSvg": "<svg viewBox=\"0 0 60 60\"><rect width=\"60\" height=\"60\" fill=\"var(--canvas)\" rx=\"2\"/><ellipse cx=\"22\" cy=\"26\" rx=\"12\" ry=\"7\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/><ellipse cx=\"38\" cy=\"26\" rx=\"12\" ry=\"7\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/></svg>"
+  },
+  {
+    "id": "fortune-longevity",
+    "title": "福寿双全",
+    "titleEn": "Fortune & Longevity",
+    "desc": "蝙蝠与寿字纹相结合，寓意福寿绵长。构图饱满，刀法圆润流畅。",
+    "descEn": "Combining bat motifs with longevity symbols for double blessings.",
+    "category": "吉祥",
+    "svgString": "<svg viewBox=\"0 0 400 400\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"400\" fill=\"var(--canvas)\"/><circle cx=\"200\" cy=\"200\" r=\"150\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/><rect x=\"140\" y=\"120\" width=\"120\" height=\"160\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.8\"/><line x1=\"140\" y1=\"120\" x2=\"260\" y2=\"120\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/></svg>",
+    "thumbSvg": "<svg viewBox=\"0 0 60 60\"><rect width=\"60\" height=\"60\" fill=\"var(--canvas)\" rx=\"2\"/><circle cx=\"30\" cy=\"30\" r=\"22\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.8\"/><rect x=\"20\" y=\"18\" width=\"20\" height=\"24\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/></svg>"
+  },
+  {
+    "id": "peony-bloom",
+    "title": "花开富贵",
+    "titleEn": "Peony in Bloom",
+    "desc": "牡丹盛放，雍容华贵。多层花瓣以极细线条逐层铺展，尽显刻纸功力。",
+    "descEn": "Layered peony petals unfolding in ultra-fine strokes.",
+    "category": "花鸟",
+    "svgString": "<svg viewBox=\"0 0 400 400\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"400\" fill=\"var(--canvas)\"/><circle cx=\"200\" cy=\"200\" r=\"140\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/><circle cx=\"200\" cy=\"200\" r=\"100\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.5\"/><circle cx=\"200\" cy=\"200\" r=\"50\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.8\"/><circle cx=\"200\" cy=\"200\" r=\"15\" fill=\"var(--accent)\" opacity=\"0.2\"/></svg>",
+    "thumbSvg": "<svg viewBox=\"0 0 60 60\"><rect width=\"60\" height=\"60\" fill=\"var(--canvas)\" rx=\"2\"/><circle cx=\"30\" cy=\"30\" r=\"20\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.7\"/><circle cx=\"30\" cy=\"30\" r=\"5\" fill=\"var(--accent)\" opacity=\"0.3\"/></svg>"
+  },
+  {
+    "id": "swastika-chain",
+    "title": "万字连环",
+    "titleEn": "Endless Swastika",
+    "desc": "万字纹连绵不断，几何构图严谨规整。以网格系统展现刻纸的数学之美。",
+    "descEn": "Continuous swastika pattern in rigorous geometric grid — the mathematical beauty of paper-cutting.",
+    "category": "几何",
+    "svgString": "<svg viewBox=\"0 0 400 400\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"400\" fill=\"var(--canvas)\"/><rect x=\"60\" y=\"60\" width=\"280\" height=\"280\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/><line x1=\"60\" y1=\"200\" x2=\"340\" y2=\"200\" stroke=\"var(--accent)\" stroke-width=\"0.3\"/><line x1=\"200\" y1=\"60\" x2=\"200\" y2=\"340\" stroke=\"var(--accent)\" stroke-width=\"0.3\"/></svg>",
+    "thumbSvg": "<svg viewBox=\"0 0 60 60\"><rect width=\"60\" height=\"60\" fill=\"var(--canvas)\" rx=\"2\"/><rect x=\"10\" y=\"10\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"0.6\"/><line x1=\"30\" y1=\"10\" x2=\"30\" y2=\"50\" stroke=\"var(--accent)\" stroke-width=\"0.3\"/></svg>"
+  }
+]

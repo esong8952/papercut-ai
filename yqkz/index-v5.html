@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乐清细纹刻纸 · Yueqing Fine-line Paper-cuts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/ScrollTrigger.min.js"></script>
+<style>
+/* ================================================================
+   乐清细纹刻纸 v5 - Museum-Grade Aesthetic Build
+   Cinematic · Scroll-Driven · Cultural Heritage Exhibition
+   ================================================================ */
+
+:root {
+  --paper:         #fefcf8;
+  --paper-warm:    #f8f4ed;
+  --paper-deep:    #f0ebe2;
+  --ink:           #1a1714;
+  --ink-soft:      #3d3530;
+  --ink-muted:     #6b5f55;
+  --ink-faint:     #a89888;
+  --ink-ghost:     #d4cbc0;
+  --vermillion:    #c13b2a;
+  --vermillion-dk: #9a2e22;
+  --vermillion-lt: #d85545;
+  --gold:          #b08a4a;
+  --gold-lt:       #d4b478;
+  --gold-dim:      rgba(176,138,74,.12);
+  --jade:          #2a6e4a;
+  --indigo:        #3a5a8a;
+  --canvas:        #ffffff;
+  --shadow-soft:   0 4px 32px rgba(26,23,20,.06);
+  --shadow-md:     0 8px 48px rgba(26,23,20,.08);
+  --shadow-float:  0 24px 80px rgba(26,23,20,.12);
+  --font-cn:       "Source Han Serif CN","Noto Serif CJK SC","STSong","SimSun",serif;
+  --font-en:       "Cormorant Garamond","Georgia",serif;
+  --font-mono:     "JetBrains Mono","Fira Code",monospace;
+  --ease:          cubic-bezier(.22,1,.36,1);
+  --ease-spring:   cubic-bezier(.34,1.56,.64,1);
+  --header-h:      72px;
+}
+
+/* Reset */
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+html, body { width: 100%; }
+body {
+  font-family: var(--font-cn);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  line-height: 1.8;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ink-ghost); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
+
+/* Paper texture overlay */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .018;
+  mix-blend-mode: multiply;
+}
+
+/* ================================================================
+   NAVIGATION - Floating, Minimal
+   ================================================================ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--header-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(24px, 4vw, 64px);
+  transition: background .5s, box-shadow .5s, backdrop-filter .5s;
+}
+.nav.scrolled {
+  background: rgba(254,252,248,.88);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 1px 0 rgba(26,23,20,.06);
+}
+.nav-brand { display: flex; align-items: baseline; gap: 16px; }
+.nav-brand .zh {
+  font-size: 16px; font-weight: 600; color: var(--ink);
+  letter-spacing: 6px;
+}
+.nav-brand .en {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--ink-muted); letter-spacing: 3px;
+  text-transform: uppercase; font-style: italic;
+}
+.nav-links { display: flex; align-items: center; gap: 8px; }
+.nav-links a {
+  padding: 8px 20px; font-size: 13px; letter-spacing: 2px;
+  color: var(--ink-muted); text-decoration: none;
+  border-radius: 100px; transition: all .4s var(--ease);
+  cursor: pointer;
+}
+.nav-links a:hover { color: var(--ink); background: rgba(26,23,20,.04); }
+.nav-links a.active {
+  color: var(--vermillion); background: rgba(193,59,42,.06);
+  font-weight: 500;
+}
+
+/* ================================================================
+   HERO - Cinematic Full Viewport
+   ================================================================ */
+.hero {
+  min-height: 100dvh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  padding: var(--header-h) 24px 48px;
+}
+.hero-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, var(--paper-warm) 0%, var(--paper) 100%);
+}
+.hero-ornament {
+  position: absolute; inset: 80px; pointer-events: none;
+  border: 1px solid var(--ink-ghost);
+  opacity: 0;
+}
+.hero-ornament::before, .hero-ornament::after {
+  content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+  width: 48px; height: 1px; background: var(--gold);
+}
+.hero-ornament::before { top: -1px; }
+.hero-ornament::after { bottom: -1px; }
+
+.hero-content { position: relative; z-index: 2; text-align: center; max-width: 720px; }
+.hero-eyebrow {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--ink-faint); letter-spacing: 8px; text-transform: uppercase;
+  font-style: italic; margin-bottom: 40px; opacity: 0;
+}
+.hero-title {
+  font-size: clamp(42px, 7vw, 72px); font-weight: 300;
+  letter-spacing: 0.3em; line-height: 1.4;
+  color: var(--ink); opacity: 0;
+}
+.hero-title .char { display: inline-block; }
+.hero-sub {
+  font-family: var(--font-en); font-size: clamp(14px, 2vw, 18px);
+  font-weight: 300; font-style: italic;
+  color: var(--ink-muted); letter-spacing: 4px;
+  margin-top: 28px; opacity: 0;
+}
+.hero-desc {
+  font-size: 14px; color: var(--ink-muted); letter-spacing: 2px;
+  line-height: 2.4; margin-top: 48px; opacity: 0;
+}
+.hero-cta {
+  margin-top: 56px; display: inline-flex; align-items: center; gap: 12px;
+  padding: 16px 48px; border: 1px solid var(--ink-ghost);
+  color: var(--ink-soft); background: transparent;
+  font-size: 13px; letter-spacing: 4px; font-family: var(--font-cn);
+  cursor: pointer; transition: all .5s var(--ease);
+  position: relative; overflow: hidden; opacity: 0;
+}
+.hero-cta::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--vermillion); transform: scaleX(0);
+  transform-origin: left; transition: transform .6s var(--ease); z-index: -1;
+}
+.hero-cta:hover { color: #fff; border-color: var(--vermillion); }
+.hero-cta:hover::before { transform: scaleX(1); }
+.hero-cta svg {
+  width: 16px; height: 16px; stroke: currentColor; fill: none;
+  stroke-width: 1.5; transition: transform .4s var(--ease);
+}
+.hero-cta:hover svg { transform: translateX(4px); }
+
+.hero-scroll-hint {
+  position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0;
+}
+.hero-scroll-hint .line {
+  width: 1px; height: 48px; background: linear-gradient(to bottom, var(--ink-ghost), transparent);
+  animation: scroll-hint 2s ease-in-out infinite;
+}
+@keyframes scroll-hint {
+  0%, 100% { opacity: .4; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.2); }
+}
+
+/* ================================================================
+   SECTION - Gallery Showcase
+   ================================================================ */
+.section { padding: clamp(80px, 12vw, 160px) clamp(24px, 5vw, 80px); }
+.section-header {
+  max-width: 600px; margin-bottom: clamp(48px, 6vw, 96px);
+}
+.section-tag {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--vermillion); letter-spacing: 6px; text-transform: uppercase;
+  font-style: italic; margin-bottom: 20px;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 42px); font-weight: 300;
+  letter-spacing: 0.15em; line-height: 1.5;
+}
+.section-subtitle {
+  font-size: 14px; color: var(--ink-muted); letter-spacing: 1px;
+  line-height: 2; margin-top: 20px;
+}
+
+/* Gallery */
+.gallery { background: var(--paper); }
+.gallery-grid {
+  display: grid; gap: 2px;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  max-width: 1200px; margin: 0 auto;
+  aspect-ratio: 3/2;
+}
+.gallery-item {
+  position: relative; overflow: hidden; cursor: pointer;
+  background: var(--canvas); border: 1px solid var(--ink-ghost);
+  transition: all .6s var(--ease);
+}
+.gallery-item:nth-child(1) { grid-row: span 2; }
+.gallery-item svg { width: 100%; height: 100%; padding: 12%; transition: transform .8s var(--ease); }
+.gallery-item:hover svg { transform: scale(1.05); }
+.gallery-item .overlay {
+  position: absolute; inset: 0; background: rgba(26,23,20,.0);
+  display: flex; align-items: flex-end; padding: 20px;
+  transition: background .5s;
+}
+.gallery-item:hover .overlay { background: rgba(26,23,20,.04); }
+.gallery-item .overlay .label {
+  font-size: 12px; letter-spacing: 3px; color: var(--ink-muted);
+  opacity: 0; transform: translateY(8px);
+  transition: all .5s var(--ease);
+}
+.gallery-item:hover .overlay .label { opacity: 1; transform: translateY(0); }
+
+/* Featured Work - Large showcase */
+.showcase {
+  padding: clamp(80px, 12vw, 160px) 0;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+.showcase-inner {
+  max-width: 1400px; margin: 0 auto;
+  padding: 0 clamp(24px, 5vw, 80px);
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 100px);
+  align-items: center;
+}
+.showcase-art {
+  position: relative; padding: 32px;
+}
+.showcase-art svg {
+  width: 100%; height: auto; display: block;
+  filter: drop-shadow(0 0 60px rgba(193,59,42,.1));
+}
+.showcase-art .frame {
+  position: absolute; inset: 0;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.showcase-text { padding: 40px 0; }
+.showcase-text .tag {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--gold-lt); letter-spacing: 6px; text-transform: uppercase;
+  font-style: italic; margin-bottom: 24px;
+}
+.showcase-text h2 {
+  font-size: clamp(32px, 4.5vw, 52px); font-weight: 300;
+  letter-spacing: 0.2em; line-height: 1.4;
+  color: var(--paper);
+}
+.showcase-text .desc {
+  font-size: 14px; color: rgba(254,252,248,.55); letter-spacing: 1px;
+  line-height: 2.2; margin-top: 32px; max-width: 400px;
+}
+.showcase-text .meta {
+  margin-top: 48px; display: flex; gap: 32px;
+}
+.showcase-text .meta-item {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.showcase-text .meta-item .val {
+  font-family: var(--font-en); font-size: 28px; font-weight: 300;
+  color: var(--gold-lt); font-style: italic;
+}
+.showcase-text .meta-item .lbl {
+  font-size: 11px; color: rgba(254,252,248,.35); letter-spacing: 3px;
+}
+
+/* Stroke Animation Controls */
+.stroke-controls {
+  margin-top: 48px; display: flex; align-items: center; gap: 16px;
+}
+.stroke-btn {
+  padding: 10px 28px; border: 1px solid rgba(254,252,248,.2);
+  color: var(--paper-warm); background: transparent;
+  font-size: 12px; letter-spacing: 3px; font-family: var(--font-cn);
+  cursor: pointer; transition: all .4s var(--ease);
+  border-radius: 2px;
+}
+.stroke-btn:hover { border-color: var(--vermillion-lt); color: var(--vermillion-lt); }
+.stroke-btn.active { background: var(--vermillion); border-color: var(--vermillion); color: #fff; }
+.stroke-progress {
+  flex: 1; height: 2px; background: rgba(255,255,255,.1);
+  border-radius: 1px; overflow: hidden; position: relative;
+}
+.stroke-progress .fill {
+  position: absolute; top: 0; left: 0; height: 100%;
+  background: var(--vermillion); border-radius: 1px;
+  width: 0%; transition: width .1s linear;
+}
+
+/* ================================================================
+   EDUCATION - Scroll Narrative
+   ================================================================ */
+.edu { background: var(--paper-warm); }
+.edu-timeline {
+  max-width: 800px; margin: 0 auto;
+  position: relative; padding-left: 48px;
+}
+.edu-timeline::before {
+  content: ""; position: absolute; left: 16px; top: 0; bottom: 0;
+  width: 1px; background: linear-gradient(to bottom, transparent, var(--ink-ghost) 10%, var(--ink-ghost) 90%, transparent);
+}
+.edu-node {
+  position: relative; padding: 32px 0;
+  opacity: 0; transform: translateY(24px);
+}
+.edu-node .dot {
+  position: absolute; left: -40px; top: 40px;
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--vermillion); background: var(--paper-warm);
+  transition: all .4s var(--ease);
+}
+.edu-node.in-view .dot { background: var(--vermillion); }
+.edu-node .year {
+  font-family: var(--font-en); font-size: 13px; font-weight: 400;
+  color: var(--vermillion); letter-spacing: 2px; margin-bottom: 8px;
+  font-style: italic;
+}
+.edu-node h3 {
+  font-size: 20px; font-weight: 400; letter-spacing: 4px; margin-bottom: 12px;
+}
+.edu-node p {
+  font-size: 14px; color: var(--ink-muted); line-height: 2; letter-spacing: 0.5px;
+}
+
+/* Process Steps */
+.process {
+  max-width: 1000px; margin: 80px auto 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+}
+.process-step {
+  padding: 40px 24px; background: var(--canvas);
+  border: 1px solid rgba(26,23,20,.04);
+  text-align: center; opacity: 0; transform: translateY(20px);
+}
+.process-step .num {
+  font-family: var(--font-en); font-size: 32px; font-weight: 300;
+  color: var(--gold); font-style: italic; margin-bottom: 16px;
+}
+.process-step h4 {
+  font-size: 15px; letter-spacing: 4px; font-weight: 400; margin-bottom: 12px;
+}
+.process-step p {
+  font-size: 12px; color: var(--ink-muted); line-height: 1.9; letter-spacing: 0.5px;
+}
+
+/* ================================================================
+   PATTERNS - Filterable Archive
+   ================================================================ */
+.patterns { background: var(--paper); }
+.pat-filters {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 48px;
+  max-width: 1200px; margin-left: auto; margin-right: auto;
+}
+.pat-filter {
+  padding: 8px 20px; font-size: 12px; letter-spacing: 2px;
+  color: var(--ink-muted); background: transparent;
+  border: 1px solid var(--ink-ghost); border-radius: 2px;
+  cursor: pointer; transition: all .3s var(--ease);
+  font-family: var(--font-cn);
+}
+.pat-filter:hover { border-color: var(--ink-faint); color: var(--ink); }
+.pat-filter.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.pat-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px;
+}
+.pat-card {
+  background: var(--canvas); border: 1px solid rgba(26,23,20,.04);
+  overflow: hidden; transition: all .5s var(--ease);
+  cursor: pointer;
+}
+.pat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.pat-card .vis {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  background: var(--paper-warm); padding: 24px;
+  border-bottom: 1px solid rgba(26,23,20,.04);
+}
+.pat-card .vis svg { width: 80%; height: 80%; }
+.pat-card .info { padding: 20px; }
+.pat-card .info h4 { font-size: 14px; letter-spacing: 3px; font-weight: 400; margin-bottom: 8px; }
+.pat-card .info .badges { display: flex; gap: 6px; margin-bottom: 8px; }
+.pat-card .info .badge {
+  font-size: 10px; letter-spacing: 1px; color: var(--ink-muted);
+  padding: 2px 8px; border: 1px solid var(--ink-ghost); border-radius: 2px;
+}
+.pat-card .info .meaning { font-size: 12px; color: var(--ink-faint); letter-spacing: 0.5px; }
+
+/* ================================================================
+   WORKSHOP - Creation Studio
+   ================================================================ */
+.workshop-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(26,23,20,.96);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .5s var(--ease);
+}
+.workshop-overlay.open { opacity: 1; pointer-events: auto; }
+
+.workshop-container {
+  width: 94vw; height: 90vh; max-width: 1400px;
+  display: grid; grid-template-columns: 64px 1fr;
+  background: var(--paper); border-radius: 4px;
+  overflow: hidden; box-shadow: var(--shadow-float);
+  transform: scale(.96) translateY(12px);
+  transition: transform .5s var(--ease);
+}
+.workshop-overlay.open .workshop-container { transform: scale(1) translateY(0); }
+
+.ws-toolbar {
+  background: var(--paper-deep); border-right: 1px solid rgba(26,23,20,.06);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 16px 0; gap: 4px; overflow-y: auto;
+}
+.ws-tool {
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; cursor: pointer; transition: all .3s var(--ease);
+  color: var(--ink-muted);
+}
+.ws-tool:hover { background: rgba(26,23,20,.04); color: var(--ink); }
+.ws-tool.on { background: var(--vermillion); color: #fff; }
+.ws-tool svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ws-sep { width: 28px; height: 1px; background: var(--ink-ghost); margin: 8px 0; }
+.ws-colors { display: flex; flex-direction: column; gap: 4px; padding: 0 10px; }
+.ws-clr {
+  width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: all .3s;
+  transform: scale(.9);
+}
+.ws-clr:hover { transform: scale(1); }
+.ws-clr.on { border-color: var(--ink); transform: scale(1.1); }
+
+.ws-canvas-area {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; position: relative; background: var(--paper-warm);
+}
+.ws-canvas-wrap {
+  position: relative; box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(26,23,20,.06);
+}
+.ws-canvas-wrap canvas { display: block; cursor: crosshair; }
+.ws-sym-indicator {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 11px; letter-spacing: 2px; color: var(--ink-faint);
+  padding: 4px 10px; background: rgba(254,252,248,.8);
+  border-radius: 2px;
+}
+.ws-hint {
+  margin-top: 16px; font-size: 11px; color: var(--ink-faint);
+  letter-spacing: 2px;
+}
+.ws-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border-radius: 50%; color: var(--ink-muted);
+  transition: all .3s; background: rgba(26,23,20,.03);
+}
+.ws-close:hover { background: rgba(26,23,20,.06); color: var(--ink); }
+.ws-close svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.ws-toast {
+  position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; color: var(--ink-muted); letter-spacing: 2px;
+  padding: 8px 20px; background: var(--canvas);
+  box-shadow: var(--shadow-soft); border-radius: 2px;
+  opacity: 0; pointer-events: none;
+}
+
+/* ================================================================
+   ABOUT - Minimal
+   ================================================================ */
+.about {
+  min-height: 80vh; display: flex; align-items: center; justify-content: center;
+  background: var(--paper);
+  text-align: center; padding: 120px 24px;
+}
+.about-inner { max-width: 560px; }
+.about-inner .quote {
+  font-family: var(--font-en); font-size: clamp(16px, 2.5vw, 22px);
+  font-weight: 300; font-style: italic;
+  color: var(--ink-muted); line-height: 2;
+  margin-bottom: 48px;
+}
+.about-inner .sep { width: 48px; height: 1px; background: var(--gold); margin: 0 auto 48px; }
+.about-inner .body {
+  font-size: 14px; color: var(--ink-muted); line-height: 2.4; letter-spacing: 1px;
+}
+.about-tech {
+  margin-top: 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+}
+.about-tech span {
+  font-size: 10px; letter-spacing: 2px; color: var(--ink-faint);
+  padding: 4px 12px; border: 1px solid var(--ink-ghost); border-radius: 2px;
+}
+
+/* ================================================================
+   FOOTER
+   ================================================================ */
+.footer {
+  padding: 48px clamp(24px, 5vw, 80px);
+  border-top: 1px solid rgba(26,23,20,.04);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-left { font-size: 11px; color: var(--ink-faint); letter-spacing: 2px; }
+.footer-right {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--ink-faint); letter-spacing: 2px; font-style: italic;
+}
+
+/* ================================================================
+   LIGHTBOX
+   ================================================================ */
+.lightbox {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(26,23,20,.94);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 60px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .4s var(--ease);
+  cursor: pointer;
+}
+.lightbox.open { opacity: 1; pointer-events: auto; }
+.lightbox svg { max-width: 80%; max-height: 80vh; transform: scale(.92); transition: transform .5s var(--ease); }
+.lightbox.open svg { transform: scale(1); }
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 1024px) {
+  .showcase-inner { grid-template-columns: 1fr; gap: 40px; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+  .gallery-item:nth-child(1) { grid-row: span 1; }
+  .process { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .nav-brand .en { display: none; }
+  .nav-links a span { display: none; }
+  .hero-title { letter-spacing: 0.15em; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; }
+  .process { grid-template-columns: 1fr; }
+  .showcase-text .meta { flex-direction: column; gap: 16px; }
+  .pat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .footer { flex-direction: column; gap: 12px; text-align: center; }
+  .workshop-container { grid-template-columns: 52px 1fr; }
+}
+@media (max-width: 480px) {
+  .gallery-grid { grid-template-columns: 1fr; }
+  .pat-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Navigation -->
+  <nav class="nav" :class="{ scrolled: scrolled }" ref="navEl">
+    <div class="nav-brand">
+      <span class="zh">乐清细纹刻纸</span>
+      <span class="en">Yueqing Fine-line Paper-cuts</span>
+    </div>
+    <div class="nav-links">
+      <a :class="{ active: activeSection==='hero' }" @click="scrollTo('hero')">首页</a>
+      <a :class="{ active: activeSection==='gallery' }" @click="scrollTo('gallery')">作品</a>
+      <a :class="{ active: activeSection==='showcase' }" @click="scrollTo('showcase')">精选</a>
+      <a :class="{ active: activeSection==='edu' }" @click="scrollTo('edu')">科普</a>
+      <a :class="{ active: activeSection==='patterns' }" @click="scrollTo('patterns')">谱系</a>
+      <a @click="openWorkshop">创作</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero" ref="heroEl">
+    <div class="hero-bg"></div>
+    <div class="hero-ornament" ref="heroOrn"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow" ref="heroEye">Intangible Cultural Heritage Since Song Dynasty</div>
+      <h1 class="hero-title" ref="heroTitle">
+        <span class="char" v-for="(c, i) in '乐清细纹刻纸'" :key="i" :style="{ transitionDelay: i * 80 + 'ms' }">{{ c }}</span>
+      </h1>
+      <div class="hero-sub" ref="heroSub">Yueqing Fine-line Paper-cuts</div>
+      <p class="hero-desc" ref="heroDesc">
+        国家级非物质文化遗产<br>
+        一刀一划，细如发丝，玲珑剔透<br>
+        传承千年匠人精神与东方美学
+      </p>
+      <button class="hero-cta" ref="heroCta" @click="scrollTo('gallery')">
+        探索作品
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="hero-scroll-hint" ref="heroHint"><div class="line"></div></div>
+  </section>
+
+  <!-- Gallery Grid -->
+  <section class="section gallery" id="gallery" ref="galleryEl">
+    <div class="section-header">
+      <div class="section-tag">Selected Works</div>
+      <h2 class="section-title">作品典藏</h2>
+      <p class="section-subtitle">
+        精选乐清细纹刻纸代表性作品，每一件都凝聚着匠人数百小时的精雕细琢。
+      </p>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item" v-for="(w, i) in works" :key="i" @click="openLightbox(i)">
+        <div v-html="w.svg"></div>
+        <div class="overlay"><span class="label">{{ w.title }}</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Showcase - Featured Work -->
+  <section class="showcase" id="showcase" ref="showcaseEl">
+    <div class="showcase-inner">
+      <div class="showcase-art" ref="showcaseArt">
+        <div class="frame"></div>
+        <svg ref="showcaseSvg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="400" fill="#1a1714"/>
+          <circle cx="200" cy="200" r="175" fill="none" stroke="#c13b2a" stroke-width="1" class="stroke-path"/>
+          <circle cx="200" cy="200" r="155" fill="none" stroke="#c13b2a" stroke-width=".6" stroke-dasharray="4,3" class="stroke-path"/>
+          <circle cx="200" cy="200" r="130" fill="none" stroke="#c13b2a" stroke-width=".8" class="stroke-path"/>
+          <g transform="translate(200,200)">
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(0)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(30)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(60)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(90)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(120)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(150)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(180)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(210)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(240)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(270)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(300)" class="stroke-path"/>
+            <ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(330)" class="stroke-path"/>
+          </g>
+          <circle cx="200" cy="200" r="42" fill="none" stroke="#c13b2a" stroke-width="1.2" class="stroke-path"/>
+          <circle cx="200" cy="200" r="28" fill="none" stroke="#c13b2a" stroke-width=".8" class="stroke-path"/>
+          <circle cx="200" cy="200" r="16" fill="#c13b2a" class="stroke-fill"/>
+          <circle cx="200" cy="200" r="8" fill="#1a1714" class="stroke-fill"/>
+        </svg>
+      </div>
+      <div class="showcase-text">
+        <div class="tag">Featured Masterpiece</div>
+        <h2>龙凤呈祥</h2>
+        <p class="desc">
+          龙凤和鸣，祥瑞之兆。以同心圆布局搭配十二瓣放射花纹，
+          彰显乐清细纹刻纸最经典的对称构图法则。每一根线条细如发丝，
+          繁而不乱，尽显大师数十年的刀功积淀。
+        </p>
+        <div class="meta">
+          <div class="meta-item">
+            <span class="val">847</span>
+            <span class="lbl">刀痕数</span>
+          </div>
+          <div class="meta-item">
+            <span class="val">12h</span>
+            <span class="lbl">制作耗时</span>
+          </div>
+          <div class="meta-item">
+            <span class="val">0.3mm</span>
+            <span class="lbl">最细线宽</span>
+          </div>
+        </div>
+        <div class="stroke-controls">
+          <button class="stroke-btn" :class="{ active: strokePlaying }" @click="toggleStroke">
+            {{ strokePlaying ? '暂停' : '绘制演示' }}
+          </button>
+          <div class="stroke-progress"><div class="fill" :style="{ width: strokeProg + '%' }"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section class="section edu" id="edu" ref="eduEl">
+    <div class="section-header">
+      <div class="section-tag">Heritage Journey</div>
+      <h2 class="section-title">传承长廊</h2>
+      <p class="section-subtitle">
+        从南宋至今，跨越千年的刻纸艺术之旅。
+      </p>
+    </div>
+    <div class="edu-timeline">
+      <div class="edu-node" v-for="t in timeline" :key="t.year" ref="eduNodes">
+        <div class="dot"></div>
+        <div class="year">{{ t.year }}</div>
+        <h3>{{ t.title }}</h3>
+        <p>{{ t.desc }}</p>
+      </div>
+    </div>
+    <div class="process" ref="processEl">
+      <div class="process-step" v-for="(s, i) in processSteps" :key="i">
+        <div class="num">{{ String(i + 1).padStart(2, '0') }}</div>
+        <h4>{{ s.title }}</h4>
+        <p>{{ s.desc }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Patterns -->
+  <section class="section patterns" id="patterns" ref="patternsEl">
+    <div class="section-header">
+      <div class="section-tag">Pattern Archive</div>
+      <h2 class="section-title">纹样谱系</h2>
+      <p class="section-subtitle">
+        十二种经典纹样，五大分类体系，构建细纹刻纸的视觉基因图谱。
+      </p>
+    </div>
+    <div class="pat-filters">
+      <button class="pat-filter" :class="{ on: patCat === 'all' }" @click="patCat='all'">全部</button>
+      <button class="pat-filter" v-for="c in patCats" :key="c" :class="{ on: patCat === c }" @click="patCat=c">{{ c }}</button>
+    </div>
+    <div class="pat-grid">
+      <div class="pat-card" v-for="p in filteredPats" :key="p.name">
+        <div class="vis" v-html="p.svg"></div>
+        <div class="info">
+          <h4>{{ p.name }}</h4>
+          <div class="badges">
+            <span class="badge">{{ p.cat }}</span>
+            <span class="badge">{{ p.comp }}</span>
+          </div>
+          <div class="meaning">{{ p.meaning }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="about" id="about" ref="aboutEl">
+    <div class="about-inner">
+      <p class="quote">"Fine as a strand of hair, intricate yet never chaotic, the art of subtraction through paper."</p>
+      <div class="sep"></div>
+      <p class="body">
+        乐清细纹刻纸发源于浙江温州乐清，是国家级非物质文化遗产代表性项目。
+        其工艺精湛，刀法细腻，线条细若发丝，图案繁而不乱。
+        一刀一纸之间，凝聚着千年的匠人精神与东方美学。
+      </p>
+      <div class="about-tech">
+        <span>Vue 3</span><span>GSAP 3.12</span><span>ScrollTrigger</span><span>SVG</span><span>Canvas 2D</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-left">乐清细纹刻纸数字展示</div>
+    <div class="footer-right">Crafted with code and cultural respect</div>
+  </footer>
+
+  <!-- Workshop Overlay -->
+  <div class="workshop-overlay" :class="{ open: wsOpen }">
+    <div class="workshop-container">
+      <div class="ws-toolbar">
+        <div class="ws-tool" :class="{ on: wsTool==='pen' }" @click="wsTool='pen'" title="画笔 P">
+          <svg viewBox="0 0 24 24"><path d="M17 3l4 4L7 21H3v-4z"/></svg>
+        </div>
+        <div class="ws-tool" :class="{ on: wsTool==='eraser' }" @click="wsTool='eraser'" title="橡皮 E">
+          <svg viewBox="0 0 24 24"><path d="M20 20H7l-4-4 10-10 7 7-6 6"/></svg>
+        </div>
+        <div class="ws-tool" :class="{ on: wsTool==='line' }" @click="wsTool='line'" title="直线 L">
+          <svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg>
+        </div>
+        <div class="ws-tool" :class="{ on: wsTool==='rect' }" @click="wsTool='rect'" title="矩形 R">
+          <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1" fill="none"/></svg>
+        </div>
+        <div class="ws-tool" :class="{ on: wsTool==='circle' }" @click="wsTool='circle'" title="圆形 C">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none"/></svg>
+        </div>
+        <div class="ws-sep"></div>
+        <div class="ws-colors">
+          <div class="ws-clr" v-for="c in wsColors" :key="c" :style="{ background: c, border: c==='#ffffff' ? '2px solid #ddd' : '' }" :class="{ on: wsClr===c }" @click="wsClr=c"></div>
+        </div>
+        <div class="ws-sep"></div>
+        <div class="ws-tool" :class="{ on: wsSym!=='none' }" @click="cycSym" title="对称模式">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+        </div>
+        <div class="ws-tool" @click="wsUndo" title="撤销 Ctrl+Z">
+          <svg viewBox="0 0 24 24"><path d="M3 7h11a5 5 0 010 10H12"/><path d="M7 3L3 7l4 4"/></svg>
+        </div>
+        <div class="ws-sep"></div>
+        <div class="ws-tool" @click="wsExport" title="导出 Ctrl+S">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M5 12l7 7 7-7"/><path d="M3 20h18"/></svg>
+        </div>
+        <div class="ws-tool" @click="wsNew" title="新建">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none"/><path d="M12 8v8M8 12h8"/></svg>
+        </div>
+      </div>
+      <div class="ws-canvas-area">
+        <div class="ws-close" @click="wsOpen=false"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+        <div class="ws-canvas-wrap">
+          <canvas ref="wsCanvas" :width="wsW" :height="wsH"
+            @mousedown="wsDown" @mousemove="wsMove" @mouseup="wsUp" @mouseleave="wsUp"
+            @touchstart.prevent="wsTouchS" @touchmove.prevent="wsTouchM" @touchend="wsTouchE"></canvas>
+        </div>
+        <div class="ws-sym-indicator" v-if="wsSym!=='none'">对称: {{ wsSymLabel }}</div>
+        <div class="ws-hint">P 画笔  E 橡皮  L 直线  R 矩形  C 圆形  Ctrl+Z 撤销  Ctrl+S 导出</div>
+        <div class="ws-toast" ref="wsToastEl"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" :class="{ open: lbOpen }" @click="lbOpen=false">
+    <div v-if="lbOpen && lbIdx >= 0" v-html="works[lbIdx].svgLarge"></div>
+  </div>
+
+</div>
+
+<script>
+const { createApp, ref, computed, watch, onMounted, nextTick } = Vue;
+
+createApp({
+  setup() {
+    // ==================== SCROLL STATE ====================
+    const scrolled = ref(false);
+    const activeSection = ref('hero');
+    const sections = ['hero', 'gallery', 'showcase', 'edu', 'patterns', 'about'];
+
+    // ==================== REFS ====================
+    const navEl = ref(null), heroEl = ref(null), galleryEl = ref(null);
+    const showcaseEl = ref(null), eduEl = ref(null), patternsEl = ref(null), aboutEl = ref(null);
+    const heroOrn = ref(null), heroEye = ref(null), heroTitle = ref(null);
+    const heroSub = ref(null), heroDesc = ref(null), heroCta = ref(null), heroHint = ref(null);
+    const showcaseArt = ref(null), showcaseSvg = ref(null);
+    const eduNodes = ref([]), processEl = ref(null);
+    const wsCanvas = ref(null), wsToastEl = ref(null);
+
+    // ==================== GALLERY DATA ====================
+    const mkSvg = (inner, size = 400) => `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg"><rect width="${size}" height="${size}" fill="#fefcf8"/>${inner}</svg>`;
+    const works = ref([
+      { title: '龙凤呈祥', cat: '吉祥',
+        svg: mkSvg(`<circle cx="200" cy="200" r="170" fill="none" stroke="#c13b2a" stroke-width="1"/><circle cx="200" cy="200" r="150" fill="none" stroke="#c13b2a" stroke-width=".5" stroke-dasharray="4,3"/><circle cx="200" cy="200" r="125" fill="none" stroke="#c13b2a" stroke-width=".7"/><g transform="translate(200,200)">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="0" cy="-58" rx="12" ry="32" fill="none" stroke="#c13b2a" stroke-width=".6" transform="rotate(${a})"/>`).join('')}</g><circle cx="200" cy="200" r="38" fill="none" stroke="#c13b2a" stroke-width="1"/><circle cx="200" cy="200" r="14" fill="#c13b2a"/>`, 400),
+        svgLarge: mkSvg(`<circle cx="200" cy="200" r="175" fill="none" stroke="#c13b2a" stroke-width="1"/><circle cx="200" cy="200" r="155" fill="none" stroke="#c13b2a" stroke-width=".6" stroke-dasharray="4,3"/><circle cx="200" cy="200" r="130" fill="none" stroke="#c13b2a" stroke-width=".8"/><g transform="translate(200,200)">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(${a})"/><circle cx="0" cy="-95" r="4" fill="none" stroke="#c13b2a" stroke-width=".4" transform="rotate(${a})"/>`).join('')}</g><circle cx="200" cy="200" r="42" fill="none" stroke="#c13b2a" stroke-width="1.2"/><circle cx="200" cy="200" r="28" fill="none" stroke="#c13b2a" stroke-width=".8"/><circle cx="200" cy="200" r="16" fill="#c13b2a"/><circle cx="200" cy="200" r="8" fill="#fefcf8"/>`, 400) },
+      { title: '花开富贵', cat: '花鸟',
+        svg: mkSvg(`<g transform="translate(200,200)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-68" rx="18" ry="38" fill="none" stroke="#c13b2a" stroke-width=".6" transform="rotate(${a})"/>`).join('')}${[22,67,112,157,202,247,292,337].map(a=>`<ellipse cx="0" cy="-45" rx="12" ry="24" fill="none" stroke="#d85545" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="10" fill="#c13b2a"/><circle cx="0" cy="0" r="5" fill="#fefcf8"/></g><g transform="translate(90,310)"><ellipse cx="0" cy="0" rx="32" ry="12" fill="none" stroke="#2a6e4a" stroke-width=".6" transform="rotate(-20)"/></g><g transform="translate(310,310)"><ellipse cx="0" cy="0" rx="32" ry="12" fill="none" stroke="#2a6e4a" stroke-width=".6" transform="rotate(20)"/></g>`, 400),
+        svgLarge: mkSvg(`<g transform="translate(200,200)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-72" rx="20" ry="42" fill="none" stroke="#c13b2a" stroke-width=".6" transform="rotate(${a})"/><ellipse cx="0" cy="-72" rx="10" ry="30" fill="none" stroke="#c13b2a" stroke-width=".3" transform="rotate(${a})"/>`).join('')}${[22,67,112,157,202,247,292,337].map(a=>`<ellipse cx="0" cy="-48" rx="14" ry="28" fill="none" stroke="#d85545" stroke-width=".6" transform="rotate(${a})"/>`).join('')}${[0,60,120,180,240,300].map(a=>`<ellipse cx="0" cy="-26" rx="9" ry="16" fill="none" stroke="#d85545" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="10" fill="#c13b2a"/><circle cx="0" cy="0" r="5" fill="#fefcf8"/></g>`, 400) },
+      { title: '梅兰竹菊', cat: '花鸟',
+        svg: mkSvg(`<rect x="60" y="60" width="280" height="280" fill="none" stroke="#c13b2a" stroke-width=".4" stroke-dasharray="6,4"/><line x1="200" y1="60" x2="200" y2="340" stroke="#c13b2a" stroke-width=".2" stroke-dasharray="4,6"/><line x1="60" y1="200" x2="340" y2="200" stroke="#c13b2a" stroke-width=".2" stroke-dasharray="4,6"/><g transform="translate(130,130)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-14" rx="6" ry="11" fill="none" stroke="#c13b2a" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="3" fill="#c13b2a"/></g><g transform="translate(270,130)"><path d="M0,0 Q-6,-24 -12,-42" fill="none" stroke="#2a6e4a" stroke-width=".6"/><path d="M0,0 Q0,-28 0,-46" fill="none" stroke="#2a6e4a" stroke-width=".6"/><path d="M0,0 Q6,-24 12,-42" fill="none" stroke="#2a6e4a" stroke-width=".6"/></g><g transform="translate(130,270)"><rect x="-3" y="-24" width="6" height="48" fill="none" stroke="#2a6e4a" stroke-width=".6"/><path d="M3,-14 L12,-18 M-3,8 L-12,4" stroke="#2a6e4a" stroke-width=".4" fill="none"/></g><g transform="translate(270,270)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-10" rx="3" ry="8" fill="none" stroke="#b08a4a" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="3" fill="#b08a4a"/></g>`, 400),
+        svgLarge: mkSvg(`<rect x="50" y="50" width="300" height="300" fill="none" stroke="#c13b2a" stroke-width=".4" stroke-dasharray="6,4"/><g transform="translate(130,130)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-16" rx="7" ry="13" fill="none" stroke="#c13b2a" stroke-width=".7" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="3.5" fill="#c13b2a"/></g>`, 400) },
+      { title: '百蝶穿花', cat: '花鸟',
+        svg: mkSvg(`<g transform="translate(200,180) scale(2.4)"><ellipse cx="-10" cy="-4" rx="12" ry="8" fill="none" stroke="#c13b2a" stroke-width=".6"/><ellipse cx="10" cy="-4" rx="12" ry="8" fill="none" stroke="#c13b2a" stroke-width=".6"/><ellipse cx="-6" cy="6" rx="7" ry="4" fill="none" stroke="#c13b2a" stroke-width=".4"/><ellipse cx="6" cy="6" rx="7" ry="4" fill="none" stroke="#c13b2a" stroke-width=".4"/><line x1="0" y1="-12" x2="0" y2="10" stroke="#c13b2a" stroke-width=".5"/></g>${[[80,80,10],[320,90,8],[70,310,7],[340,300,9]].map(([x,y,r])=>`<g transform="translate(${x},${y})">${[0,60,120,180,240,300].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*r}" cy="${Math.sin(a*Math.PI/180)*r}" r="${r/3}" fill="none" stroke="#b08a4a" stroke-width=".3"/>`).join('')}</g>`).join('')}`, 400),
+        svgLarge: mkSvg(`<g transform="translate(200,170) scale(2.8)"><ellipse cx="-11" cy="-5" rx="13" ry="9" fill="none" stroke="#c13b2a" stroke-width=".7"/><ellipse cx="11" cy="-5" rx="13" ry="9" fill="none" stroke="#c13b2a" stroke-width=".7"/><ellipse cx="-7" cy="7" rx="8" ry="5" fill="none" stroke="#c13b2a" stroke-width=".5"/><ellipse cx="7" cy="7" rx="8" ry="5" fill="none" stroke="#c13b2a" stroke-width=".5"/><line x1="0" y1="-14" x2="0" y2="12" stroke="#c13b2a" stroke-width=".6"/></g>`, 400) },
+      { title: '福寿双全', cat: '吉祥',
+        svg: mkSvg(`<circle cx="200" cy="200" r="172" fill="none" stroke="#c13b2a" stroke-width="1"/><circle cx="200" cy="200" r="156" fill="none" stroke="#c13b2a" stroke-width=".4" stroke-dasharray="3,5"/><g transform="translate(200,200)"><rect x="-26" y="-44" width="52" height="88" fill="none" stroke="#c13b2a" stroke-width=".9"/><line x1="-26" y1="-18" x2="26" y2="-18" stroke="#c13b2a" stroke-width=".5"/><line x1="-26" y1="18" x2="26" y2="18" stroke="#c13b2a" stroke-width=".5"/><line x1="0" y1="-44" x2="0" y2="44" stroke="#c13b2a" stroke-width=".4"/></g>${[[76,76],[324,76],[76,324],[324,324]].map(([x,y])=>`<path d="M${x-12},${y} Q${x-8},${y-8} ${x},${y-6} Q${x+8},${y-8} ${x+12},${y} Q${x+8},${y+6} ${x},${y+4} Q${x-8},${y+6} ${x-12},${y}" fill="none" stroke="#c13b2a" stroke-width=".5"/>`).join('')}`, 400),
+        svgLarge: mkSvg(`<circle cx="200" cy="200" r="178" fill="none" stroke="#c13b2a" stroke-width="1.2"/><circle cx="200" cy="200" r="162" fill="none" stroke="#c13b2a" stroke-width=".5"/><g transform="translate(200,200)"><rect x="-28" y="-48" width="56" height="96" fill="none" stroke="#c13b2a" stroke-width="1"/></g>`, 400) },
+      { title: '万字连环', cat: '几何',
+        svg: mkSvg(`<rect x="65" y="65" width="270" height="270" fill="none" stroke="#c13b2a" stroke-width=".7"/>${(()=>{let s='';for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x=100+i*50,y=100+j*50;s+=`<path d="M${x-7},${y-7} L${x+7},${y-7} L${x+7},${y} L${x},${y} L${x},${y+7} L${x-7},${y+7} Z" fill="none" stroke="#c13b2a" stroke-width=".4"/>`;}return s;})()}<circle cx="200" cy="200" r="55" fill="none" stroke="#c13b2a" stroke-width=".4"/><path d="M180,200 L200,180 L220,200 L200,220 Z" fill="none" stroke="#c13b2a" stroke-width=".5"/>`, 400),
+        svgLarge: mkSvg(`<rect x="60" y="60" width="280" height="280" fill="none" stroke="#c13b2a" stroke-width=".8"/>${(()=>{let s='';for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x=100+i*50,y=100+j*50;s+=`<g transform="translate(${x},${y})"><path d="M-8,-8 L8,-8 L8,0 L0,0 L0,8 L-8,8 Z" fill="none" stroke="#c13b2a" stroke-width=".5"/><circle cx="0" cy="0" r="3" fill="none" stroke="#c13b2a" stroke-width=".3"/></g>`;}return s;})()}<circle cx="200" cy="200" r="60" fill="none" stroke="#c13b2a" stroke-width=".5"/>`, 400) }
+    ]);
+
+    // ==================== EDUCATION DATA ====================
+    const timeline = ref([
+      { year: '南宋', title: '发端初创', desc: '乐清民间剪纸艺术萌芽，用于节庆装饰和婚丧礼仪中的窗花、门笺。' },
+      { year: '明代', title: '技法成熟', desc: '细纹技法逐步形成，出现了专门的刻纸艺人，作品开始向精细化发展。' },
+      { year: '清代', title: '鼎盛时期', desc: '细纹刻纸达到巅峰，产品远销海外，成为温州对外贸易的重要手工艺品。' },
+      { year: '1950s', title: '技艺复兴', desc: '新中国成立后，老艺人被组织起来成立合作社，传统技艺得到系统性保护。' },
+      { year: '2006', title: '非遗认定', desc: '乐清细纹刻纸入选第一批国家级非物质文化遗产名录，获得国家级保护。' },
+      { year: '当代', title: '创新传承', desc: '新一代传承人将传统工艺与现代设计结合，探索数字化保护与展示新路径。' }
+    ]);
+    const processSteps = ref([
+      { title: '设计图稿', desc: '用毛笔在纸上绘制纹样底稿，构思布局与细节' },
+      { title: '固定纸坯', desc: '将多层宣纸以蜡固定于刻板上，确保刀刻时纸张不移位' },
+      { title: '运刀刻制', desc: '以特制刻刀沿线条逐一刻画，讲究先里后外、先细后粗' },
+      { title: '染色装裱', desc: '根据需要进行彩色染制，或以原色黑白装框保存' }
+    ]);
+
+    // ==================== PATTERNS DATA ====================
+    const patCat = ref('all');
+    const patCats = ['花鸟', '吉祥', '几何', '文字', '人物'];
+    const mkPatSvg = (inner) => `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="80" fill="#fefcf8"/>${inner}</svg>`;
+    const patsData = ref([
+      { name: '牡丹纹', cat: '花鸟', comp: '放射式', meaning: '富贵荣华', svg: mkPatSvg(`<g transform="translate(40,40)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-14" rx="5" ry="12" fill="none" stroke="#c13b2a" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="4" fill="#c13b2a"/></g>`) },
+      { name: '双鱼纹', cat: '花鸟', comp: '对称式', meaning: '年年有余', svg: mkPatSvg(`<ellipse cx="28" cy="40" rx="14" ry="6" fill="none" stroke="#c13b2a" stroke-width=".6"/><ellipse cx="52" cy="40" rx="14" ry="6" fill="none" stroke="#c13b2a" stroke-width=".6"/><circle cx="22" cy="39" r="1.5" fill="#c13b2a"/><circle cx="58" cy="39" r="1.5" fill="#c13b2a"/>`) },
+      { name: '蝴蝶纹', cat: '花鸟', comp: '对称式', meaning: '长寿 (谐音耋)', svg: mkPatSvg(`<g transform="translate(40,40)"><ellipse cx="-8" cy="-3" rx="9" ry="6" fill="none" stroke="#c13b2a" stroke-width=".5"/><ellipse cx="8" cy="-3" rx="9" ry="6" fill="none" stroke="#c13b2a" stroke-width=".5"/><line x1="0" y1="-8" x2="0" y2="6" stroke="#c13b2a" stroke-width=".4"/></g>`) },
+      { name: '回纹', cat: '几何', comp: '连续纹样', meaning: '连绵不断', svg: mkPatSvg(`${[0,1,2].map(i=>`<path d="M${18+i*20},30 L${28+i*20},30 L${28+i*20},50 L${18+i*20},50 L${18+i*20},35 L${25+i*20},35 L${25+i*20},45 L${21+i*20},45" fill="none" stroke="#c13b2a" stroke-width=".5"/>`).join('')}`) },
+      { name: '万字纹', cat: '几何', comp: '适合纹样', meaning: '万事如意', svg: mkPatSvg(`<g transform="translate(40,40)"><path d="M-8,-8 L8,-8 L8,0 L0,0 L0,8 L-8,8 Z" fill="none" stroke="#c13b2a" stroke-width=".7"/><circle cx="0" cy="0" r="3" fill="none" stroke="#c13b2a" stroke-width=".4"/></g>`) },
+      { name: '龙凤纹', cat: '吉祥', comp: '对称式', meaning: '阴阳和合', svg: mkPatSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#c13b2a" stroke-width=".6"/><path d="M30,40 Q40,28 50,40 Q40,52 30,40" fill="none" stroke="#c13b2a" stroke-width=".5"/>`) },
+      { name: '福字纹', cat: '吉祥', comp: '适合纹样', meaning: '福到万家', svg: mkPatSvg(`<rect x="26" y="24" width="28" height="32" fill="none" stroke="#c13b2a" stroke-width=".7"/><line x1="26" y1="35" x2="54" y2="35" stroke="#c13b2a" stroke-width=".4"/><line x1="40" y1="24" x2="40" y2="56" stroke="#c13b2a" stroke-width=".4"/>`) },
+      { name: '如意纹', cat: '吉祥', comp: '对称式', meaning: '事事如意', svg: mkPatSvg(`<path d="M28,46 Q28,34 40,28 Q52,34 52,46" fill="none" stroke="#c13b2a" stroke-width=".6"/><circle cx="40" cy="28" r="6" fill="none" stroke="#c13b2a" stroke-width=".5"/>`) },
+      { name: '寿字纹', cat: '文字', comp: '适合纹样', meaning: '长寿', svg: mkPatSvg(`<circle cx="40" cy="40" r="20" fill="none" stroke="#c13b2a" stroke-width=".6"/><rect x="32" y="30" width="16" height="20" fill="none" stroke="#c13b2a" stroke-width=".5"/>`) },
+      { name: '梅花纹', cat: '花鸟', comp: '放射式', meaning: '坚韧高洁', svg: mkPatSvg(`<g transform="translate(40,40)">${[0,72,144,216,288].map(a=>`<circle cx="${8*Math.cos(a*Math.PI/180)}" cy="${8*Math.sin(a*Math.PI/180)}" r="4" fill="none" stroke="#c13b2a" stroke-width=".5"/>`).join('')}<circle cx="0" cy="0" r="2.5" fill="#c13b2a"/></g>`) },
+      { name: '莲花纹', cat: '花鸟', comp: '放射式', meaning: '纯洁高雅', svg: mkPatSvg(`<g transform="translate(40,42)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-12" rx="4" ry="10" fill="none" stroke="#c13b2a" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="4" fill="#c13b2a"/></g>`) },
+      { name: '八仙纹', cat: '人物', comp: '适合纹样', meaning: '吉祥平安', svg: mkPatSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#c13b2a" stroke-width=".5"/>${[0,45,90,135,180,225,270,315].map(a=>`<circle cx="${40+16*Math.cos(a*Math.PI/180)}" cy="${40+16*Math.sin(a*Math.PI/180)}" r="3" fill="none" stroke="#c13b2a" stroke-width=".4"/>`).join('')}`) }
+    ]);
+    const filteredPats = computed(() => patCat.value === 'all' ? patsData.value : patsData.value.filter(p => p.cat === patCat.value));
+
+    // ==================== STROKE ANIMATION ====================
+    const strokePlaying = ref(false);
+    const strokeProg = ref(0);
+    let strokeTl = null;
+
+    function toggleStroke() {
+      if (!showcaseSvg.value) return;
+      if (strokePlaying.value) {
+        strokePlaying.value = false;
+        if (strokeTl) strokeTl.pause();
+        return;
+      }
+      strokePlaying.value = true;
+      strokeProg.value = 0;
+      const paths = showcaseSvg.value.querySelectorAll('.stroke-path');
+      const fills = showcaseSvg.value.querySelectorAll('.stroke-fill');
+      fills.forEach(f => { gsap.set(f, { opacity: 0 }); });
+      paths.forEach(p => {
+        const len = p.getTotalLength ? p.getTotalLength() : 400;
+        gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+      });
+      strokeTl = gsap.timeline({
+        onUpdate: () => { strokeProg.value = Math.round(strokeTl.progress() * 100); },
+        onComplete: () => { strokePlaying.value = false; }
+      });
+      paths.forEach((p, i) => {
+        const len = p.getTotalLength ? p.getTotalLength() : 400;
+        strokeTl.to(p, { strokeDashoffset: 0, duration: 1.2, ease: 'power1.inOut' }, i * 0.15);
+      });
+      fills.forEach((f, i) => {
+        strokeTl.to(f, { opacity: 1, duration: .4, ease: 'power2.out' }, '-=0.3');
+      });
+    }
+
+    // ==================== LIGHTBOX ====================
+    const lbOpen = ref(false);
+    const lbIdx = ref(-1);
+    function openLightbox(i) { lbIdx.value = i; lbOpen.value = true; }
+
+    // ==================== WORKSHOP ====================
+    const wsOpen = ref(false);
+    const wsTool = ref('pen');
+    const wsClr = ref('#c13b2a');
+    const wsColors = ['#c13b2a','#9a2e22','#b08a4a','#2a6e4a','#1a1714','#3a5a8a','#ffffff'];
+    const wsSym = ref('none');
+    const wsSymLabel = computed(() => ({none:'关',h:'水平',v:'垂直',both:'十字',r4:'四象',r8:'八象'}[wsSym.value]));
+    const wsW = ref(800), wsH = ref(540);
+    let wsCtx = null, wsDrawing = false, wsSx = 0, wsSy = 0, wsPreState = null;
+    let wsHist = [], wsHStep = -1;
+
+    function openWorkshop() { wsOpen.value = true; nextTick(() => wsInit()); }
+    function cycSym() { const m=['none','h','v','both','r4','r8']; wsSym.value=m[(m.indexOf(wsSym.value)+1)%m.length]; wsToast('对称: '+wsSymLabel.value); }
+
+    function wsInit() {
+      if (!wsCanvas.value) return;
+      wsCtx = wsCanvas.value.getContext('2d');
+      wsCtx.lineCap = 'round'; wsCtx.lineJoin = 'round';
+      wsCtx.fillStyle = '#ffffff'; wsCtx.fillRect(0,0,wsW.value,wsH.value);
+      wsSave();
+    }
+    function wsSave() { if(!wsCtx)return; wsHist=wsHist.slice(0,wsHStep+1); wsHist.push(wsCtx.getImageData(0,0,wsW.value,wsH.value)); if(wsHist.length>50)wsHist.shift(); wsHStep=wsHist.length-1; }
+    function wsNew() { if(!wsCtx)return; wsCtx.fillStyle='#ffffff'; wsCtx.fillRect(0,0,wsW.value,wsH.value); wsSave(); wsToast('画布已清空'); }
+    function wsUndo() { if(wsHStep<=0)return; wsHStep--; if(wsHist[wsHStep]) wsCtx.putImageData(wsHist[wsHStep],0,0); }
+    function wsExport() { if(!wsCanvas.value)return; const a=document.createElement('a'); a.download='刻纸创作_'+new Date().toISOString().slice(0,10)+'.png'; a.href=wsCanvas.value.toDataURL('image/png'); a.click(); wsToast('已导出 PNG'); }
+
+    function wsToast(msg) { if(!wsToastEl.value)return; const el=wsToastEl.value; el.textContent=msg; gsap.killTweensOf(el); gsap.fromTo(el,{opacity:1,y:0},{opacity:0,y:-8,duration:1.5,ease:'power2.out',delay:.5}); }
+
+    function wsPos(e) { const r=wsCanvas.value.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+    function wsSetup() { wsCtx.strokeStyle=wsClr.value; wsCtx.lineWidth=2; wsCtx.globalCompositeOperation='source-over'; }
+    function wsSymPts(x,y) { const w=wsW.value,h=wsH.value,cx=w/2,cy=h/2,pts=[{x,y}]; if(wsSym.value==='h')pts.push({x:w-x,y}); else if(wsSym.value==='v')pts.push({x,y:h-y}); else if(wsSym.value==='both')pts.push({x:w-x,y},{x,y:h-y},{x:w-x,y:h-y}); else if(wsSym.value==='r4'){for(let i=1;i<4;i++){const a=i*Math.PI/2,dx=x-cx,dy=y-cy;pts.push({x:cx+dx*Math.cos(a)-dy*Math.sin(a),y:cy+dx*Math.sin(a)+dy*Math.cos(a)});}} else if(wsSym.value==='r8'){for(let i=1;i<8;i++){const a=i*Math.PI/4,dx=x-cx,dy=y-cy;pts.push({x:cx+dx*Math.cos(a)-dy*Math.sin(a),y:cy+dx*Math.sin(a)+dy*Math.cos(a)});}} return pts; }
+
+    function wsDown(e) { wsDrawing=true; const p=wsPos(e); wsSx=p.x; wsSy=p.y; if(wsTool.value==='pen'||wsTool.value==='eraser'){wsCtx.beginPath();wsCtx.moveTo(p.x,p.y); if(wsTool.value==='eraser'){wsCtx.globalCompositeOperation='destination-out';wsCtx.lineWidth=16;}else wsSetup(); const pts=wsSymPts(p.x,p.y); for(let i=1;i<pts.length;i++){wsCtx.beginPath();wsCtx.moveTo(pts[i].x,pts[i].y);}} else if(wsTool.value==='rect'||wsTool.value==='circle'||wsTool.value==='line'){wsPreState=wsCtx.getImageData(0,0,wsW.value,wsH.value);} }
+    function wsMove(e) { if(!wsDrawing||!wsCtx)return; const p=wsPos(e); if(wsTool.value==='pen'){wsSetup();wsCtx.lineTo(p.x,p.y);wsCtx.stroke(); const pts=wsSymPts(p.x,p.y); for(let i=1;i<pts.length;i++){wsCtx.lineTo(pts[i].x,pts[i].y);wsCtx.stroke();}} else if(wsTool.value==='eraser'){wsCtx.globalCompositeOperation='destination-out';wsCtx.lineWidth=16;wsCtx.lineTo(p.x,p.y);wsCtx.stroke();} else if(wsTool.value==='rect'||wsTool.value==='circle'||wsTool.value==='line'){if(wsPreState)wsCtx.putImageData(wsPreState,0,0);wsCtx.save();wsSetup();if(wsTool.value==='rect'){wsCtx.strokeRect(Math.min(wsSx,p.x),Math.min(wsSy,p.y),Math.abs(p.x-wsSx),Math.abs(p.y-wsSy));}else if(wsTool.value==='circle'){wsCtx.beginPath();wsCtx.ellipse((wsSx+p.x)/2,(wsSy+p.y)/2,Math.abs(p.x-wsSx)/2,Math.abs(p.y-wsSy)/2,0,0,Math.PI*2);wsCtx.stroke();}else{wsCtx.beginPath();wsCtx.moveTo(wsSx,wsSy);wsCtx.lineTo(p.x,p.y);wsCtx.stroke();}wsCtx.restore();} }
+    function wsUp() { if(!wsDrawing)return; wsDrawing=false; wsSave(); }
+    function wsTouchS(e) { wsDown(e.touches[0]); }
+    function wsTouchM(e) { wsMove(e.touches[0]); }
+    function wsTouchE() { wsUp(); }
+
+    // ==================== SCROLL & NAVIGATION ====================
+    function scrollTo(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }
+
+    // ==================== LIFECYCLE ====================
+    onMounted(() => {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Scroll detection
+      window.addEventListener('scroll', () => {
+        scrolled.value = window.scrollY > 40;
+        // Active section detection
+        const scrollY = window.scrollY + window.innerHeight / 3;
+        const els = { hero: heroEl.value, gallery: galleryEl.value, showcase: showcaseEl.value, edu: eduEl.value, patterns: patternsEl.value, about: aboutEl.value };
+        for (const [key, el] of Object.entries(els)) {
+          if (el && el.offsetTop <= scrollY) activeSection.value = key;
+        }
+      }, { passive: true });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (!wsOpen.value) return;
+        if (e.key === 'Escape') { wsOpen.value = false; return; }
+        if (e.ctrlKey && e.key === 'z') { e.preventDefault(); wsUndo(); }
+        if (e.ctrlKey && e.key === 's') { e.preventDefault(); wsExport(); }
+        if (e.key === 'p') wsTool.value = 'pen';
+        if (e.key === 'e') wsTool.value = 'eraser';
+        if (e.key === 'l') wsTool.value = 'line';
+        if (e.key === 'r') wsTool.value = 'rect';
+        if (e.key === 'c') wsTool.value = 'circle';
+      });
+      // Lightbox escape
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lbOpen.value) lbOpen.value = false; });
+
+      // Hero entrance animation
+      nextTick(() => {
+        const tl = gsap.timeline({ delay: 0.3 });
+        tl.to(heroOrn.value, { opacity: 1, duration: 1.2, ease: 'power2.out' })
+          .to(heroEye.value, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.8')
+          .to(heroTitle.value, { opacity: 1, duration: 1, ease: 'power2.out' }, '-=0.4');
+
+        // Character reveal
+        const chars = heroTitle.value?.querySelectorAll('.char');
+        if (chars) {
+          gsap.set(chars, { opacity: 0, y: 20, filter: 'blur(4px)' });
+          tl.to(chars, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, stagger: 0.08, ease: 'power2.out' }, '-=0.8');
+        }
+
+        tl.to(heroSub.value, { opacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.3')
+          .to(heroDesc.value, { opacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.4')
+          .to(heroCta.value, { opacity: 1, y: 0, duration: 0.8, ease: 'back.out(1.2)' }, '-=0.3')
+          .to(heroHint.value, { opacity: 1, duration: 0.6 }, '-=0.2');
+
+        // ScrollTrigger animations
+        // Gallery items
+        gsap.utils.toArray('.gallery-item').forEach((item, i) => {
+          gsap.from(item, {
+            opacity: 0, y: 40, scale: 0.96, duration: 0.8,
+            ease: 'power2.out', delay: i * 0.08,
+            scrollTrigger: { trigger: item, start: 'top 85%', once: true }
+          });
+        });
+
+        // Showcase
+        if (showcaseArt.value) {
+          gsap.from(showcaseArt.value, {
+            opacity: 0, x: -40, duration: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: showcaseEl.value, start: 'top 60%', once: true }
+          });
+        }
+
+        // Education timeline nodes
+        gsap.utils.toArray('.edu-node').forEach((node, i) => {
+          gsap.to(node, {
+            opacity: 1, y: 0, duration: 0.8, ease: 'power2.out',
+            scrollTrigger: { trigger: node, start: 'top 80%', once: true,
+              onEnter: () => node.classList.add('in-view') }
+          });
+        });
+
+        // Process steps
+        gsap.utils.toArray('.process-step').forEach((step, i) => {
+          gsap.to(step, {
+            opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', delay: i * 0.1,
+            scrollTrigger: { trigger: processEl.value, start: 'top 75%', once: true }
+          });
+        });
+
+        // Pattern cards
+        gsap.utils.toArray('.pat-card').forEach((card, i) => {
+          gsap.from(card, {
+            opacity: 0, y: 24, scale: 0.97, duration: 0.6,
+            ease: 'power2.out', delay: i * 0.04,
+            scrollTrigger: { trigger: card, start: 'top 88%', once: true }
+          });
+        });
+
+        // About section
+        if (aboutEl.value) {
+          gsap.from(aboutEl.value.querySelector('.about-inner'), {
+            opacity: 0, y: 30, duration: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: aboutEl.value, start: 'top 70%', once: true }
+          });
+        }
+      });
+    });
+
+    return {
+      scrolled, activeSection, scrollTo,
+      works, openLightbox, lbOpen, lbIdx,
+      timeline, processSteps,
+      patCat, patCats, patsData, filteredPats,
+      strokePlaying, strokeProg, toggleStroke,
+      wsOpen, openWorkshop, wsTool, wsClr, wsColors, wsSym, wsSymLabel, cycSym,
+      wsW, wsH, wsCanvas, wsToastEl,
+      wsDown, wsMove, wsUp, wsTouchS, wsTouchM, wsTouchE,
+      wsNew, wsUndo, wsExport,
+      navEl, heroEl, heroOrn, heroEye, heroTitle, heroSub, heroDesc, heroCta, heroHint,
+      galleryEl, showcaseEl, showcaseArt, showcaseSvg,
+      eduEl, eduNodes, processEl, patternsEl, aboutEl
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

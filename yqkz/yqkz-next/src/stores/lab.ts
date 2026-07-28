@@ -1,0 +1,88 @@
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+import { get, set } from 'idb-keyval'
+import type { LabState, SlotId } from '@/core/pattern-data'
+import { CLASSICS, DEFAULT_STATE } from '@/core/pattern-data'
+import { renderPattern } from '@/core/pattern-renderer'
+import { evaluateGrammar } from '@/core/grammar-rules'
+import type { GrammarAnnotation } from '@/core/grammar-export'
+import { buildAnnotation } from '@/core/grammar-export'
+
+const IDB_COUNT = 'yqkz-lab-sample-count'
+const IDB_HISTORY = 'yqkz-lab-history'
+const SLOT_ORDER: SlotId[] = ['frame', 'mid', 'core']
+/** 首期 LoRA 训练目标样本数 */
+const TRAIN_TARGET = 100
+
+export const useLabStore = defineStore('lab', () => {
+  const state = ref<LabState>({ ...DEFAULT_STATE })
+  const activeSlot = ref<SlotId>('frame')
+  const sampleCount = ref(0)
+  /** 组合历史 = 语法样本集（沉淀为训练数据） */
+  const history = ref<GrammarAnnotation[]>([])
+  /** 由 PatternPreview 量测后写回（需要 DOM getTotalLength） */
+  const measuredLenCm = ref(0)
+  /** 样本集抽屉开关（GrammarPanel 入口 / LabView 挂载） */
+  const drawerOpen = ref(false)
+
+  const render = computed(() => renderPattern(state.value))
+  const verdicts = computed(() => evaluateGrammar(state.value))
+
+  // 从 idb 恢复
+  async function hydrate() {
+    const [count, hist] = await Promise.all([get<number>(IDB_COUNT), get<GrammarAnnotation[]>(IDB_HISTORY)])
+    if (typeof count === 'number') sampleCount.value = count
+    if (Array.isArray(hist)) history.value = hist
+  }
+
+  function persist() {
+    void set(IDB_COUNT, sampleCount.value)
+    void set(IDB_HISTORY, history.value.slice(-200)) // 最多存 200 条
+  }
+
+  function recordSample() {
+    sampleCount.value++
+    const anno = buildAnnotation(state.value, verdicts.value, render.value, sampleCount.value)
+    history.value.push(anno)
+    persist()
+    return anno
+  }
+
+  function assignUnit(id: string) {
+    state.value = { ...state.value, [activeSlot.value]: id }
+    recordSample()
+    // 自动推进到下一个圈层
+    const idx = SLOT_ORDER.indexOf(activeSlot.value)
+    if (idx < 2) activeSlot.value = SLOT_ORDER[idx + 1]
+  }
+
+  function setActiveSlot(slot: SlotId) {
+    activeSlot.value = slot
+  }
+
+  function randomClassic() {
+    const key = (s: string[]) => s.join(',')
+    const cur = key([state.value.frame, state.value.mid, state.value.core])
+    let pick: [string, string, string]
+    do {
+      pick = CLASSICS[Math.floor(Math.random() * CLASSICS.length)]
+    } while (key(pick) === cur)
+    state.value = { frame: pick[0], mid: pick[1], core: pick[2] }
+    recordSample()
+  }
+
+  function removeSample(id: string) {
+    history.value = history.value.filter((a) => a.id !== id)
+    persist() // sampleCount 不回退，保持编号唯一
+  }
+
+  function reset() {
+    state.value = { ...DEFAULT_STATE }
+  }
+
+  return {
+    state, activeSlot, sampleCount, history, measuredLenCm, drawerOpen, TRAIN_TARGET,
+    render, verdicts,
+    hydrate, assignUnit, setActiveSlot, randomClassic, reset, recordSample, removeSample,
+  }
+})

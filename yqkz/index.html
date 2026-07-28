@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乐清细纹刻纸 · Yueqing Fine-line Paper-cuts</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+/* ============================================================
+   乐清细纹刻纸 — Yueqing Fine-line Paper-cuts
+   参考 锦绣西南 项目架构，融合刻纸艺术风格
+   ============================================================ */
+
+/* --- Reset & Base --- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  font-family: "Source Han Serif CN", "Noto Serif CJK SC", "SimSun", "STSong", serif;
+  background: #1a1410;
+  color: #e8dcc8;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* --- Vue transition --- */
+.fade-enter-active, .fade-leave-active { transition: opacity .45s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* --- Texture overlay --- */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.03) 2px, rgba(0,0,0,.03) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,.02) 2px, rgba(0,0,0,.02) 4px);
+  pointer-events: none; z-index: 9999; opacity: .5;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 62px;
+  background: linear-gradient(180deg, #5c1e1e 0%, #3d0f0f 100%);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  box-shadow: 0 2px 16px rgba(0,0,0,.5);
+  border-bottom: 1px solid #8b3a3a;
+}
+.header-logo { display: flex; align-items: baseline; gap: 12px; }
+.header-logo .cn {
+  font-size: 22px; font-weight: 700; color: #f0d78c;
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(240,215,140,.4);
+}
+.header-logo .en {
+  font-size: 11px; color: #c9a96e; letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.header-nav { display: flex; align-items: center; gap: 6px; }
+.header-nav .nav-item {
+  padding: 8px 18px; border-radius: 3px;
+  font-size: 14px; color: #c9a96e; cursor: pointer;
+  transition: all .25s; letter-spacing: 1px;
+  display: flex; align-items: center; gap: 6px;
+  border: 1px solid transparent;
+}
+.header-nav .nav-item:hover { color: #f0d78c; background: rgba(255,255,255,.06); }
+.header-nav .nav-item.active {
+  color: #1a1410; background: #c9a96e;
+  border-color: #f0d78c; font-weight: 600;
+}
+.header-nav .nav-ico { font-size: 16px; }
+.header-welcome { font-size: 13px; color: #a08060; margin-left: 8px; }
+.header-btn-logout {
+  padding: 6px 16px; border-radius: 3px;
+  background: #c9a96e; color: #1a1410; border: none;
+  font-size: 13px; cursor: pointer; letter-spacing: 1px;
+  transition: all .25s; margin-left: 10px;
+}
+.header-btn-logout:hover { background: #f0d78c; }
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+.main-area { padding-top: 62px; height: 100vh; position: relative; }
+
+/* ============================================================
+   PAGE: HOME — 全屏居中入场动画（参考 锦绣西南 首页）
+   ============================================================ */
+.page-home {
+  height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #2a1f18 0%, #1a1410 70%);
+}
+.home-title-wrap { text-align: center; }
+.home-title {
+  font-size: 56px; font-weight: 700; color: #f0d78c;
+  letter-spacing: 12px;
+  animation: focus-in-expand 1.8s cubic-bezier(.25,.46,.45,.94) both;
+  text-shadow: 0 0 40px rgba(240,215,140,.3);
+}
+.home-subtitle {
+  font-size: 16px; color: #a08060; letter-spacing: 6px;
+  margin-top: 18px;
+  animation: focus-in-expand 1.8s .3s cubic-bezier(.25,.46,.45,.94) both;
+}
+.home-desc {
+  font-size: 13px; color: #6b5850; letter-spacing: 2px;
+  margin-top: 32px; max-width: 480px; text-align: center; line-height: 2;
+  animation: focus-in-expand 1.8s .6s cubic-bezier(.25,.46,.45,.94) both;
+}
+.home-enter-btn {
+  margin-top: 48px;
+  padding: 14px 48px;
+  border: 1px solid #c9a96e; color: #c9a96e;
+  background: transparent; font-size: 15px; letter-spacing: 4px;
+  cursor: pointer; transition: all .35s;
+  animation: focus-in-expand 1.8s .9s cubic-bezier(.25,.46,.45,.94) both;
+}
+.home-enter-btn:hover { background: #c9a96e; color: #1a1410; }
+@keyframes focus-in-expand {
+  0% { letter-spacing: -8px; filter: blur(8px); opacity: 0; }
+  100% { letter-spacing: 12px; filter: blur(0); opacity: 1; }
+}
+
+/* ============================================================
+   PAGE: GALLERY — 缩略图 + 大图浏览（参考 锦绣西南 wen 页）
+   ============================================================ */
+.page-gallery {
+  height: 100%; display: flex; flex-direction: column;
+  background: #1a1410;
+}
+.gallery-main {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.gallery-img-wrap {
+  position: relative; max-width: 72%; max-height: 72%;
+  border: 3px solid #3d2a1a; border-radius: 2px;
+  box-shadow: 0 8px 48px rgba(0,0,0,.6);
+  transition: transform .35s;
+}
+.gallery-img-wrap:hover { transform: scale(1.02); }
+.gallery-img-wrap img, .gallery-img-wrap svg {
+  display: block; max-width: 100%; max-height: 65vh;
+}
+.gallery-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .3s;
+  cursor: pointer;
+}
+.gallery-img-wrap:hover .gallery-overlay { opacity: 1; }
+.gallery-overlay-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(201,169,110,.85);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: #1a1410;
+}
+/* 左右箭头 */
+.gallery-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(0,0,0,.5); color: #c9a96e;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 20px; transition: all .25s;
+  border: 1px solid #3d2a1a; z-index: 10;
+}
+.gallery-arrow:hover { background: rgba(201,169,110,.3); }
+.gallery-arrow.disabled { opacity: .25; cursor: default; pointer-events: none; }
+.gallery-arrow.left { left: 32px; }
+.gallery-arrow.right { right: 32px; }
+/* 右侧信息面板 */
+.gallery-info {
+  position: absolute; right: 48px; top: 50%; transform: translateY(-50%);
+  width: 220px; text-align: right;
+}
+.gallery-info .gi-title {
+  font-size: 20px; color: #f0d78c; letter-spacing: 3px; font-weight: 600;
+}
+.gallery-info .gi-sub {
+  font-size: 13px; color: #a08060; margin-top: 8px; line-height: 1.8;
+}
+/* 底部缩略条 */
+.gallery-thumbs {
+  height: 110px; border-top: 1px solid #2a1f18;
+  display: flex; align-items: center;
+  overflow-x: auto; overflow-y: hidden;
+  padding: 0 20px; gap: 12px;
+}
+.gallery-thumbs::-webkit-scrollbar { height: 4px; }
+.gallery-thumbs::-webkit-scrollbar-track { background: transparent; }
+.gallery-thumbs::-webkit-scrollbar-thumb { background: #3d2a1a; border-radius: 2px; }
+.gallery-thumb {
+  min-width: 80px; height: 80px; border: 2px solid transparent;
+  cursor: pointer; transition: all .25s;
+  display: flex; align-items: center; justify-content: center;
+  background: #1f1812; border-radius: 2px; overflow: hidden;
+}
+.gallery-thumb:hover { border-color: #c9a96e; transform: scale(1.08); }
+.gallery-thumb.active { border-color: #f0d78c; transform: scale(1.16); }
+.gallery-thumb svg { width: 60px; height: 60px; }
+.gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ============================================================
+   PAGE: EDITOR — 左侧工具栏 + 右侧画布
+   ============================================================ */
+.page-editor {
+  height: 100%; display: flex;
+  background: #1f1812;
+}
+/* 左侧工具栏 */
+.editor-sidebar {
+  width: 72px; background: #2a1f18;
+  border-right: 1px solid #3d2a1a;
+  display: flex; flex-direction: column;
+  align-items: center; padding: 12px 0; gap: 4px;
+  position: relative;
+}
+/* 中式纹样底纹 */
+.editor-sidebar::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 15%, rgba(201,169,110,.04) 0%, transparent 60%),
+    radial-gradient(circle at 50% 85%, rgba(201,169,110,.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.editor-tool {
+  width: 50px; height: 50px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .2s;
+  color: #a08060; font-size: 20px;
+  border: 1px solid transparent;
+  position: relative; z-index: 1;
+}
+.editor-tool:hover { color: #f0d78c; background: rgba(255,255,255,.05); }
+.editor-tool.active {
+  color: #f0d78c; background: rgba(201,169,110,.15);
+  border-color: #c9a96e;
+}
+.editor-tool.new-tool {
+  color: #e05555; font-weight: 700; font-size: 13px;
+  letter-spacing: 1px; margin-bottom: 6px;
+}
+.editor-sep { width: 36px; height: 1px; background: #3d2a1a; margin: 4px 0; }
+/* 颜色选择器 */
+.editor-colors { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.editor-color {
+  width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: all .2s;
+}
+.editor-color:hover { transform: scale(1.2); }
+.editor-color.active { border-color: #f0d78c; transform: scale(1.15); }
+
+/* 右侧画布 */
+.editor-canvas-wrap {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  background:
+    repeating-conic-gradient(#2a1f18 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+  position: relative; overflow: hidden;
+}
+.editor-canvas-container {
+  background: #faf6ed;
+  border: 3px solid #8b6b4a;
+  box-shadow: 0 4px 32px rgba(0,0,0,.5), inset 0 0 60px rgba(139,107,74,.1);
+  position: relative;
+}
+.editor-canvas-container canvas {
+  display: block; cursor: crosshair;
+}
+/* 画布提示 */
+.canvas-hint {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; color: #8b6b4a; letter-spacing: 2px;
+  opacity: .6; pointer-events: none;
+}
+
+/* ============================================================
+   PAGE: ABOUT — 全屏背景 + 居中文字（参考 锦绣西南 about 页）
+   ============================================================ */
+.page-about {
+  height: 100%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #2a1f18 0%, #1a1410 70%);
+  position: relative;
+}
+.about-content {
+  text-align: center; max-width: 620px; padding: 40px;
+}
+.about-content h2 {
+  font-size: 32px; color: #f0d78c; letter-spacing: 8px; margin-bottom: 28px;
+}
+.about-content p {
+  font-size: 15px; color: #a08060; line-height: 2.4; letter-spacing: 2px;
+}
+
+/* ============================================================
+   BREADCRUMB / 右侧圆点导航（参考 锦绣西南）
+   ============================================================ */
+.breadcrumb {
+  position: fixed; right: 18px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 14px; z-index: 90;
+}
+.breadcrumb-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #3d2a1a; cursor: pointer; transition: all .3s;
+  border: 1px solid transparent;
+}
+.breadcrumb-dot:hover { background: #c9a96e; }
+.breadcrumb-dot.active { background: #f0d78c; border-color: #c9a96e; transform: scale(1.4); }
+
+/* ============================================================
+   LIGHTBOX
+   ============================================================ */
+.lightbox {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.lightbox img, .lightbox svg { max-width: 85vw; max-height: 85vh; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media screen and (max-width: 900px) {
+  .header-nav .nav-item span { display: none; }
+  .header-nav .nav-item { padding: 8px 10px; }
+  .header-logo .en { display: none; }
+  .header-logo .cn { font-size: 18px; letter-spacing: 2px; }
+  .home-title { font-size: 32px; letter-spacing: 6px; }
+  .gallery-info { display: none; }
+  .editor-sidebar { width: 52px; }
+  .editor-tool { width: 38px; height: 38px; font-size: 16px; }
+}
+@media screen and (max-height: 700px) {
+  .home-title { font-size: 36px; }
+  .home-subtitle { font-size: 13px; margin-top: 10px; }
+  .home-desc { margin-top: 16px; font-size: 11px; }
+  .home-enter-btn { margin-top: 24px; padding: 10px 32px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ========== HEADER ========== -->
+  <header class="header">
+    <div class="header-logo">
+      <span class="cn">乐清细纹刻纸</span>
+      <span class="en">Yueqing Fine-line Paper-cuts</span>
+    </div>
+    <nav class="header-nav">
+      <div class="nav-item" :class="{ active: page === 'home' }" @click="go('home')">
+        <span class="nav-ico">🏠</span><span>首页</span>
+      </div>
+      <div class="nav-item" :class="{ active: page === 'gallery' }" @click="go('gallery')">
+        <span class="nav-ico">📋</span><span>作品浏览</span>
+      </div>
+      <div class="nav-item" :class="{ active: page === 'editor' }" @click="go('editor')">
+        <span class="nav-ico">✂️</span><span>创作工坊</span>
+      </div>
+      <div class="nav-item" :class="{ active: page === 'about' }" @click="go('about')">
+        <span class="nav-ico">📖</span><span>关于</span>
+      </div>
+      <span class="header-welcome">欢迎, admin</span>
+      <button class="header-btn-logout">退出</button>
+    </nav>
+  </header>
+
+  <!-- ========== 面包屑圆点导航 ========== -->
+  <div class="breadcrumb">
+    <div class="breadcrumb-dot" :class="{ active: page === 'home' }" @click="go('home')" title="首页"></div>
+    <div class="breadcrumb-dot" :class="{ active: page === 'gallery' }" @click="go('gallery')" title="作品浏览"></div>
+    <div class="breadcrumb-dot" :class="{ active: page === 'editor' }" @click="go('editor')" title="创作工坊"></div>
+    <div class="breadcrumb-dot" :class="{ active: page === 'about' }" @click="go('about')" title="关于"></div>
+  </div>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <div class="main-area">
+    <transition name="fade" mode="out-in">
+
+      <!-- HOME -->
+      <section v-if="page === 'home'" key="home" class="page-home">
+        <div class="home-title-wrap">
+          <div class="home-title">乐清细纹刻纸</div>
+          <div class="home-subtitle">YUEQING · FINE-LINE · PAPER-CUTS</div>
+        </div>
+        <div class="home-desc">
+          一刀一纸，细若发丝<br>
+          国家级非物质文化遗产<br>
+          浙江温州乐清 · 千年刻纸技艺
+        </div>
+        <button class="home-enter-btn" @click="go('gallery')">探 索 作 品</button>
+      </section>
+
+      <!-- GALLERY -->
+      <section v-else-if="page === 'gallery'" key="gallery" class="page-gallery">
+        <div class="gallery-main">
+          <div class="gallery-arrow left" :class="{ disabled: galleryIdx === 0 }" @click="galleryPrev">◂</div>
+          <div class="gallery-img-wrap" @click="lightboxOpen = true">
+            <div v-html="currentWork.svg"></div>
+            <div class="gallery-overlay">
+              <div class="gallery-overlay-icon">🔍</div>
+            </div>
+          </div>
+          <div class="gallery-arrow right" :class="{ disabled: galleryIdx === works.length - 1 }" @click="galleryNext">▸</div>
+          <div class="gallery-info">
+            <div class="gi-title">{{ currentWork.title }}</div>
+            <div class="gi-sub">{{ currentWork.desc }}</div>
+          </div>
+        </div>
+        <div class="gallery-thumbs">
+          <div
+            v-for="(w, i) in works" :key="i"
+            class="gallery-thumb" :class="{ active: i === galleryIdx }"
+            @click="galleryIdx = i"
+            v-html="w.thumbSvg"
+          ></div>
+        </div>
+      </section>
+
+      <!-- EDITOR -->
+      <section v-else-if="page === 'editor'" key="editor" class="page-editor">
+        <div class="editor-sidebar">
+          <div class="editor-tool new-tool" @click="canvasNew" title="新建">新建</div>
+          <div class="editor-sep"></div>
+          <div class="editor-tool" :class="{ active: tool === 'select' }" @click="tool='select'" title="选择">🖱</div>
+          <div class="editor-tool" :class="{ active: tool === 'pencil' }" @click="tool='pencil'" title="画笔">✏️</div>
+          <div class="editor-tool" :class="{ active: tool === 'eraser' }" @click="tool='eraser'" title="橡皮">🧹</div>
+          <div class="editor-tool" :class="{ active: tool === 'line' }" @click="tool='line'" title="直线">📏</div>
+          <div class="editor-sep"></div>
+          <div class="editor-colors">
+            <div v-for="c in editorColors" :key="c"
+              class="editor-color" :class="{ active: color === c }"
+              :style="{ background: c }"
+              @click="color = c"
+            ></div>
+          </div>
+          <div class="editor-sep"></div>
+          <div class="editor-tool" @click="canvasUndo" title="撤销">↩️</div>
+        </div>
+        <div class="editor-canvas-wrap" ref="canvasWrap">
+          <div class="editor-canvas-container">
+            <canvas
+              ref="canvasEl"
+              :width="canvasW"
+              :height="canvasH"
+              @mousedown="canvasMouseDown"
+              @mousemove="canvasMouseMove"
+              @mouseup="canvasMouseUp"
+              @mouseleave="canvasMouseUp"
+              @touchstart.prevent="canvasTouchStart"
+              @touchmove.prevent="canvasTouchMove"
+              @touchend="canvasMouseUp"
+            ></canvas>
+          </div>
+          <div class="canvas-hint">在纸上描绘你心中的刻纸纹样</div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section v-else-if="page === 'about'" key="about" class="page-about">
+        <div class="about-content">
+          <h2>乐清细纹刻纸</h2>
+          <p>
+            乐清细纹刻纸发源于浙江温州乐清，<br>
+            是国家级非物质文化遗产代表性项目。<br><br>
+            其工艺精湛，刀法细腻，<br>
+            线条细若发丝，图案繁而不乱。<br><br>
+            一刀一纸之间，<br>
+            凝聚着千年的匠人精神与东方美学。
+          </p>
+        </div>
+      </section>
+
+    </transition>
+  </div>
+
+  <!-- ========== LIGHTBOX ========== -->
+  <div v-if="lightboxOpen" class="lightbox" @click="lightboxOpen = false">
+    <div v-html="currentWork.svg" @click.stop></div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, computed, reactive, onMounted, nextTick, watch } = Vue;
+
+createApp({
+  setup() {
+    // --- 页面路由 ---
+    const page = ref('home');
+    function go(p) { page.value = p; }
+
+    // --- 作品数据（SVG 刻纸图案） ---
+    const works = reactive([
+      {
+        title: '龙凤呈祥',
+        desc: '龙与凤交相辉映，寓意吉祥如意。线条纤细流畅，构图对称精妙。',
+        svg: `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="400" fill="#faf6ed"/>
+          <circle cx="200" cy="200" r="170" fill="none" stroke="#8b1a1a" stroke-width="1.2"/>
+          <circle cx="200" cy="200" r="130" fill="none" stroke="#8b1a1a" stroke-width=".8"/>
+          <g transform="translate(200,200)">${[0,45,90,135,180,225,270,315].map(a=>'<ellipse cx="0" cy="'+(-60)+'" rx="18" ry="40" fill="none" stroke="#8b1a1a" stroke-width="1" transform="rotate('+a+')"/>').join('')}</g>
+          <circle cx="200" cy="200" r="40" fill="none" stroke="#8b1a1a" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="25" fill="#8b1a1a"/>
+          <circle cx="200" cy="200" r="12" fill="#faf6ed"/>
+          <g opacity=".5">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>'<line x1="200" y1="30" x2="200" y2="55" stroke="#8b1a1a" stroke-width=".7" transform="rotate('+a+',200,200)"/>').join('')}</g>
+        </svg>`,
+        thumbSvg: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#faf6ed" rx="2"/><circle cx="30" cy="30" r="22" fill="none" stroke="#8b1a1a" stroke-width="1.2"/><circle cx="30" cy="30" r="5" fill="#8b1a1a"/></svg>'
+      },
+      {
+        title: '鱼戏莲叶',
+        desc: '鱼跃莲池，生生不息。以细纹技法表现水中灵动，线条疏密有致。',
+        svg: `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="400" fill="#faf6ed"/>
+          <ellipse cx="280" cy="120" rx="70" ry="50" fill="none" stroke="#2d5a27" stroke-width="1.2"/>
+          <ellipse cx="280" cy="120" rx="40" ry="28" fill="none" stroke="#2d5a27" stroke-width=".8"/>
+          <line x1="280" y1="70" x2="280" y2="170" stroke="#2d5a27" stroke-width=".8"/>
+          <g transform="translate(150,200) scale(2)">
+            <ellipse cx="0" cy="0" rx="35" ry="16" fill="none" stroke="#8b1a1a" stroke-width="1"/>
+            <polygon points="32,-14 50,0 32,14" fill="none" stroke="#8b1a1a" stroke-width="1"/>
+            <circle cx="-18" cy="-4" r="3" fill="#8b1a1a"/>
+            <path d="M-10,-8 Q0,-14 10,-8" fill="none" stroke="#8b1a1a" stroke-width=".7"/>
+            <path d="M-8,6 Q0,0 8,6" fill="none" stroke="#8b1a1a" stroke-width=".7"/>
+          </g>
+          ${[0,1,2,3].map(i=>'<path d="M'+(50+i*40)+',280 Q'+(70+i*40)+',270 '+(90+i*40)+',280 Q'+(110+i*40)+',290 '+(130+i*40)+',280" fill="none" stroke="#6ba3b8" stroke-width=".8" opacity=".6"/>').join('')}
+        </svg>`,
+        thumbSvg: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#faf6ed" rx="2"/><ellipse cx="42" cy="18" rx="12" ry="8" fill="none" stroke="#2d5a27" stroke-width="1"/><ellipse cx="20" cy="30" rx="14" ry="6" fill="none" stroke="#8b1a1a" stroke-width=".8"/></svg>'
+      },
+      {
+        title: '梅兰竹菊',
+        desc: '四君子齐聚，清雅高洁。以极细线条勾勒花中四君子的风骨神韵。',
+        svg: `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="400" fill="#faf6ed"/>
+          <g transform="translate(80,80)">${[0,72,144,216,288].map(a=>'<ellipse cx="0" cy="-18" rx="8" ry="14" fill="none" stroke="#c44" stroke-width=".8" transform="rotate('+a+')"/>').join('')}<circle cx="0" cy="0" r="4" fill="#c44"/></g>
+          <g transform="translate(320,80)"><path d="M0,0 Q-10,-30 -20,-50 M0,0 Q0,-35 0,-55 M0,0 Q10,-30 20,-50" fill="none" stroke="#2d5a27" stroke-width=".8"/></g>
+          <g transform="translate(80,320)"><rect x="-4" y="-30" width="8" height="60" fill="none" stroke="#2d5a27" stroke-width=".8"/><path d="M4,-15 L16,-20 M4,-5 L16,-10 M-4,5 L-16,0 M-4,15 L-16,10" stroke="#2d5a27" stroke-width=".6" fill="none"/></g>
+          <g transform="translate(320,320)">${[0,45,90,135,180,225,270,315].map(a=>'<ellipse cx="0" cy="-14" rx="4" ry="10" fill="none" stroke="#d90" stroke-width=".7" transform="rotate('+a+')"/>').join('')}<circle cx="0" cy="0" r="5" fill="#d90"/></g>
+          <rect x="140" y="140" width="120" height="120" fill="none" stroke="#8b1a1a" stroke-width=".6" stroke-dasharray="4,4"/>
+          <rect x="160" y="160" width="80" height="80" fill="none" stroke="#8b1a1a" stroke-width=".5"/>
+        </svg>`,
+        thumbSvg: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#faf6ed" rx="2"/><rect x="18" y="18" width="24" height="24" fill="none" stroke="#8b1a1a" stroke-width=".8" stroke-dasharray="3,3"/><circle cx="30" cy="30" r="5" fill="#c44"/></svg>'
+      },
+      {
+        title: '百蝶穿花',
+        desc: '蝶舞花间，生机盎然。多层镂空技法展现蝴蝶翅膀的玲珑剔透。',
+        svg: `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="400" fill="#faf6ed"/>
+          <g transform="translate(200,180) scale(2.5)">
+            <ellipse cx="-12" cy="-6" rx="14" ry="10" fill="none" stroke="#8b1a1a" stroke-width=".8"/>
+            <ellipse cx="12" cy="-6" rx="14" ry="10" fill="none" stroke="#8b1a1a" stroke-width=".8"/>
+            <ellipse cx="-8" cy="8" rx="9" ry="6" fill="none" stroke="#8b1a1a" stroke-width=".7"/>
+            <ellipse cx="8" cy="8" rx="9" ry="6" fill="none" stroke="#8b1a1a" stroke-width=".7"/>
+            <circle cx="-2" cy="-8" r="2" fill="#8b1a1a"/>
+            <circle cx="2" cy="-8" r="2" fill="#8b1a1a"/>
+            <circle cx="-12" cy="-6" r="5" fill="none" stroke="#8b1a1a" stroke-width=".4"/>
+            <circle cx="12" cy="-6" r="5" fill="none" stroke="#8b1a1a" stroke-width=".4"/>
+          </g>
+          <g transform="translate(80,100)">${[0,60,120,180,240,300].map(a=>'<circle cx="'+(Math.cos(a*Math.PI/180)*10)+'" cy="'+(Math.sin(a*Math.PI/180)*10)+'" r="4" fill="none" stroke="#d90" stroke-width=".5"/>').join('')}</g>
+          <g transform="translate(320,280)">${[0,60,120,180,240,300].map(a=>'<circle cx="'+(Math.cos(a*Math.PI/180)*8)+'" cy="'+(Math.sin(a*Math.PI/180)*8)+'" r="3" fill="none" stroke="#c44" stroke-width=".5"/>').join('')}</g>
+          <g transform="translate(300,120)">${[0,60,120,180,240,300].map(a=>'<circle cx="'+(Math.cos(a*Math.PI/180)*6)+'" cy="'+(Math.sin(a*Math.PI/180)*6)+'" r="2.5" fill="none" stroke="#d90" stroke-width=".5"/>').join('')}</g>
+        </svg>`,
+        thumbSvg: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#faf6ed" rx="2"/><g transform="translate(30,26) scale(1.5)"><ellipse cx="-8" cy="-4" rx="9" ry="6" fill="none" stroke="#8b1a1a" stroke-width=".8"/><ellipse cx="8" cy="-4" rx="9" ry="6" fill="none" stroke="#8b1a1a" stroke-width=".8"/></g></svg>'
+      },
+      {
+        title: '福寿双全',
+        desc: '蝙蝠与寿字纹相结合，寓意福寿绵长。构图饱满，刀法圆润流畅。',
+        svg: `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="400" fill="#faf6ed"/>
+          <circle cx="200" cy="200" r="175" fill="none" stroke="#8b1a1a" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="155" fill="none" stroke="#8b1a1a" stroke-width=".6"/>
+          <g transform="translate(200,200)">
+            <rect x="-30" y="-50" width="60" height="100" fill="none" stroke="#8b1a1a" stroke-width="1.2"/>
+            <line x1="-30" y1="-50" x2="-30" y2="-20" stroke="#8b1a1a" stroke-width="1"/>
+            <line x1="30" y1="-50" x2="30" y2="-20" stroke="#8b1a1a" stroke-width="1"/>
+            <line x1="-30" y1="50" x2="30" y2="50" stroke="#8b1a1a" stroke-width="1"/>
+            <line x1="-30" y1="-50" x2="30" y2="-50" stroke="#8b1a1a" stroke-width="1"/>
+            <rect x="-14" y="-30" width="28" height="40" fill="none" stroke="#8b1a1a" stroke-width=".8"/>
+          </g>
+          ${[[80,80],[320,80],[80,320],[320,320]].map(([cx,cy])=>'<g transform="translate('+cx+','+cy+')"><path d="M-15,0 Q-10,-10 0,-8 Q10,-10 15,0 Q10,8 0,6 Q-10,8 -15,0" fill="none" stroke="#c44" stroke-width=".7"/></g>').join('')}
+          <rect x="60" y="60" width="280" height="280" fill="none" stroke="#8b1a1a" stroke-width=".5"/>
+        </svg>`,
+        thumbSvg: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#faf6ed" rx="2"/><circle cx="30" cy="30" r="24" fill="none" stroke="#8b1a1a" stroke-width="1.2"/><rect x="22" y="18" width="16" height="24" fill="none" stroke="#8b1a1a" stroke-width=".8"/></svg>'
+      },
+      {
+        title: '花开富贵',
+        desc: '牡丹盛放，雍容华贵。多层花瓣以极细线条逐层铺展，尽显刻纸功力。',
+        svg: `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="400" fill="#faf6ed"/>
+          <g transform="translate(200,200)">
+            ${[0,45,90,135,180,225,270,315].map(a=>'<ellipse cx="0" cy="-70" rx="22" ry="45" fill="none" stroke="#c44" stroke-width=".7" transform="rotate('+a+')"/>').join('')}
+            ${[22,67,112,157,202,247,292,337].map(a=>'<ellipse cx="0" cy="-48" rx="16" ry="32" fill="none" stroke="#d44" stroke-width=".8" transform="rotate('+a+')"/>').join('')}
+            ${[0,60,120,180,240,300].map(a=>'<ellipse cx="0" cy="-26" rx="10" ry="18" fill="none" stroke="#e55" stroke-width=".8" transform="rotate('+a+')"/>').join('')}
+            <circle cx="0" cy="0" r="8" fill="#c44"/>
+          </g>
+          <g transform="translate(100,280)"><ellipse cx="0" cy="0" rx="30" ry="12" fill="none" stroke="#2d5a27" stroke-width=".8" transform="rotate(-30)"/></g>
+          <g transform="translate(300,280)"><ellipse cx="0" cy="0" rx="30" ry="12" fill="none" stroke="#2d5a27" stroke-width=".8" transform="rotate(30)"/></g>
+        </svg>`,
+        thumbSvg: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#faf6ed" rx="2"/><g transform="translate(30,30)">'+[0,72,144,216,288].map(a=>'<ellipse cx="0" cy="-14" rx="7" ry="11" fill="none" stroke="#c44" stroke-width=".7" transform="rotate('+a+')"/>').join('')+'<circle cx="0" cy="0" r="4" fill="#c44"/></g></svg>'
+      }
+    ]);
+
+    const galleryIdx = ref(0);
+    const currentWork = computed(() => works[galleryIdx.value] || works[0]);
+    function galleryPrev() { if (galleryIdx.value > 0) galleryIdx.value--; }
+    function galleryNext() { if (galleryIdx.value < works.length - 1) galleryIdx.value++; }
+    const lightboxOpen = ref(false);
+
+    // --- 编辑器 ---
+    const tool = ref('pencil');
+    const color = ref('#8b1a1a');
+    const editorColors = ['#8b1a1a', '#c44', '#d90', '#2d5a27', '#1a1a1a', '#6ba3b8', '#faf6ed'];
+    const canvasEl = ref(null);
+    const canvasWrap = ref(null);
+    const canvasW = ref(860);
+    const canvasH = ref(580);
+    let ctx = null;
+    let drawing = false;
+    let startX = 0, startY = 0;
+    let history = [];
+    let historyStep = -1;
+
+    function canvasInit() {
+      if (!canvasEl.value) return;
+      ctx = canvasEl.value.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.fillStyle = '#faf6ed';
+      ctx.fillRect(0, 0, canvasW.value, canvasH.value);
+      canvasSaveState();
+    }
+
+    function canvasSaveState() {
+      if (!ctx) return;
+      history = history.slice(0, historyStep + 1);
+      history.push(ctx.getImageData(0, 0, canvasW.value, canvasH.value));
+      if (history.length > 50) history.shift();
+      historyStep = history.length - 1;
+    }
+
+    function canvasRestoreState() {
+      if (historyStep >= 0 && history[historyStep]) {
+        ctx.putImageData(history[historyStep], 0, 0);
+      }
+    }
+
+    function canvasNew() {
+      if (!ctx) return;
+      ctx.fillStyle = '#faf6ed';
+      ctx.fillRect(0, 0, canvasW.value, canvasH.value);
+      canvasSaveState();
+    }
+
+    function canvasUndo() {
+      if (historyStep <= 0) return;
+      historyStep--;
+      canvasRestoreState();
+    }
+
+    function getPos(e) {
+      const rect = canvasEl.value.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function canvasMouseDown(e) {
+      drawing = true;
+      const p = getPos(e);
+      startX = p.x; startY = p.y;
+      if (tool.value === 'pencil' || tool.value === 'eraser') {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      }
+    }
+
+    function canvasMouseMove(e) {
+      if (!drawing || !ctx) return;
+      const p = getPos(e);
+      if (tool.value === 'pencil') {
+        ctx.strokeStyle = color.value;
+        ctx.lineWidth = 2;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      } else if (tool.value === 'eraser') {
+        ctx.strokeStyle = '#faf6ed';
+        ctx.lineWidth = 20;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+    }
+
+    function canvasMouseUp(e) {
+      if (!drawing) return;
+      drawing = false;
+      if (!ctx) return;
+      if (tool.value === 'line') {
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.strokeStyle = color.value;
+        ctx.lineWidth = 2;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      if (tool.value !== 'select') canvasSaveState();
+    }
+
+    function canvasTouchStart(e) {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        canvasMouseDown({ clientX: t.clientX, clientY: t.clientY });
+      }
+    }
+
+    function canvasTouchMove(e) {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        canvasMouseMove({ clientX: t.clientX, clientY: t.clientY });
+      }
+    }
+
+    function resizeCanvas() {
+      if (!canvasWrap.value) return;
+      const w = canvasWrap.value.clientWidth;
+      const h = canvasWrap.value.clientHeight;
+      canvasW.value = Math.min(w - 80, 960);
+      canvasH.value = Math.min(h - 80, 640);
+      nextTick(() => { canvasInit(); });
+    }
+
+    onMounted(() => {
+      nextTick(() => {
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('keydown', (e) => {
+          if (page.value !== 'editor') return;
+          if (e.ctrlKey && e.key === 'z') { e.preventDefault(); canvasUndo(); }
+          if (e.key === 'p') tool.value = 'pencil';
+          if (e.key === 'e') tool.value = 'eraser';
+          if (e.key === 'l') tool.value = 'line';
+        });
+      });
+    });
+
+    watch(page, (val) => {
+      if (val === 'editor') {
+        nextTick(() => { resizeCanvas(); });
+      }
+    });
+
+    return {
+      page, go,
+      works, galleryIdx, currentWork, galleryPrev, galleryNext, lightboxOpen,
+      tool, color, editorColors,
+      canvasEl, canvasWrap, canvasW, canvasH,
+      canvasNew, canvasUndo,
+      canvasMouseDown, canvasMouseMove, canvasMouseUp,
+      canvasTouchStart, canvasTouchMove,
+    };
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>

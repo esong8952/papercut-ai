@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乐清细纹刻纸 · Yueqing Fine-line Paper-cuts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/gsap.min.js"></script>
+<style>
+/* ================================================================
+   乐清细纹刻纸 v3 — 全新架构
+   Chinese Intangible Heritage · Museum-grade Digital Experience
+   ================================================================ */
+
+/* --- Design Tokens --- */
+:root {
+  --bg:            #110e0b;
+  --bg-2:          #1c1612;
+  --bg-3:          #251d16;
+  --bg-card:       #1a1410;
+  --bg-card-h:     #221a14;
+  --ink:           #e8dcc8;
+  --ink-2:         #a89880;
+  --ink-3:         #6b5850;
+  --ink-4:         #3d2e24;
+  --gold:          #d4af6a;
+  --gold-l:        #f0d78c;
+  --gold-d:        #a88a4a;
+  --gold-dim:      rgba(212,175,106,.12);
+  --red:           #8b3232;
+  --red-dk:        #5c1e1e;
+  --red-deep:      #3d0f0f;
+  --red-br:        #b84444;
+  --canvas:        #faf6ed;
+  --canvas-bdr:    #8b6b4a;
+  --sep:           rgba(212,175,106,.08);
+  --sep-2:         rgba(212,175,106,.04);
+  --shadow:        0 12px 48px rgba(0,0,0,.55);
+  --shadow-sm:     0 4px 16px rgba(0,0,0,.4);
+  --shadow-gold:   0 0 60px rgba(212,175,106,.1);
+  --font-cn:       "Source Han Serif CN","Noto Serif CJK SC","STSong","SimSun",serif;
+  --font-en:       "Cormorant Garamond","Playfair Display","Georgia",serif;
+  --ease-out:      cubic-bezier(.22,1,.36,1);
+  --ease-spring:   cubic-bezier(.34,1.56,.64,1);
+  --header-h:      60px;
+  --r-sm:          4px;
+  --r-md:          8px;
+  --r-lg:          16px;
+}
+
+/* --- Reset --- */
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-cn);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* --- Texture: paper grain --- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,.02) 3px, rgba(0,0,0,.02) 6px),
+    repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,.015) 3px, rgba(0,0,0,.015) 6px);
+  opacity: .45;
+}
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+/* ================================================================
+   HEADER
+   ================================================================ */
+.hdr {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--header-h);
+  background: linear-gradient(180deg, var(--red-dk), var(--red-deep));
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  border-bottom: 1px solid rgba(139,58,58,.5);
+  box-shadow: 0 2px 20px rgba(0,0,0,.5);
+}
+.hdr-logo { display: flex; align-items: baseline; gap: 14px; }
+.hdr-logo .cn {
+  font-size: 20px; font-weight: 700; color: var(--gold-l);
+  letter-spacing: 6px;
+  text-shadow: 0 0 24px rgba(240,215,140,.35);
+}
+.hdr-logo .en {
+  font-family: var(--font-en); font-size: 12px; font-weight: 300;
+  color: var(--gold-d); letter-spacing: 2px; text-transform: uppercase;
+  font-style: italic;
+}
+.hdr-nav { display: flex; align-items: center; gap: 4px; }
+.hdr-nav .nv {
+  padding: 7px 16px; border-radius: var(--r-sm);
+  font-size: 13px; color: var(--gold-d); cursor: pointer;
+  transition: all .3s var(--ease-out); letter-spacing: 2px;
+  display: flex; align-items: center; gap: 7px;
+  border: 1px solid transparent; position: relative;
+}
+.hdr-nav .nv svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hdr-nav .nv:hover { color: var(--gold-l); background: rgba(255,255,255,.05); }
+.hdr-nav .nv.on {
+  color: var(--bg); background: var(--gold-d);
+  border-color: var(--gold); font-weight: 600;
+}
+.hdr-nav .nv.on svg { stroke: var(--bg); }
+
+/* ================================================================
+   MAIN LAYOUT
+   ================================================================ */
+.main { padding-top: var(--header-h); height: 100vh; position: relative; }
+
+/* ================================================================
+   BREADCRUMB — 右侧圆点导航
+   ================================================================ */
+.bcrumb {
+  position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 16px; z-index: 90;
+}
+.bcrumb .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ink-4); cursor: pointer;
+  transition: all .4s var(--ease-out);
+  position: relative;
+}
+.bcrumb .dot::after {
+  content: attr(data-label); position: absolute; right: 20px; top: 50%;
+  transform: translateY(-50%); white-space: nowrap;
+  font-size: 11px; color: var(--gold-d); letter-spacing: 2px;
+  opacity: 0; transition: opacity .3s; pointer-events: none;
+}
+.bcrumb .dot:hover::after { opacity: 1; }
+.bcrumb .dot:hover { background: var(--gold-d); transform: scale(1.3); }
+.bcrumb .dot.on {
+  background: var(--gold-l); transform: scale(1.5);
+  box-shadow: 0 0 12px rgba(240,215,140,.4);
+}
+
+/* ================================================================
+   PAGE: HOME — 影院级入场
+   ================================================================ */
+.pg-home {
+  height: 100%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, var(--bg-2) 0%, var(--bg) 75%);
+  position: relative; overflow: hidden;
+}
+.home-deco {
+  position: absolute; inset: 48px; pointer-events: none;
+  border: 1px solid var(--sep);
+}
+.home-deco::before, .home-deco::after {
+  content: ""; position: absolute; color: var(--gold-dim);
+  font-size: 14px; letter-spacing: 8px;
+}
+.home-deco::before { top: -8px; left: 50%; transform: translateX(-50%); content: "◇ ◆ ◇"; }
+.home-deco::after  { bottom: -8px; left: 50%; transform: translateX(-50%); content: "◇ ◆ ◇"; }
+/* 角标 */
+.home-corner { position: absolute; width: 24px; height: 24px; pointer-events: none; }
+.home-corner svg { width: 100%; height: 100%; stroke: var(--gold-dim); fill: none; stroke-width: 1; }
+.home-corner.tl { top: 48px; left: 48px; }
+.home-corner.tr { top: 48px; right: 48px; transform: scaleX(-1); }
+.home-corner.bl { bottom: 48px; left: 48px; transform: scaleY(-1); }
+.home-corner.br { bottom: 48px; right: 48px; transform: scale(-1); }
+
+.home-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.home-particle {
+  position: absolute; border-radius: 50%;
+  background: var(--gold-d); opacity: 0;
+}
+.home-center { text-align: center; position: relative; z-index: 2; }
+.home-eyebrow {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--ink-3); letter-spacing: 6px; text-transform: uppercase;
+  margin-bottom: 24px; font-style: italic;
+}
+.home-title {
+  font-size: 52px; font-weight: 700; color: var(--gold-l);
+  letter-spacing: 14px; line-height: 1.3;
+  text-shadow: 0 0 48px rgba(240,215,140,.25);
+}
+.home-sub {
+  font-family: var(--font-en); font-size: 15px; font-weight: 300;
+  color: var(--ink-3); letter-spacing: 5px; margin-top: 16px;
+  font-style: italic;
+}
+.home-desc {
+  font-size: 13px; color: var(--ink-3); letter-spacing: 3px;
+  margin-top: 36px; max-width: 420px; line-height: 2.2;
+  text-align: center;
+}
+.home-cta {
+  margin-top: 52px; display: inline-flex; align-items: center; gap: 12px;
+  padding: 14px 44px;
+  border: 1px solid var(--gold-d); color: var(--gold-d);
+  background: transparent; font-size: 14px; letter-spacing: 5px;
+  cursor: pointer; transition: all .5s var(--ease-out);
+  font-family: var(--font-cn); position: relative; overflow: hidden;
+}
+.home-cta::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--gold-d); transform: scaleX(0);
+  transform-origin: left; transition: transform .5s var(--ease-out);
+  z-index: -1;
+}
+.home-cta:hover { color: var(--bg); border-color: var(--gold-d); }
+.home-cta:hover::before { transform: scaleX(1); }
+.home-cta svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; transition: transform .4s var(--ease-out); }
+.home-cta:hover svg { transform: translateX(4px); }
+
+/* ================================================================
+   PAGE: GALLERY — 沉浸式作品浏览
+   ================================================================ */
+.pg-gallery { height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+.gal-main {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding: 20px;
+}
+.gal-frame {
+  position: relative; max-width: 68%; max-height: 70%;
+  border: 2px solid var(--ink-4); padding: 8px;
+  box-shadow: var(--shadow);
+  transition: transform .5s var(--ease-out);
+  background: var(--bg-card);
+}
+.gal-frame:hover { transform: scale(1.015); }
+.gal-frame svg { display: block; max-width: 100%; max-height: 60vh; }
+.gal-hover {
+  position: absolute; inset: 8px; background: rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .35s; cursor: pointer;
+}
+.gal-frame:hover .gal-hover { opacity: 1; }
+.gal-hover-ico {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(212,175,106,.85);
+  display: flex; align-items: center; justify-content: center;
+}
+.gal-hover-ico svg { width: 20px; height: 20px; stroke: var(--bg); fill: none; stroke-width: 2; }
+/* Arrows */
+.gal-arr {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(0,0,0,.45); color: var(--gold-d);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .3s var(--ease-out);
+  border: 1px solid var(--ink-4); z-index: 5;
+}
+.gal-arr svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+.gal-arr:hover { background: rgba(212,175,106,.25); }
+.gal-arr.off { opacity: .2; cursor: default; pointer-events: none; }
+.gal-arr.l { left: 28px; }
+.gal-arr.r { right: 28px; }
+/* Info panel */
+.gal-info {
+  position: absolute; right: 40px; top: 50%; transform: translateY(-50%);
+  width: 200px; text-align: right;
+}
+.gal-info .t { font-size: 20px; color: var(--gold-l); letter-spacing: 4px; font-weight: 600; }
+.gal-info .d { font-size: 12px; color: var(--ink-3); margin-top: 10px; line-height: 2; letter-spacing: 1px; }
+.gal-info .cat {
+  display: inline-block; margin-top: 12px; padding: 3px 10px;
+  border: 1px solid var(--sep); font-size: 10px; color: var(--gold-d);
+  letter-spacing: 2px; border-radius: 2px;
+}
+.gal-counter {
+  position: absolute; left: 40px; bottom: 24px;
+  font-family: var(--font-en); font-size: 13px; font-weight: 300;
+  color: var(--ink-4); letter-spacing: 3px; font-style: italic;
+}
+/* Thumbnails */
+.gal-thumbs {
+  height: 100px; border-top: 1px solid var(--sep);
+  display: flex; align-items: center; gap: 10px;
+  overflow-x: auto; padding: 0 24px;
+}
+.gal-thm {
+  min-width: 72px; height: 72px; border: 2px solid transparent;
+  cursor: pointer; transition: all .35s var(--ease-out);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-card); overflow: hidden; flex-shrink: 0;
+}
+.gal-thm:hover { border-color: var(--gold-d); transform: scale(1.06); }
+.gal-thm.on { border-color: var(--gold-l); transform: scale(1.12); box-shadow: var(--shadow-gold); }
+.gal-thm svg { width: 54px; height: 54px; }
+
+/* ================================================================
+   PAGE: EDITOR — 创作工坊
+   ================================================================ */
+.pg-editor { height: 100%; display: flex; background: var(--bg-card); }
+.ed-side {
+  width: 72px; background: var(--bg-2);
+  border-right: 1px solid var(--sep);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 0; gap: 2px; overflow-y: auto;
+}
+.ed-side::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 10%, rgba(212,175,106,.03), transparent 60%);
+}
+.ed-t {
+  width: 42px; height: 42px; border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .2s; color: var(--ink-3);
+  font-size: 16px; border: 1px solid transparent; position: relative; z-index: 1; flex-shrink: 0;
+}
+.ed-t svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ed-t:hover { color: var(--gold-l); background: rgba(255,255,255,.04); }
+.ed-t.on { color: var(--gold-l); background: rgba(212,175,106,.12); border-color: var(--gold-d); }
+.ed-sep { width: 32px; height: 1px; background: var(--sep); margin: 5px 0; flex-shrink: 0; }
+.ed-colors { display: flex; flex-direction: column; gap: 5px; align-items: center; flex-shrink: 0; }
+.ed-clr {
+  width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: all .2s;
+}
+.ed-clr:hover { transform: scale(1.2); }
+.ed-clr.on { border-color: var(--gold-l); transform: scale(1.15); }
+.ed-brush { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; }
+.ed-brush-lbl { font-size: 9px; color: var(--ink-3); letter-spacing: 1px; }
+.ed-brush-rng {
+  -webkit-appearance: none; width: 44px; height: 3px;
+  background: var(--sep); border-radius: 2px; outline: none; cursor: pointer;
+}
+.ed-brush-rng::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--gold-d); border: 2px solid var(--gold-l); cursor: pointer;
+}
+.ed-brush-val { font-family: var(--font-en); font-size: 10px; color: var(--gold-d); font-weight: 300; }
+.ed-sym-lbl { font-size: 8px; color: var(--gold-d); text-align: center; letter-spacing: 1px; line-height: 1.3; }
+
+.ed-canvas-wrap {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  background: repeating-conic-gradient(var(--bg-2) 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+  position: relative; overflow: hidden;
+}
+.ed-canvas-box {
+  background: var(--canvas); border: 3px solid var(--canvas-bdr);
+  box-shadow: var(--shadow), inset 0 0 80px rgba(139,107,74,.08);
+  position: relative;
+}
+.ed-canvas-box canvas { display: block; cursor: crosshair; }
+.ed-hint {
+  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: var(--ink-4); letter-spacing: 2px; opacity: .5; pointer-events: none;
+  white-space: nowrap;
+}
+.ed-toast {
+  position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+  padding: 7px 18px; background: rgba(0,0,0,.7); color: var(--gold-l);
+  border-radius: 20px; font-size: 12px; letter-spacing: 2px;
+  pointer-events: none; z-index: 20; opacity: 0;
+}
+.sym-xhair {
+  position: absolute; inset: 0; pointer-events: none; z-index: 5; display: none;
+}
+.sym-xhair.vis { display: block; }
+.sym-xhair::before, .sym-xhair::after { content: ""; position: absolute; background: rgba(139,107,74,.25); }
+.sym-xhair::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.sym-xhair::after  { left: 0; right: 0; top: 50%; height: 1px; }
+
+/* ================================================================
+   PAGE: EDUCATION — 科普长廊 (源·域·艺·纹·承)
+   ================================================================ */
+.pg-edu { height: 100%; overflow-y: auto; padding: 40px 60px; }
+.pg-edu::-webkit-scrollbar { width: 4px; }
+.pg-edu::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 2px; }
+.edu-hero {
+  text-align: center; margin-bottom: 48px; padding: 40px 0;
+  border-bottom: 1px solid var(--sep);
+}
+.edu-hero .tag {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--ink-4); letter-spacing: 6px; text-transform: uppercase;
+  font-style: italic; display: block; margin-bottom: 16px;
+}
+.edu-hero h2 {
+  font-size: 30px; color: var(--gold-l); letter-spacing: 10px; font-weight: 600;
+}
+.edu-hero p {
+  font-size: 13px; color: var(--ink-3); margin-top: 16px;
+  letter-spacing: 2px; line-height: 2; max-width: 560px; margin-inline: auto;
+}
+.edu-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.edu-card {
+  background: var(--bg-card); border: 1px solid var(--sep);
+  padding: 28px 20px; text-align: center;
+  transition: all .4s var(--ease-out); cursor: default;
+  position: relative; overflow: hidden;
+}
+.edu-card::before {
+  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 40px; height: 2px; background: var(--gold-d); transition: width .4s var(--ease-out);
+}
+.edu-card:hover { background: var(--bg-card-h); border-color: rgba(212,175,106,.15); transform: translateY(-4px); }
+.edu-card:hover::before { width: 80%; }
+.edu-card .ico {
+  font-size: 28px; color: var(--gold); margin-bottom: 16px;
+  display: block; font-weight: 300;
+}
+.edu-card h3 {
+  font-size: 18px; color: var(--gold-l); letter-spacing: 4px; margin-bottom: 10px;
+}
+.edu-card .sub {
+  font-family: var(--font-en); font-size: 10px; font-weight: 300;
+  color: var(--ink-4); letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 14px; font-style: italic; display: block;
+}
+.edu-card p {
+  font-size: 12px; color: var(--ink-3); line-height: 1.9; letter-spacing: 1px;
+}
+.edu-detail {
+  margin-top: 48px; padding: 36px;
+  background: var(--bg-card); border: 1px solid var(--sep);
+  position: relative;
+}
+.edu-detail h3 {
+  font-size: 16px; color: var(--gold); letter-spacing: 4px; margin-bottom: 20px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--sep);
+}
+.edu-detail p {
+  font-size: 13px; color: var(--ink-2); line-height: 2.2; letter-spacing: 1px;
+}
+.edu-timeline {
+  display: flex; gap: 0; margin-top: 24px; position: relative;
+}
+.edu-timeline::before {
+  content: ""; position: absolute; top: 12px; left: 0; right: 0;
+  height: 1px; background: var(--sep);
+}
+.edu-tdot {
+  flex: 1; text-align: center; position: relative; padding-top: 28px;
+}
+.edu-tdot::before {
+  content: ""; position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--bg); border: 2px solid var(--gold-d);
+  transition: background .3s;
+}
+.edu-tdot:hover::before { background: var(--gold-d); }
+.edu-tdot .yr { font-family: var(--font-en); font-size: 12px; color: var(--gold-d); font-weight: 300; letter-spacing: 1px; }
+.edu-tdot .evt { font-size: 11px; color: var(--ink-3); margin-top: 6px; letter-spacing: 1px; line-height: 1.6; }
+
+/* ================================================================
+   PAGE: PATTERNS — 纹样谱系
+   ================================================================ */
+.pg-pat { height: 100%; overflow-y: auto; padding: 40px 60px; }
+.pg-pat::-webkit-scrollbar { width: 4px; }
+.pg-pat::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 2px; }
+.pat-hero {
+  text-align: center; margin-bottom: 36px; padding-bottom: 36px;
+  border-bottom: 1px solid var(--sep);
+}
+.pat-hero .tag {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--ink-4); letter-spacing: 6px; text-transform: uppercase;
+  font-style: italic; display: block; margin-bottom: 16px;
+}
+.pat-hero h2 { font-size: 30px; color: var(--gold-l); letter-spacing: 10px; font-weight: 600; }
+/* Filter bar */
+.pat-filters {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; margin-bottom: 32px; flex-wrap: wrap;
+}
+.pat-flt {
+  padding: 6px 16px; font-size: 12px; letter-spacing: 2px;
+  border: 1px solid var(--sep); color: var(--ink-3);
+  background: transparent; cursor: pointer; transition: all .3s var(--ease-out);
+  font-family: var(--font-cn); border-radius: 2px;
+}
+.pat-flt:hover { color: var(--gold); border-color: var(--gold-d); }
+.pat-flt.on { color: var(--bg); background: var(--gold-d); border-color: var(--gold); }
+/* Pattern grid */
+.pat-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+.pat-card {
+  background: var(--bg-card); border: 1px solid var(--sep);
+  overflow: hidden; transition: all .4s var(--ease-out);
+  cursor: pointer; position: relative;
+}
+.pat-card:hover { border-color: rgba(212,175,106,.18); transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+.pat-card .vis {
+  height: 140px; display: flex; align-items: center; justify-content: center;
+  background: var(--canvas); padding: 12px;
+}
+.pat-card .vis svg { max-width: 100%; max-height: 100%; }
+.pat-card .meta { padding: 14px 16px; }
+.pat-card .meta h4 { font-size: 14px; color: var(--gold-l); letter-spacing: 3px; }
+.pat-card .meta .row {
+  display: flex; align-items: center; gap: 8px; margin-top: 6px;
+}
+.pat-card .meta .badge {
+  font-size: 10px; color: var(--ink-3); letter-spacing: 1px;
+  padding: 2px 6px; border: 1px solid var(--sep); border-radius: 2px;
+}
+.pat-card .meta .desc {
+  font-size: 11px; color: var(--ink-3); line-height: 1.7; margin-top: 8px;
+  letter-spacing: 1px;
+}
+.pat-count {
+  text-align: center; margin-top: 24px;
+  font-family: var(--font-en); font-size: 12px; font-weight: 300;
+  color: var(--ink-4); letter-spacing: 3px; font-style: italic;
+}
+
+/* ================================================================
+   PAGE: ABOUT
+   ================================================================ */
+.pg-about {
+  height: 100%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, var(--bg-2) 0%, var(--bg) 75%);
+  position: relative;
+}
+.about-box { text-align: center; max-width: 580px; padding: 48px; }
+.about-box .tag {
+  font-family: var(--font-en); font-size: 11px; font-weight: 300;
+  color: var(--ink-4); letter-spacing: 6px; text-transform: uppercase;
+  font-style: italic; display: block; margin-bottom: 20px;
+}
+.about-box h2 {
+  font-size: 30px; color: var(--gold-l); letter-spacing: 10px; margin-bottom: 32px;
+}
+.about-box p {
+  font-size: 14px; color: var(--ink-2); line-height: 2.6; letter-spacing: 2px;
+}
+.about-box .sep-line {
+  width: 48px; height: 1px; background: var(--gold-d);
+  margin: 28px auto;
+}
+.about-box .quote {
+  font-size: 13px; color: var(--ink-3); font-style: italic;
+  font-family: var(--font-en); letter-spacing: 2px; line-height: 2;
+}
+.about-tech {
+  margin-top: 36px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+}
+.about-tech span {
+  padding: 4px 12px; font-size: 10px; letter-spacing: 2px;
+  border: 1px solid var(--sep); color: var(--ink-3); border-radius: 2px;
+}
+
+/* ================================================================
+   LIGHTBOX
+   ================================================================ */
+.lb {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.92);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.lb svg { max-width: 85vw; max-height: 85vh; }
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 1100px) {
+  .edu-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+  .hdr-nav .nv span { display: none; }
+  .hdr-nav .nv { padding: 7px 10px; }
+  .hdr-logo .en { display: none; }
+  .hdr-logo .cn { font-size: 16px; letter-spacing: 3px; }
+  .home-title { font-size: 32px; letter-spacing: 8px; }
+  .home-sub { font-size: 12px; }
+  .gal-info { display: none; }
+  .gal-frame { max-width: 88%; }
+  .gal-counter { left: 16px; bottom: 12px; }
+  .ed-side { width: 54px; }
+  .ed-t { width: 34px; height: 34px; font-size: 14px; }
+  .ed-brush-rng { width: 34px; }
+  .edu-grid { grid-template-columns: repeat(2, 1fr); }
+  .pg-edu, .pg-pat { padding: 24px 24px; }
+  .pat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-height: 700px) {
+  .home-title { font-size: 34px; }
+  .home-desc { margin-top: 16px; font-size: 11px; }
+  .home-cta { margin-top: 28px; padding: 10px 32px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="hdr">
+    <div class="hdr-logo">
+      <span class="cn">乐清细纹刻纸</span>
+      <span class="en">Yueqing Fine-line Paper-cuts</span>
+    </div>
+    <nav class="hdr-nav">
+      <div class="nv" :class="{ on: pg==='home' }" @click="go('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        <span>首页</span>
+      </div>
+      <div class="nv" :class="{ on: pg==='gallery' }" @click="go('gallery')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>作品</span>
+      </div>
+      <div class="nv" :class="{ on: pg==='editor' }" @click="go('editor')">
+        <svg viewBox="0 0 24 24"><path d="M14.5 3.5l6 6L8 22H2v-6z"/><path d="M12 6l6 6"/></svg>
+        <span>创作</span>
+      </div>
+      <div class="nv" :class="{ on: pg==='edu' }" @click="go('edu')">
+        <svg viewBox="0 0 24 24"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v7c0 1 4 3 6 3s6-2 6-3V9"/></svg>
+        <span>科普</span>
+      </div>
+      <div class="nv" :class="{ on: pg==='patterns' }" @click="go('patterns')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/></svg>
+        <span>谱系</span>
+      </div>
+      <div class="nv" :class="{ on: pg==='about' }" @click="go('about')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 12h6"/></svg>
+        <span>关于</span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===== BREADCRUMB ===== -->
+  <div class="bcrumb">
+    <div class="dot" :class="{ on: pg==='home' }" data-label="首页" @click="go('home')"></div>
+    <div class="dot" :class="{ on: pg==='gallery' }" data-label="作品浏览" @click="go('gallery')"></div>
+    <div class="dot" :class="{ on: pg==='editor' }" data-label="创作工坊" @click="go('editor')"></div>
+    <div class="dot" :class="{ on: pg==='edu' }" data-label="科普长廊" @click="go('edu')"></div>
+    <div class="dot" :class="{ on: pg==='patterns' }" data-label="纹样谱系" @click="go('patterns')"></div>
+    <div class="dot" :class="{ on: pg==='about' }" data-label="关于" @click="go('about')"></div>
+  </div>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+
+    <!-- HOME -->
+    <section class="pg-home" v-if="pg==='home'" ref="elHome">
+      <div class="home-deco" ref="elDeco"></div>
+      <div class="home-corner tl"><svg viewBox="0 0 24 24"><path d="M0 24V0h24" fill="none"/></svg></div>
+      <div class="home-corner tr"><svg viewBox="0 0 24 24"><path d="M0 24V0h24" fill="none"/></svg></div>
+      <div class="home-corner bl"><svg viewBox="0 0 24 24"><path d="M0 24V0h24" fill="none"/></svg></div>
+      <div class="home-corner br"><svg viewBox="0 0 24 24"><path d="M0 24V0h24" fill="none"/></svg></div>
+      <div class="home-particles" ref="elPart"></div>
+      <div class="home-center">
+        <div class="home-eyebrow" ref="elEye">Intangible Cultural Heritage · Since Song Dynasty</div>
+        <h1 class="home-title" ref="elTitle">乐清细纹刻纸</h1>
+        <div class="home-sub" ref="elSub">Yueqing Fine-line Paper-cuts</div>
+        <p class="home-desc" ref="elDesc">
+          国家级非物质文化遗产<br>
+          一刀一划 · 细如发丝 · 玲珑剔透<br>
+          传承千年匠心之美
+        </p>
+        <button class="home-cta" ref="elCta" @click="go('gallery')">
+          探 索 作 品
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="pg-gallery" v-if="pg==='gallery'" ref="elGal">
+      <div class="gal-main">
+        <div class="gal-arr l" :class="{ off: gIdx<=0 }" @click="gPrev">
+          <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>
+        </div>
+        <div class="gal-frame" ref="elFrame" @click="lbOn=true">
+          <div v-html="curWork.svg"></div>
+          <div class="gal-hover">
+            <div class="gal-hover-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></div>
+          </div>
+        </div>
+        <div class="gal-arr r" :class="{ off: gIdx>=works.length-1 }" @click="gNext">
+          <svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg>
+        </div>
+        <div class="gal-info" ref="elInfo">
+          <div class="t">{{ curWork.title }}</div>
+          <div class="d">{{ curWork.desc }}</div>
+          <div class="cat">{{ curWork.cat }}</div>
+        </div>
+        <div class="gal-counter">{{ String(gIdx+1).padStart(2,'0') }} / {{ String(works.length).padStart(2,'0') }}</div>
+      </div>
+      <div class="gal-thumbs">
+        <div class="gal-thm" v-for="(w,i) in works" :key="i"
+          :class="{ on: i===gIdx }" @click="gGo(i)" v-html="w.thumb"></div>
+      </div>
+    </section>
+
+    <!-- EDITOR -->
+    <section class="pg-editor" v-if="pg==='editor'" ref="elEd">
+      <div class="ed-side" ref="elSide">
+        <div class="ed-t" @click="cvNew" title="新建画布">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
+        </div>
+        <div class="ed-sep"></div>
+        <div class="ed-t" :class="{ on: tool==='pen' }" @click="tool='pen'" title="画笔 (P)">
+          <svg viewBox="0 0 24 24"><path d="M17 3l4 4L7 21H3v-4z"/></svg>
+        </div>
+        <div class="ed-t" :class="{ on: tool==='eraser' }" @click="tool='eraser'" title="橡皮 (E)">
+          <svg viewBox="0 0 24 24"><path d="M20 20H7l-4-4 10-10 7 7-6 6"/></svg>
+        </div>
+        <div class="ed-t" :class="{ on: tool==='line' }" @click="tool='line'" title="直线 (L)">
+          <svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg>
+        </div>
+        <div class="ed-t" :class="{ on: tool==='rect' }" @click="tool='rect'" title="矩形 (R)">
+          <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+        </div>
+        <div class="ed-t" :class="{ on: tool==='circle' }" @click="tool='circle'" title="圆形 (C)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+        <div class="ed-sep"></div>
+        <div class="ed-colors">
+          <div class="ed-clr" v-for="c in colors" :key="c"
+            :style="{ background: c }" :class="{ on: clr===c }" @click="clr=c"></div>
+        </div>
+        <div class="ed-sep"></div>
+        <div class="ed-brush">
+          <span class="ed-brush-lbl">粗细</span>
+          <input type="range" class="ed-brush-rng" min="1" max="20" v-model.number="bw" @input="toast('粗细 '+bw+'px')">
+          <span class="ed-brush-val">{{ bw }}</span>
+        </div>
+        <div class="ed-sep"></div>
+        <div class="ed-t" :class="{ on: sym!=='none' }" @click="cycSym" title="对称">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><rect x="3" y="3" width="8" height="8" rx="1" opacity=".4"/><rect x="13" y="3" width="8" height="8" rx="1" opacity=".4"/><rect x="3" y="13" width="8" height="8" rx="1" opacity=".4"/><rect x="13" y="13" width="8" height="8" rx="1" opacity=".4"/></svg>
+        </div>
+        <div class="ed-sym-lbl">{{ symTxt }}</div>
+        <div class="ed-sep"></div>
+        <div class="ed-t" @click="cvExport" title="导出 (Ctrl+S)">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M5 12l7 7 7-7"/><path d="M3 20h18"/></svg>
+        </div>
+        <div class="ed-t" @click="cvUndo" title="撤销 (Ctrl+Z)">
+          <svg viewBox="0 0 24 24"><path d="M3 7h11a5 5 0 0 1 0 10H12"/><path d="M7 3L3 7l4 4"/></svg>
+        </div>
+      </div>
+      <div class="ed-canvas-wrap" ref="elCvWrap">
+        <div class="ed-canvas-box" ref="elCvBox">
+          <canvas ref="elCv" :width="cvW" :height="cvH"
+            @mousedown="cvDown" @mousemove="cvMove" @mouseup="cvUp" @mouseleave="cvUp"
+            @touchstart.prevent="cvTouchS" @touchmove.prevent="cvTouchM" @touchend="cvTouchE"></canvas>
+          <div class="sym-xhair" :class="{ vis: sym!=='none' }"></div>
+        </div>
+        <div class="ed-hint">P 画笔 · E 橡皮 · L 直线 · R 矩形 · C 圆形 · Ctrl+Z 撤销 · Ctrl+S 导出</div>
+        <div class="ed-toast" ref="elToast"></div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="pg-edu" v-if="pg==='edu'" ref="elEdu">
+      <div class="edu-hero">
+        <span class="tag">Knowledge · Heritage · Transmission</span>
+        <h2>科普长廊</h2>
+        <p>乐清细纹刻纸，源于南宋，盛于明清。以刀代笔，以纸为媒，在方寸之间刻画万千世界。其线条细如发丝、纤而不繁、玲珑剔透，被誉为"中国剪纸之最"。</p>
+      </div>
+      <div class="edu-grid">
+        <div class="edu-card" v-for="s in eduCards" :key="s.key">
+          <span class="ico">{{ s.icon }}</span>
+          <h3>{{ s.title }}</h3>
+          <span class="sub">{{ s.en }}</span>
+          <p>{{ s.desc }}</p>
+        </div>
+      </div>
+      <div class="edu-detail">
+        <h3>历史沿革</h3>
+        <div class="edu-timeline">
+          <div class="edu-tdot" v-for="t in timeline" :key="t.yr">
+            <div class="yr">{{ t.yr }}</div>
+            <div class="evt">{{ t.evt }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="edu-detail" style="margin-top: 20px;">
+        <h3>工艺流程</h3>
+        <p>乐清细纹刻纸的制作流程分为四步：<strong>设计图稿</strong>——用毛笔在纸上绘制纹样底稿；<strong>固定纸坯</strong>——将多层宣纸用蜡固定于刻板上；<strong>运刀刻制</strong>——以特制刻刀沿线条逐一刻画，讲究"先里后外、先细后粗"；<strong>染色装裱</strong>——刻好的作品可染成彩色，或直接以黑白原色装框保存。</p>
+      </div>
+    </section>
+
+    <!-- PATTERNS -->
+    <section class="pg-pat" v-if="pg==='patterns'" ref="elPat">
+      <div class="pat-hero">
+        <span class="tag">Pattern Genealogy · Digital Archive</span>
+        <h2>纹样谱系</h2>
+      </div>
+      <div class="pat-filters">
+        <button class="pat-flt" :class="{ on: patCat==='all' }" @click="patCat='all'">全部</button>
+        <button class="pat-flt" v-for="c in patCats" :key="c" :class="{ on: patCat===c }" @click="patCat=c">{{ c }}</button>
+      </div>
+      <div class="pat-grid">
+        <div class="pat-card" v-for="p in filteredPats" :key="p.name">
+          <div class="vis" v-html="p.svg"></div>
+          <div class="meta">
+            <h4>{{ p.name }}</h4>
+            <div class="row">
+              <span class="badge">{{ p.cat }}</span>
+              <span class="badge">{{ p.comp }}</span>
+            </div>
+            <div class="desc">{{ p.desc }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="pat-count">{{ filteredPats.length }} patterns</div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="pg-about" v-if="pg==='about'" ref="elAbout">
+      <div class="about-box">
+        <span class="tag">About This Project</span>
+        <h2>关于乐清细纹刻纸</h2>
+        <p>
+          乐清细纹刻纸发源于浙江温州乐清，<br>
+          是国家级非物质文化遗产代表性项目。<br><br>
+          其工艺精湛，刀法细腻，<br>
+          线条细若发丝，图案繁而不乱。<br><br>
+          一刀一纸之间，<br>
+          凝聚着千年的匠人精神与东方美学。
+        </p>
+        <div class="sep-line"></div>
+        <div class="quote">"Fine as a strand of hair, intricate yet never chaotic — the art of subtraction through paper."</div>
+        <div class="about-tech">
+          <span>Vue 3</span><span>GSAP 3.12</span><span>SVG</span><span>Canvas 2D</span><span>CSS Custom Properties</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lb" v-if="lbOn" @click="lbOn=false">
+    <div v-html="curWork.svg"></div>
+  </div>
+
+</div>
+
+<script>
+const { createApp, ref, computed, watch, onMounted, nextTick } = Vue;
+
+createApp({
+  setup() {
+
+    /* ============ ROUTING ============ */
+    const pg = ref('home');
+    function go(p) { if (pg.value !== p) pg.value = p; }
+
+    /* ============ GALLERY DATA ============ */
+    const mkSvg = (inner, vb='0 0 400 400') =>
+      `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="400" fill="#faf6ed"/>${inner}</svg>`;
+    const mkTh = inner =>
+      `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="60" fill="#faf6ed" rx="2"/>${inner}</svg>`;
+
+    const works = ref([
+      { title: '龙凤呈祥', desc: '龙凤和鸣，祥瑞之兆。同心圆布局搭配放射状花纹，彰显传统刻纸的对称美学。', cat: '吉祥',
+        svg: mkSvg(`<circle cx="200" cy="200" r="175" fill="none" stroke="#8b1a1a" stroke-width="1"/><circle cx="200" cy="200" r="155" fill="none" stroke="#8b1a1a" stroke-width=".6" stroke-dasharray="4,3"/><circle cx="200" cy="200" r="130" fill="none" stroke="#8b1a1a" stroke-width=".8"/><g transform="translate(200,200)">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="0" cy="-60" rx="14" ry="36" fill="none" stroke="#8b1a1a" stroke-width=".7" transform="rotate(${a})"/><circle cx="0" cy="-95" r="4" fill="none" stroke="#8b1a1a" stroke-width=".5" transform="rotate(${a})"/>`).join('')}</g><circle cx="200" cy="200" r="42" fill="none" stroke="#8b1a1a" stroke-width="1.2"/><circle cx="200" cy="200" r="28" fill="none" stroke="#8b1a1a" stroke-width=".8"/><circle cx="200" cy="200" r="16" fill="#8b1a1a"/><circle cx="200" cy="200" r="8" fill="#faf6ed"/><g opacity=".35">${[0,15,30,45,60,75,90,105,120,135,150,165,180,195,210,225,240,255,270,285,300,315,330,345].map(a=>`<line x1="200" y1="20" x2="200" y2="40" stroke="#8b1a1a" stroke-width=".4" transform="rotate(${a},200,200)"/>`).join('')}</g>`),
+        thumb: mkTh(`<circle cx="30" cy="30" r="22" fill="none" stroke="#8b1a1a" stroke-width="1"/><circle cx="30" cy="30" r="8" fill="none" stroke="#8b1a1a" stroke-width=".6"/><circle cx="30" cy="30" r="4" fill="#8b1a1a"/>`) },
+      { title: '鱼戏莲叶', desc: '鱼跃莲池，生生不息。以细纹技法表现水中灵动，线条疏密有致。', cat: '花鸟',
+        svg: mkSvg(`<ellipse cx="280" cy="110" rx="72" ry="48" fill="none" stroke="#2d5a27" stroke-width="1"/><ellipse cx="280" cy="110" rx="48" ry="30" fill="none" stroke="#2d5a27" stroke-width=".6"/><ellipse cx="280" cy="110" rx="24" ry="14" fill="none" stroke="#2d5a27" stroke-width=".4"/><line x1="280" y1="62" x2="280" y2="158" stroke="#2d5a27" stroke-width=".6"/><g transform="translate(140,200) scale(2.2)"><ellipse cx="0" cy="0" rx="36" ry="15" fill="none" stroke="#8b1a1a" stroke-width=".8"/><polygon points="33,-13 52,0 33,13" fill="none" stroke="#8b1a1a" stroke-width=".8"/><circle cx="-20" cy="-4" r="2.5" fill="#8b1a1a"/><path d="M-12,-7 Q0,-13 12,-7" fill="none" stroke="#8b1a1a" stroke-width=".5"/><path d="M-10,5 Q0,0 10,5" fill="none" stroke="#8b1a1a" stroke-width=".5"/><path d="M-6,-2 Q0,-5 6,-2 Q0,1 -6,-2" fill="none" stroke="#8b1a1a" stroke-width=".3"/></g>${[0,1,2,3,4,5].map(i=>`<path d="M${30+i*35},290 Q${50+i*35},275 ${70+i*35},290 Q${90+i*35},305 ${110+i*35},290" fill="none" stroke="#6ba3b8" stroke-width=".6" opacity=".5"/>`).join('')}<circle cx="80" cy="80" r="20" fill="none" stroke="#2d5a27" stroke-width=".5" stroke-dasharray="3,4"/><circle cx="60" cy="320" r="15" fill="none" stroke="#6ba3b8" stroke-width=".4" stroke-dasharray="2,3"/>`),
+        thumb: mkTh(`<ellipse cx="42" cy="18" rx="12" ry="8" fill="none" stroke="#2d5a27" stroke-width=".8"/><ellipse cx="20" cy="32" rx="14" ry="6" fill="none" stroke="#8b1a1a" stroke-width=".6"/>`) },
+      { title: '梅兰竹菊', desc: '四君子齐聚，清雅高洁。以极细线条勾勒花中四君子的风骨神韵。', cat: '花鸟',
+        svg: mkSvg(`<rect x="60" y="60" width="280" height="280" fill="none" stroke="#8b1a1a" stroke-width=".4" stroke-dasharray="6,4"/><line x1="200" y1="60" x2="200" y2="340" stroke="#8b1a1a" stroke-width=".3" stroke-dasharray="4,6"/><line x1="60" y1="200" x2="340" y2="200" stroke="#8b1a1a" stroke-width=".3" stroke-dasharray="4,6"/><g transform="translate(130,130)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-16" rx="7" ry="13" fill="none" stroke="#c44" stroke-width=".7" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="3.5" fill="#c44"/><path d="M0,13 L0,40" stroke="#c44" stroke-width=".5"/></g><g transform="translate(270,130)"><path d="M0,0 Q-8,-28 -16,-48" fill="none" stroke="#2d5a27" stroke-width=".7"/><path d="M0,0 Q0,-32 0,-52" fill="none" stroke="#2d5a27" stroke-width=".7"/><path d="M0,0 Q8,-28 16,-48" fill="none" stroke="#2d5a27" stroke-width=".7"/><ellipse cx="-10" cy="-36" rx="4" ry="2" fill="none" stroke="#2d5a27" stroke-width=".4"/><ellipse cx="10" cy="-36" rx="4" ry="2" fill="none" stroke="#2d5a27" stroke-width=".4"/></g><g transform="translate(130,270)"><rect x="-3" y="-28" width="6" height="56" fill="none" stroke="#2d5a27" stroke-width=".7"/><path d="M3,-18 L14,-22 M3,-6 L14,-10 M-3,6 L-14,2 M-3,18 L-14,14" stroke="#2d5a27" stroke-width=".5" fill="none"/><path d="M-3,-24 Q-10,-30 -18,-28" stroke="#2d5a27" stroke-width=".4" fill="none"/></g><g transform="translate(270,270)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-12" rx="4" ry="9" fill="none" stroke="#d90" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="4" fill="#d90"/></g>`),
+        thumb: mkTh(`<rect x="16" y="16" width="28" height="28" fill="none" stroke="#8b1a1a" stroke-width=".6" stroke-dasharray="3,3"/><circle cx="30" cy="30" r="5" fill="#c44"/>`) },
+      { title: '百蝶穿花', desc: '蝶舞花间，生机盎然。多层镂空技法展现蝴蝶翅膀的玲珑剔透。', cat: '花鸟',
+        svg: mkSvg(`<g transform="translate(200,170) scale(2.8)"><ellipse cx="-11" cy="-5" rx="13" ry="9" fill="none" stroke="#8b1a1a" stroke-width=".7"/><ellipse cx="11" cy="-5" rx="13" ry="9" fill="none" stroke="#8b1a1a" stroke-width=".7"/><ellipse cx="-7" cy="7" rx="8" ry="5" fill="none" stroke="#8b1a1a" stroke-width=".5"/><ellipse cx="7" cy="7" rx="8" ry="5" fill="none" stroke="#8b1a1a" stroke-width=".5"/><line x1="0" y1="-14" x2="0" y2="12" stroke="#8b1a1a" stroke-width=".6"/><circle cx="-1" cy="-10" r="1.5" fill="#8b1a1a"/><circle cx="1" cy="-10" r="1.5" fill="#8b1a1a"/><circle cx="-11" cy="-5" r="4.5" fill="none" stroke="#8b1a1a" stroke-width=".3"/><circle cx="11" cy="-5" r="4.5" fill="none" stroke="#8b1a1a" stroke-width=".3"/><circle cx="-11" cy="-5" r="2" fill="none" stroke="#8b1a1a" stroke-width=".3"/><circle cx="11" cy="-5" r="2" fill="none" stroke="#8b1a1a" stroke-width=".3"/></g>${[[70,90,12],[340,100,10],[60,310,8],[350,300,11],[200,340,7]].map(([x,y,r])=>`<g transform="translate(${x},${y})">${[0,60,120,180,240,300].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*r}" cy="${Math.sin(a*Math.PI/180)*r}" r="${r/2.5}" fill="none" stroke="#d90" stroke-width=".4"/>`).join('')}</g>`).join('')}<circle cx="200" cy="170" r="100" fill="none" stroke="#8b1a1a" stroke-width=".3" stroke-dasharray="2,4"/>`),
+        thumb: mkTh(`<g transform="translate(30,26) scale(1.4)"><ellipse cx="-8" cy="-4" rx="9" ry="6" fill="none" stroke="#8b1a1a" stroke-width=".6"/><ellipse cx="8" cy="-4" rx="9" ry="6" fill="none" stroke="#8b1a1a" stroke-width=".6"/></g>`) },
+      { title: '福寿双全', desc: '蝙蝠与寿字纹相结合，寓意福寿绵长。构图饱满，刀法圆润流畅。', cat: '吉祥',
+        svg: mkSvg(`<circle cx="200" cy="200" r="178" fill="none" stroke="#8b1a1a" stroke-width="1.2"/><circle cx="200" cy="200" r="162" fill="none" stroke="#8b1a1a" stroke-width=".5"/><circle cx="200" cy="200" r="158" fill="none" stroke="#8b1a1a" stroke-width=".3" stroke-dasharray="3,5"/><g transform="translate(200,200)"><rect x="-28" y="-48" width="56" height="96" fill="none" stroke="#8b1a1a" stroke-width="1"/><line x1="-28" y1="-20" x2="28" y2="-20" stroke="#8b1a1a" stroke-width=".6"/><line x1="-28" y1="20" x2="28" y2="20" stroke="#8b1a1a" stroke-width=".6"/><line x1="0" y1="-48" x2="0" y2="48" stroke="#8b1a1a" stroke-width=".5"/><rect x="-12" y="-34" width="24" height="28" fill="none" stroke="#8b1a1a" stroke-width=".5"/></g>${[[75,75],[325,75],[75,325],[325,325]].map(([cx,cy])=>`<g transform="translate(${cx},${cy})"><path d="M-14,0 Q-10,-10 0,-7 Q10,-10 14,0 Q10,7 0,5 Q-10,7 -14,0" fill="none" stroke="#c44" stroke-width=".6"/><circle cx="-5" cy="-3" r="1" fill="#c44"/><circle cx="5" cy="-3" r="1" fill="#c44"/></g>`).join('')}<rect x="50" y="50" width="300" height="300" fill="none" stroke="#8b1a1a" stroke-width=".4"/>`),
+        thumb: mkTh(`<circle cx="30" cy="30" r="24" fill="none" stroke="#8b1a1a" stroke-width="1"/><rect x="22" y="18" width="16" height="24" fill="none" stroke="#8b1a1a" stroke-width=".6"/>`) },
+      { title: '花开富贵', desc: '牡丹盛放，雍容华贵。多层花瓣以极细线条逐层铺展，尽显刻纸功力。', cat: '花鸟',
+        svg: mkSvg(`<g transform="translate(200,200)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-72" rx="20" ry="42" fill="none" stroke="#c44" stroke-width=".6" transform="rotate(${a})"/><ellipse cx="0" cy="-72" rx="10" ry="30" fill="none" stroke="#c44" stroke-width=".3" transform="rotate(${a})"/>`).join('')}${[22,67,112,157,202,247,292,337].map(a=>`<ellipse cx="0" cy="-48" rx="14" ry="28" fill="none" stroke="#d44" stroke-width=".6" transform="rotate(${a})"/>`).join('')}${[0,60,120,180,240,300].map(a=>`<ellipse cx="0" cy="-26" rx="9" ry="16" fill="none" stroke="#e55" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="10" fill="#c44"/><circle cx="0" cy="0" r="5" fill="#faf6ed"/></g><g transform="translate(90,310)"><ellipse cx="0" cy="0" rx="36" ry="14" fill="none" stroke="#2d5a27" stroke-width=".7" transform="rotate(-25)"/><path d="M0,0 L20,-30" stroke="#2d5a27" stroke-width=".5" fill="none"/></g><g transform="translate(310,310)"><ellipse cx="0" cy="0" rx="36" ry="14" fill="none" stroke="#2d5a27" stroke-width=".7" transform="rotate(25)"/><path d="M0,0 L-20,-30" stroke="#2d5a27" stroke-width=".5" fill="none"/></g><circle cx="200" cy="200" r="120" fill="none" stroke="#8b1a1a" stroke-width=".2" stroke-dasharray="1,3"/>`),
+        thumb: mkTh(`<g transform="translate(30,30)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-14" rx="6" ry="10" fill="none" stroke="#c44" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="4" fill="#c44"/></g>`) },
+      { title: '万字连环', desc: '万字纹与连环套叠，寓意万事如意、绵延不绝。纯几何构图，展现刻纸极致精密。', cat: '几何',
+        svg: mkSvg(`<rect x="60" y="60" width="280" height="280" fill="none" stroke="#8b1a1a" stroke-width=".8"/><rect x="80" y="80" width="240" height="240" fill="none" stroke="#8b1a1a" stroke-width=".5"/>${(()=>{let s='';for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x=100+i*50,y=100+j*50;s+=`<g transform="translate(${x},${y})"><path d="M-8,-8 L8,-8 L8,0 L0,0 L0,8 L-8,8 Z" fill="none" stroke="#8b1a1a" stroke-width=".5"/><circle cx="0" cy="0" r="3" fill="none" stroke="#8b1a1a" stroke-width=".3"/></g>`;}return s;})()}<circle cx="200" cy="200" r="60" fill="none" stroke="#c44" stroke-width=".5"/><circle cx="200" cy="200" r="40" fill="none" stroke="#c44" stroke-width=".3" stroke-dasharray="4,4"/><path d="M180,200 L200,180 L220,200 L200,220 Z" fill="none" stroke="#c44" stroke-width=".6"/>`),
+        thumb: mkTh(`<rect x="14" y="14" width="32" height="32" fill="none" stroke="#8b1a1a" stroke-width=".8"/><path d="M22,22 L38,22 L38,30 L30,30 L30,38 L22,38 Z" fill="none" stroke="#8b1a1a" stroke-width=".5"/>`) }
+    ]);
+
+    const gIdx = ref(0);
+    const curWork = computed(() => works.value[gIdx.value] || works.value[0]);
+    const elFrame = ref(null), elInfo = ref(null);
+
+    function gPrev() { if (gIdx.value > 0) animGal(-1); }
+    function gNext() { if (gIdx.value < works.value.length - 1) animGal(1); }
+    function gGo(i) { if (i !== gIdx.value) animGal(i - gIdx.value); }
+
+    function animGal(dir) {
+      const w = elFrame.value, info = elInfo.value;
+      if (!w || !info) { gIdx.value += dir > 0 ? 1 : dir < 0 ? -1 : 0; return; }
+      const tl = gsap.timeline();
+      tl.to([w, info], { autoAlpha: 0, x: dir > 0 ? -25 : 25, duration: .18, ease: 'power2.in' })
+        .call(() => { if (dir > 0) gIdx.value++; else if (dir < 0) gIdx.value--; else gIdx.value = dir; })
+        .fromTo([w, info], { autoAlpha: 0, x: dir > 0 ? 25 : -25 }, { autoAlpha: 1, x: 0, duration: .32, ease: 'power2.out' });
+    }
+
+    const lbOn = ref(false);
+
+    /* ============ EDITOR ============ */
+    const tool = ref('pen');
+    const clr = ref('#8b1a1a');
+    const bw = ref(2);
+    const colors = ['#8b1a1a','#c44','#d90','#2d5a27','#1a1a1a','#6ba3b8','#faf6ed'];
+    const sym = ref('none');
+    const symTxt = computed(() => ({ none:'关', h:'水平', v:'垂直', both:'十字', r4:'四象', r8:'八象' }[sym.value]));
+    function cycSym() {
+      const m = ['none','h','v','both','r4','r8'];
+      sym.value = m[(m.indexOf(sym.value)+1)%m.length];
+      toast('对称: '+symTxt.value);
+    }
+
+    const elCv = ref(null), elCvWrap = ref(null), elCvBox = ref(null), elToast = ref(null);
+    const cvW = ref(860), cvH = ref(580);
+    let ctx = null, drawing = false, sx = 0, sy = 0, preState = null;
+    let hist = [], hStep = -1;
+
+    function cvInit() {
+      if (!elCv.value) return;
+      ctx = elCv.value.getContext('2d');
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.fillStyle = '#faf6ed'; ctx.fillRect(0, 0, cvW.value, cvH.value);
+      cvSave();
+    }
+    function cvSave() {
+      if (!ctx) return;
+      hist = hist.slice(0, hStep+1);
+      hist.push(ctx.getImageData(0, 0, cvW.value, cvH.value));
+      if (hist.length > 50) hist.shift();
+      hStep = hist.length - 1;
+    }
+    function cvRestore() { if (hStep >= 0 && hist[hStep]) ctx.putImageData(hist[hStep], 0, 0); }
+    function cvNew() { if (!ctx) return; ctx.fillStyle='#faf6ed'; ctx.fillRect(0,0,cvW.value,cvH.value); cvSave(); toast('画布已清空'); }
+    function cvUndo() { if (hStep <= 0) return; hStep--; cvRestore(); }
+    function cvExport() {
+      if (!elCv.value) return;
+      const a = document.createElement('a');
+      a.download = '乐清细纹刻纸_'+new Date().toISOString().slice(0,10)+'.png';
+      a.href = elCv.value.toDataURL('image/png'); a.click();
+      toast('已导出 PNG');
+    }
+
+    function toast(msg) {
+      if (!elToast.value) return;
+      const el = elToast.value; el.textContent = msg;
+      gsap.killTweensOf(el);
+      gsap.fromTo(el, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: 1.5, ease: 'power2.out', delay: .4 });
+    }
+
+    function pos(e) { const r = elCv.value.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function setupCtx() { ctx.strokeStyle = clr.value; ctx.lineWidth = bw.value; ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+
+    function symPts(x, y) {
+      const w = cvW.value, h = cvH.value, cx = w/2, cy = h/2, pts = [{x,y}];
+      if (sym.value === 'h') pts.push({x:w-x,y});
+      else if (sym.value === 'v') pts.push({x,y:h-y});
+      else if (sym.value === 'both') pts.push({x:w-x,y},{x,y:h-y},{x:w-x,y:h-y});
+      else if (sym.value === 'r4') { for (let i=1;i<4;i++){const a=i*Math.PI/2,dx=x-cx,dy=y-cy;pts.push({x:cx+dx*Math.cos(a)-dy*Math.sin(a),y:cy+dx*Math.sin(a)+dy*Math.cos(a)});} }
+      else if (sym.value === 'r8') { for (let i=1;i<8;i++){const a=i*Math.PI/4,dx=x-cx,dy=y-cy;pts.push({x:cx+dx*Math.cos(a)-dy*Math.sin(a),y:cy+dx*Math.sin(a)+dy*Math.cos(a)});} }
+      return pts;
+    }
+    function symDraw(x, y, isStart) {
+      const pts = symPts(x, y);
+      for (let i = 1; i < pts.length; i++) {
+        if (isStart) { ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); }
+        else { ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke(); }
+      }
+    }
+
+    function cvDown(e) {
+      drawing = true; const p = pos(e); sx = p.x; sy = p.y;
+      if (tool.value === 'pen' || tool.value === 'eraser') {
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        if (tool.value === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = bw.value * 4; }
+        else setupCtx();
+        if (sym.value !== 'none') symDraw(p.x, p.y, true);
+      } else if (tool.value === 'rect' || tool.value === 'circle') {
+        preState = ctx.getImageData(0, 0, cvW.value, cvH.value);
+      }
+    }
+    function cvMove(e) {
+      if (!drawing || !ctx) return; const p = pos(e);
+      if (tool.value === 'pen') { setupCtx(); ctx.lineTo(p.x, p.y); ctx.stroke(); if (sym.value !== 'none') symDraw(p.x, p.y, false); }
+      else if (tool.value === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = bw.value*4; ctx.lineTo(p.x, p.y); ctx.stroke(); if (sym.value !== 'none') symDraw(p.x, p.y, false); }
+      else if (tool.value === 'rect' || tool.value === 'circle') {
+        if (preState) ctx.putImageData(preState, 0, 0);
+        ctx.save(); setupCtx(); drawShape(sx, sy, p.x, p.y); ctx.restore();
+      }
+    }
+    function drawShape(x1, y1, x2, y2) {
+      const rx = Math.min(x1,x2), ry = Math.min(y1,y2), rw = Math.abs(x2-x1), rh = Math.abs(y2-y1);
+      const w = cvW.value, h = cvH.value, cx = w/2, cy = h/2;
+      const doS = (ox,oy,ow,oh,osx,osy,oex,oey) => {
+        if (tool.value === 'rect') ctx.strokeRect(ox,oy,ow,oh);
+        else { ctx.beginPath(); ctx.ellipse(osx,osy,Math.abs(oex-osx),Math.abs(oey-osy),0,0,Math.PI*2); ctx.stroke(); }
+      };
+      doS(rx,ry,rw,rh,x1,y1,x2,y2);
+      if (sym.value === 'none') return;
+      if (sym.value === 'h') { if (tool.value==='rect') ctx.strokeRect(w-rx-rw,ry,rw,rh); else { ctx.beginPath(); ctx.ellipse(w-x1,y1,Math.abs(w-x2-(w-x1)),Math.abs(y2-y1),0,0,Math.PI*2); ctx.stroke(); } }
+      else if (sym.value === 'v') { if (tool.value==='rect') ctx.strokeRect(rx,h-ry-rh,rw,rh); else { ctx.beginPath(); ctx.ellipse(x1,h-y1,Math.abs(x2-x1),Math.abs(h-y2-(h-y1)),0,0,Math.PI*2); ctx.stroke(); } }
+      else if (sym.value === 'both') {
+        if (tool.value==='rect') { ctx.strokeRect(w-rx-rw,ry,rw,rh); ctx.strokeRect(rx,h-ry-rh,rw,rh); ctx.strokeRect(w-rx-rw,h-ry-rh,rw,rh); }
+        else { ctx.beginPath(); ctx.ellipse(w-x1,y1,Math.abs(w-x2-(w-x1)),Math.abs(y2-y1),0,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x1,h-y1,Math.abs(x2-x1),Math.abs(h-y2-(h-y1)),0,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(w-x1,h-y1,Math.abs(w-x2-(w-x1)),Math.abs(h-y2-(h-y1)),0,0,Math.PI*2); ctx.stroke(); }
+      } else {
+        const n = sym.value === 'r4' ? 4 : 8;
+        for (let i=1;i<n;i++) { const a=i*Math.PI*2/n,c=Math.cos(a),s=Math.sin(a);
+          const rx1=cx+(x1-cx)*c-(y1-cy)*s, ry1=cy+(x1-cx)*s+(y1-cy)*c;
+          const rx2=cx+(x2-cx)*c-(y2-cy)*s, ry2=cy+(x2-cx)*s+(y2-cy)*c;
+          if (tool.value==='rect') { ctx.strokeRect(Math.min(rx1,rx2),Math.min(ry1,ry2),Math.abs(rx2-rx1),Math.abs(ry2-ry1)); }
+          else { ctx.beginPath(); ctx.ellipse(rx1,ry1,Math.abs(rx2-rx1),Math.abs(ry2-ry1),0,0,Math.PI*2); ctx.stroke(); }
+        }
+      }
+    }
+    function cvUp(e) {
+      if (!drawing || !ctx) return;
+      if (tool.value === 'line') {
+        const p = e ? pos(e) : {x:sx,y:sy}; setupCtx();
+        const lines = [[sx,sy,p.x,p.y]];
+        const w = cvW.value, h = cvH.value, cx = w/2, cy = h/2;
+        if (sym.value === 'h') lines.push([w-sx,sy,w-p.x,p.y]);
+        else if (sym.value === 'v') lines.push([sx,h-sy,p.x,h-p.y]);
+        else if (sym.value === 'both') { lines.push([w-sx,sy,w-p.x,p.y]); lines.push([sx,h-sy,p.x,h-p.y]); lines.push([w-sx,h-sy,w-p.x,h-p.y]); }
+        else if (sym.value === 'r4' || sym.value === 'r8') {
+          const n = sym.value === 'r4' ? 4 : 8;
+          for (let i=1;i<n;i++){const a=i*Math.PI*2/n,c=Math.cos(a),s=Math.sin(a);
+            lines.push([cx+(sx-cx)*c-(sy-cy)*s,cy+(sx-cx)*s+(sy-cy)*c,cx+(p.x-cx)*c-(p.y-cy)*s,cy+(p.x-cx)*s+(p.y-cy)*c]);}
+        }
+        lines.forEach(([a,b,c2,d])=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c2,d);ctx.stroke();});
+      } else if (tool.value === 'rect' || tool.value === 'circle') {
+        if (preState) ctx.putImageData(preState, 0, 0);
+        const p = e ? pos(e) : {x:sx,y:sy}; setupCtx(); drawShape(sx, sy, p.x, p.y);
+      }
+      drawing = false; preState = null; cvSave();
+    }
+    function cvTouchS(e) { if (e.touches.length===1) { const t=e.touches[0]; cvDown({clientX:t.clientX,clientY:t.clientY}); } }
+    function cvTouchM(e) { if (e.touches.length===1&&drawing) { const t=e.touches[0]; cvMove({clientX:t.clientX,clientY:t.clientY}); } }
+    function cvTouchE(e) { if (drawing) { const t=(e.changedTouches&&e.changedTouches[0])||{clientX:sx,clientY:sy}; cvUp({clientX:t.clientX,clientY:t.clientY}); } }
+
+    function resizeCv() {
+      if (!elCvWrap.value) return;
+      const w = elCvWrap.value.clientWidth, h = elCvWrap.value.clientHeight;
+      cvW.value = Math.min(w-100, 960); cvH.value = Math.min(h-100, 640);
+      nextTick(() => cvInit());
+    }
+
+    /* ============ EDUCATION DATA ============ */
+    const eduCards = [
+      { key:'src', icon:'源', title:'源', en:'Origin', desc:'乐清细纹刻纸起源于南宋时期，距今已有八百余年历史。最初用于祭祀与节庆装饰，后逐渐发展为独立的民间艺术形式。' },
+      { key:'dom', icon:'域', title:'域', en:'Region', desc:'发源于浙江温州乐清市，以象阳、柳市、虹桥等地为核心产区。乐清地处浙南沿海，丰富的民俗土壤滋养了刻纸艺术的生长。' },
+      { key:'art', icon:'艺', title:'艺', en:'Craft', desc:'以特制刻刀在多层宣纸上刻制，讲究"先里后外、先细后粗"。线条细如发丝，一把刻刀可刻出十余层镂空效果。' },
+      { key:'pat', icon:'纹', title:'纹', en:'Pattern', desc:'纹样题材涵盖花鸟、人物、几何、吉祥四大类。构图以对称、放射、连续为主，每种纹样都承载着特定的文化寓意。' },
+      { key:'her', icon:'承', title:'承', en:'Heritage', desc:'2006年入选第一批国家级非物质文化遗产名录。目前有国家级、省级传承人多名，但年轻一代传承仍面临挑战。' }
+    ];
+    const timeline = [
+      { yr: '南宋', evt: '刻纸雏形出现，用于祭祀窗花' },
+      { yr: '明代', evt: '技法成熟，出现专业刻纸艺人' },
+      { yr: '清代', evt: '鼎盛时期，纹样体系完善' },
+      { yr: '1950s', evt: '新中国后得到保护与整理' },
+      { yr: '2006', evt: '入选国家级非遗名录' },
+      { yr: '今日', evt: '数字化传承与创新探索' }
+    ];
+
+    /* ============ PATTERN DATABASE ============ */
+    const patCat = ref('all');
+    const patCats = ['花鸟','人物','几何','吉祥','文字'];
+
+    const patterns = ref([
+      { name:'牡丹纹', cat:'花鸟', comp:'放射式', desc:'花中之王，寓意富贵荣华。多层花瓣以同心放射排列。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(60,60)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-22" rx="7" ry="14" fill="none" stroke="#c44" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#c44"/></g></svg>` },
+      { name:'双鱼纹', cat:'花鸟', comp:'对称式', desc:'鱼谐音"余"，寓意年年有余。双鱼对称布局，灵动活泼。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(40,60) scale(1.3)"><ellipse rx="18" ry="8" fill="none" stroke="#8b1a1a" stroke-width=".7"/><polygon points="16,-7 26,0 16,7" fill="none" stroke="#8b1a1a" stroke-width=".7"/><circle cx="-10" cy="-2" r="1.5" fill="#8b1a1a"/></g><g transform="translate(80,60) scale(-1.3,1.3)"><ellipse rx="18" ry="8" fill="none" stroke="#8b1a1a" stroke-width=".7"/><polygon points="16,-7 26,0 16,7" fill="none" stroke="#8b1a1a" stroke-width=".7"/><circle cx="-10" cy="-2" r="1.5" fill="#8b1a1a"/></g></svg>` },
+      { name:'蝴蝶纹', cat:'花鸟', comp:'对称式', desc:'蝶谐音"耋"，寓意长寿。翅膀镂空技法是刻纸的典型特征。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(60,55) scale(1.5)"><ellipse cx="-8" cy="-4" rx="10" ry="7" fill="none" stroke="#8b1a1a" stroke-width=".6"/><ellipse cx="8" cy="-4" rx="10" ry="7" fill="none" stroke="#8b1a1a" stroke-width=".6"/><ellipse cx="-5" cy="5" rx="6" ry="4" fill="none" stroke="#8b1a1a" stroke-width=".4"/><ellipse cx="5" cy="5" rx="6" ry="4" fill="none" stroke="#8b1a1a" stroke-width=".4"/><line x1="0" y1="-10" x2="0" y2="8" stroke="#8b1a1a" stroke-width=".5"/></g></svg>` },
+      { name:'回纹', cat:'几何', comp:'连续纹样', desc:'回旋往复的几何纹样，源自青铜器装饰。寓意连绵不断、吉利深长。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/>${[0,1,2,3].map(i=>[0,1,2].map(j=>`<g transform="translate(${20+i*28},${20+j*28})"><path d="M0,0 L20,0 L20,20 L6,20 L6,6 L14,6 L14,14" fill="none" stroke="#8b1a1a" stroke-width=".6"/></g>`).join('')).join('')}</svg>` },
+      { name:'万字纹', cat:'几何', comp:'适合纹样', desc:'万字符"卍"旋转对称，寓意万事如意、万寿无疆。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(60,60)"><path d="M-5,-20 L5,-20 L5,-5 L20,-5 L20,5 L5,5 L5,20 L-5,20 L-5,5 L-20,5 L-20,-5 L-5,-5 Z" fill="none" stroke="#8b1a1a" stroke-width=".7"/><circle r="8" fill="none" stroke="#8b1a1a" stroke-width=".4"/></g></svg>` },
+      { name:'龙凤纹', cat:'吉祥', comp:'对称式', desc:'龙飞凤舞，阴阳和合。是最具代表性的吉祥纹样之一。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><circle cx="60" cy="60" r="50" fill="none" stroke="#8b1a1a" stroke-width=".6"/><g transform="translate(60,60)">${[0,60,120,180,240,300].map(a=>`<ellipse cx="0" cy="-20" rx="6" ry="16" fill="none" stroke="#8b1a1a" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle r="8" fill="#8b1a1a"/><circle r="4" fill="#faf6ed"/></g></svg>` },
+      { name:'寿字纹', cat:'文字', comp:'适合纹样', desc:'以"寿"字为原型进行艺术化处理，常以圆框包围，寓意长寿。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><circle cx="60" cy="60" r="48" fill="none" stroke="#8b1a1a" stroke-width=".8"/><g transform="translate(60,60)"><rect x="-16" y="-30" width="32" height="60" fill="none" stroke="#8b1a1a" stroke-width=".7"/><line x1="-16" y1="-10" x2="16" y2="-10" stroke="#8b1a1a" stroke-width=".5"/><line x1="-16" y1="10" x2="16" y2="10" stroke="#8b1a1a" stroke-width=".5"/><line x1="0" y1="-30" x2="0" y2="30" stroke="#8b1a1a" stroke-width=".4"/></g></svg>` },
+      { name:'八仙纹', cat:'人物', comp:'适合纹样', desc:'以八位神仙的法器为元素的暗八仙纹样，寓意吉祥平安。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(60,60)"><circle r="45" fill="none" stroke="#8b1a1a" stroke-width=".4"/>${[0,45,90,135,180,225,270,315].map((a,i)=>`<g transform="rotate(${a}) translate(0,-32)"><circle r="6" fill="none" stroke="#c44" stroke-width=".5"/><text text-anchor="middle" dy="3" font-size="6" fill="#8b1a1a">${['扇','剑','葫','板','笛','花','篮','杖'][i]}</text></g>`).join('')}</g></svg>` },
+      { name:'梅花纹', cat:'花鸟', comp:'放射式', desc:'五瓣梅花，象征五福临门。寒冬绽放，寓意坚韧高洁。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(60,60)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-18" rx="8" ry="14" fill="none" stroke="#c44" stroke-width=".7" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#c44"/><circle r="2" fill="#faf6ed"/></g></svg>` },
+      { name:'莲花纹', cat:'花鸟', comp:'放射式', desc:'出淤泥而不染，象征纯洁高雅。佛教文化中为圣花。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(60,55)">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="0" cy="-20" rx="5" ry="16" fill="none" stroke="#2d5a27" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="#2d5a27" opacity=".3"/><circle r="3" fill="#2d5a27"/></g><path d="M30,90 Q60,80 90,90" fill="none" stroke="#2d5a27" stroke-width=".5"/></svg>` },
+      { name:'福字纹', cat:'吉祥', comp:'适合纹样', desc:'福到万家。常以菱形布局或倒置使用，寓意"福到了"。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(60,60) rotate(45)"><rect x="-30" y="-30" width="60" height="60" fill="none" stroke="#c44" stroke-width=".8"/><rect x="-22" y="-22" width="44" height="44" fill="none" stroke="#c44" stroke-width=".4"/></g><text x="60" y="68" text-anchor="middle" font-size="28" fill="#8b1a1a" font-family="serif">福</text></svg>` },
+      { name:'如意纹', cat:'吉祥', comp:'对称式', desc:'如意形似灵芝云朵，寓意事事如意、心想事成。',
+        svg:`<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#faf6ed"/><g transform="translate(60,65)"><path d="M0,-35 Q-20,-20 -25,0 Q-15,10 0,5 Q15,10 25,0 Q20,-20 0,-35" fill="none" stroke="#8b1a1a" stroke-width=".7"/><path d="M0,-25 Q-12,-14 -16,0 Q-8,6 0,3 Q8,6 16,0 Q12,-14 0,-25" fill="none" stroke="#8b1a1a" stroke-width=".4"/><path d="M0,5 L0,30" stroke="#8b1a1a" stroke-width=".6"/><path d="M-8,30 Q0,35 8,30" fill="none" stroke="#8b1a1a" stroke-width=".5"/></g></svg>` }
+    ]);
+
+    const filteredPats = computed(() => {
+      if (patCat.value === 'all') return patterns.value;
+      return patterns.value.filter(p => p.cat === patCat.value);
+    });
+
+    /* ============ GSAP ANIMATION SYSTEM ============ */
+    const elHome = ref(null), elDeco = ref(null), elPart = ref(null);
+    const elEye = ref(null), elTitle = ref(null), elSub = ref(null), elDesc = ref(null), elCta = ref(null);
+    const elGal = ref(null), elEd = ref(null), elSide = ref(null);
+    const elEdu = ref(null), elPat = ref(null), elAbout = ref(null);
+
+    function spawnParticles() {
+      if (!elPart.value) return;
+      const c = elPart.value;
+      for (let i = 0; i < 35; i++) {
+        const p = document.createElement('div');
+        p.className = 'home-particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        const sz = (1 + Math.random() * 2.5) + 'px';
+        p.style.width = sz; p.style.height = sz;
+        c.appendChild(p);
+        gsap.to(p, {
+          opacity: 0.1 + Math.random() * 0.25,
+          y: -15 - Math.random() * 35,
+          x: (Math.random() - 0.5) * 20,
+          duration: 2.5 + Math.random() * 3,
+          repeat: -1, yoyo: true, ease: 'sine.inOut',
+          delay: Math.random() * 2
+        });
+      }
+    }
+
+    function playHome() {
+      if (!elTitle.value) return;
+      gsap.set([elEye.value, elTitle.value, elSub.value, elDesc.value, elCta.value], { autoAlpha: 0 });
+      gsap.set(elTitle.value, { letterSpacing: '-6px', filter: 'blur(6px)' });
+      gsap.set(elDeco.value, { scale: 0.85, autoAlpha: 0 });
+
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.to(elTitle.value, { autoAlpha: 1, letterSpacing: '14px', filter: 'blur(0px)', duration: 1.8, ease: 'power2.out' })
+        .to(elSub.value, { autoAlpha: 1, duration: .8 }, '-=.5')
+        .to(elEye.value, { autoAlpha: 1, duration: .6 }, '-=.3')
+        .to(elDesc.value, { autoAlpha: 1, duration: .8 }, '-=.3')
+        .to(elCta.value, { autoAlpha: 1, scale: 1, duration: .7, ease: 'back.out(1.4)' }, '-=.2')
+        .to(elDeco.value, { autoAlpha: 1, scale: 1, duration: 1.4, ease: 'power2.out' }, '-=1');
+    }
+
+    function playPageIn(el) {
+      if (!el) return;
+      gsap.fromTo(el, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .4, ease: 'power2.out' });
+    }
+
+    function playEduIn() {
+      if (!elEdu.value) return;
+      playPageIn(elEdu.value);
+      const cards = elEdu.value.querySelectorAll('.edu-card');
+      if (cards.length) {
+        gsap.fromTo(cards, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .5, stagger: .08, ease: 'power2.out', delay: .2 });
+      }
+      const dots = elEdu.value.querySelectorAll('.edu-tdot');
+      if (dots.length) {
+        gsap.fromTo(dots, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .4, stagger: .1, ease: 'power2.out', delay: .5 });
+      }
+    }
+
+    function playPatIn() {
+      if (!elPat.value) return;
+      playPageIn(elPat.value);
+      const cards = elPat.value.querySelectorAll('.pat-card');
+      if (cards.length) {
+        gsap.fromTo(cards, { autoAlpha: 0, y: 20, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: .45, stagger: .06, ease: 'power2.out', delay: .2 });
+      }
+    }
+
+    function playAbout() {
+      if (!elAbout.value) return;
+      const els = elAbout.value.querySelectorAll('.tag, h2, p, .sep-line, .quote, .about-tech');
+      gsap.fromTo(els, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: .6, stagger: .1, ease: 'power2.out' });
+    }
+
+    /* ============ LIFECYCLE ============ */
+    onMounted(() => {
+      nextTick(() => {
+        resizeCv();
+        spawnParticles();
+        playHome();
+        window.addEventListener('resize', resizeCv);
+        window.addEventListener('keydown', onKey);
+      });
+    });
+
+    function onKey(e) {
+      if (pg.value !== 'editor') return;
+      if (e.ctrlKey && e.key === 'z') { e.preventDefault(); cvUndo(); return; }
+      if (e.ctrlKey && e.key === 's') { e.preventDefault(); cvExport(); return; }
+      if (e.target.tagName === 'INPUT') return;
+      switch (e.key.toLowerCase()) {
+        case 'p': tool.value = 'pen'; break;
+        case 'e': tool.value = 'eraser'; break;
+        case 'l': tool.value = 'line'; break;
+        case 'r': tool.value = 'rect'; break;
+        case 'c': tool.value = 'circle'; break;
+      }
+    }
+
+    watch(pg, (np) => {
+      nextTick(() => {
+        if (np === 'home') { playPageIn(elHome.value); playHome(); }
+        else if (np === 'gallery') playPageIn(elGal.value);
+        else if (np === 'editor') { playPageIn(elEd.value); if (elSide.value) gsap.fromTo(elSide.value, { x: -18, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .35, ease: 'power2.out' }); resizeCv(); }
+        else if (np === 'edu') playEduIn();
+        else if (np === 'patterns') playPatIn();
+        else if (np === 'about') playAbout();
+      });
+    });
+
+    watch(lbOn, (v) => {
+      if (v) {
+        nextTick(() => {
+          const lb = document.querySelector('.lb svg');
+          if (lb) gsap.fromTo(lb, { scale: .88, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .35, ease: 'power2.out' });
+        });
+      }
+    });
+
+    /* ============ RETURN ============ */
+    return {
+      pg, go,
+      works, gIdx, curWork, gPrev, gNext, gGo, lbOn,
+      elFrame, elInfo, elHome, elDeco, elPart, elEye, elTitle, elSub, elDesc, elCta,
+      elGal, elEd, elSide, elEdu, elPat, elAbout,
+      tool, clr, bw, colors, sym, symTxt, cycSym,
+      elCv, elCvWrap, elCvBox, elToast, cvW, cvH,
+      cvNew, cvUndo, cvExport, toast,
+      cvDown, cvMove, cvUp, cvTouchS, cvTouchM, cvTouchE,
+      eduCards, timeline,
+      patCat, patCats, filteredPats,
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

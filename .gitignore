@@ -1,0 +1,29 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+
+# 日志
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# API 密钥(外置密钥文件,严禁入库)
+ai/新建 文本文档 (4).txt
+*.local
+
+# 编辑器与工具目录
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.qoder/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>纹样语法实验室 · 乐清细纹刻纸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+/* ================================================================
+   纹样语法实验室 v0.1 — 乐清细纹刻纸 · 概念原型
+   视觉语言：墨线为主，朱砂为点，靛蓝标注数据层
+   ================================================================ */
+:root{
+  --paper:#F4F3ED;
+  --paper-warm:#FBFAF4;
+  --paper-deep:#E9E6DB;
+  --ink:#161511;
+  --ink-soft:#4B463B;
+  --ink-faint:#8B8474;
+  --ink-ghost:#CFC9B8;
+  --line:#221F17;
+  --red:#C23720;
+  --red-deep:#8E2716;
+  --red-tint:rgba(194,55,32,.07);
+  --indigo:#2B5C8F;
+  --indigo-tint:rgba(43,92,143,.08);
+  --serif:"Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"IBM Plex Mono","SFMono-Regular",Consolas,"Courier New",monospace;
+  --label:"ZCOOL XiaoWei","Noto Serif SC",serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;scroll-padding-top:88px;}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--red);color:#fff;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--ink-ghost);border-radius:0;}
+::-webkit-scrollbar-thumb:hover{background:var(--ink-faint);}
+
+/* 纸面肌理 */
+body::after{
+  content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.028;mix-blend-mode:multiply;
+}
+/* 装裱边框 */
+.page-frame{position:fixed;inset:10px;z-index:5;pointer-events:none;border:1px solid rgba(22,21,17,.16);}
+.page-frame i{position:absolute;width:13px;height:13px;font-style:normal;}
+.page-frame i::before,.page-frame i::after{content:"";position:absolute;background:var(--red);opacity:.85;}
+.page-frame i::before{left:6px;top:0;width:1px;height:13px;}
+.page-frame i::after{top:6px;left:0;height:1px;width:13px;}
+.page-frame .c1{top:-7px;left:-7px;}
+.page-frame .c2{top:-7px;right:-7px;}
+.page-frame .c3{bottom:-7px;left:-7px;}
+.page-frame .c4{bottom:-7px;right:-7px;}
+
+/* 环境纹样环 */
+.ambient{position:fixed;top:-260px;right:-260px;width:760px;height:760px;z-index:0;opacity:.055;pointer-events:none;animation:spin 200s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ================================================================
+   导航
+   ================================================================ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;height:72px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(20px,3.5vw,56px);
+  transition:background .5s,box-shadow .5s;
+}
+.nav.scrolled{background:rgba(244,243,237,.9);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(22,21,17,.08);}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);}
+.brand .seal-mini{
+  width:26px;height:26px;background:var(--red);color:#fff;
+  display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:14px;
+  transform:rotate(-3deg);flex:none;
+}
+.brand .bt{line-height:1.3;}
+.brand .bt b{display:block;font-size:14px;font-weight:700;letter-spacing:3px;}
+.brand .bt span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:2.5px;color:var(--ink-faint);text-transform:uppercase;}
+.nav-links{display:flex;align-items:center;gap:4px;}
+.nav-links a{
+  padding:8px 16px;font-size:13px;letter-spacing:2px;color:var(--ink-soft);
+  text-decoration:none;position:relative;transition:color .3s;
+}
+.nav-links a::before{
+  content:"";position:absolute;left:6px;top:50%;width:4px;height:4px;background:var(--red);
+  transform:translateY(-50%) scale(0);transition:transform .3s var(--ease);
+}
+.nav-links a:hover{color:var(--ink);}
+.nav-links a:hover::before{transform:translateY(-50%) scale(1);}
+.nav-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--indigo);
+  border:1px solid rgba(43,92,143,.4);padding:4px 10px;margin-left:14px;
+}
+
+/* ================================================================
+   开场：刻纸
+   ================================================================ */
+.opening{
+  min-height:100vh;min-height:100dvh;position:relative;z-index:1;
+  display:grid;grid-template-columns:minmax(300px,420px) 1fr auto;
+  align-items:center;gap:clamp(16px,3vw,48px);
+  padding:100px clamp(20px,4vw,64px) 96px;
+}
+.op-left{max-width:420px;}
+.eyebrow{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:2.5px;color:var(--ink-faint);
+  text-transform:uppercase;margin-bottom:28px;display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--red);flex:none;}
+.statement{
+  font-family:var(--serif);font-weight:900;font-size:clamp(27px,2.9vw,42px);
+  line-height:1.55;letter-spacing:.04em;margin-bottom:24px;
+}
+.statement em{font-style:normal;color:var(--red);position:relative;}
+.statement em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--red);opacity:.4;}
+.op-sub{font-size:14.5px;color:var(--ink-soft);max-width:36em;margin-bottom:36px;}
+.op-counter{
+  display:inline-flex;align-items:baseline;gap:10px;
+  border:1px solid var(--ink-ghost);padding:12px 18px;background:var(--paper-warm);
+}
+.op-counter .lbl{font-size:12px;letter-spacing:2px;color:var(--ink-faint);}
+.op-counter .num{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--red);min-width:64px;text-align:right;}
+.op-counter .tot{font-family:var(--mono);font-size:12px;color:var(--ink-faint);}
+.op-cta{margin-top:26px;display:flex;gap:14px;flex-wrap:wrap;}
+
+.op-stage{position:relative;display:flex;justify-content:center;align-items:center;}
+.op-stage svg{width:min(62vh,560px);height:auto;display:block;cursor:pointer;}
+.cut{fill:none;stroke:var(--line);stroke-linecap:round;stroke-linejoin:round;}
+.knife-dot{pointer-events:none;}
+
+.op-title{
+  writing-mode:vertical-rl;display:flex;gap:22px;align-items:flex-start;
+  padding-right:6px;height:min(66vh,600px);
+}
+.op-title .big{
+  font-family:var(--serif);font-weight:900;font-size:clamp(38px,4.6vw,60px);
+  letter-spacing:.42em;color:var(--ink);
+}
+.op-title .small{
+  font-family:var(--label);font-size:15px;letter-spacing:.5em;color:var(--ink-faint);
+  border-right:1px solid var(--ink-ghost);padding-right:18px;
+}
+.op-seal{
+  writing-mode:horizontal-tb;margin-top:auto;
+  width:66px;height:66px;background:var(--red);color:#fff;
+  display:grid;grid-template-columns:1fr 1fr;place-items:center;
+  font-family:var(--serif);font-weight:900;font-size:20px;line-height:1;
+  transform:rotate(-2.5deg);flex:none;
+  box-shadow:2px 3px 0 rgba(142,39,22,.25);
+  position:relative;
+}
+.op-seal::after{content:"";position:absolute;inset:4px;border:1px solid rgba(255,255,255,.55);}
+.op-seal span:nth-child(1){grid-area:1/1;}
+.op-seal span:nth-child(2){grid-area:1/2;}
+.op-seal span:nth-child(3){grid-area:2/1;}
+.op-seal span:nth-child(4){grid-area:2/2;}
+
+.op-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(20px,4vw,64px);
+  border-top:1px solid rgba(22,21,17,.1);
+  font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--ink-faint);
+}
+.op-bottom .stat b{color:var(--ink);font-weight:600;}
+.scroll-cue{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink-faint);font-size:10px;letter-spacing:3px;}
+.scroll-cue i{width:1px;height:22px;background:var(--ink-faint);display:block;animation:cue 1.8s var(--ease) infinite;transform-origin:top;}
+@keyframes cue{0%{transform:scaleY(0);}45%{transform:scaleY(1);}100%{transform:scaleY(1);opacity:0;}}
+
+/* ================================================================
+   按钮
+   ================================================================ */
+.btn{
+  font-family:var(--sans);font-size:13px;letter-spacing:2px;cursor:pointer;
+  padding:11px 22px;border:1px solid var(--ink);background:transparent;color:var(--ink);
+  transition:all .3s var(--ease);display:inline-flex;align-items:center;gap:8px;
+}
+.btn:hover{border-color:var(--red);color:var(--red);transform:translateY(-2px);}
+.btn:active{transform:translateY(0);}
+.btn-solid{background:var(--red);border-color:var(--red);color:#fff;}
+.btn-solid:hover{background:var(--red-deep);border-color:var(--red-deep);color:#fff;}
+.btn .k{font-family:var(--mono);font-size:10px;opacity:.7;}
+
+/* ================================================================
+   通用区块
+   ================================================================ */
+section{position:relative;z-index:1;}
+.sec-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  padding:0 clamp(20px,4vw,64px);margin-bottom:44px;
+}
+.sec-head h2{font-family:var(--serif);font-weight:900;font-size:clamp(28px,3.2vw,44px);letter-spacing:.08em;line-height:1.3;}
+.sec-head .en{font-family:var(--mono);font-size:10.5px;letter-spacing:3px;color:var(--ink-faint);text-transform:uppercase;display:block;margin-bottom:10px;}
+.sec-head .side{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:1px;}
+
+/* ================================================================
+   语法实验室
+   ================================================================ */
+.lab{padding:110px 0 120px;border-top:1px solid rgba(22,21,17,.12);}
+.sample-chip{
+  display:inline-flex;align-items:center;gap:10px;
+  border:1px solid rgba(43,92,143,.45);color:var(--indigo);
+  padding:9px 16px;font-family:var(--mono);font-size:11.5px;letter-spacing:1px;
+  background:var(--indigo-tint);
+}
+.sample-chip b{font-size:15px;font-weight:600;display:inline-block;}
+.lab-hint{padding:0 clamp(20px,4vw,64px);margin:-26px 0 30px;font-size:13px;color:var(--ink-faint);letter-spacing:1px;}
+.lab-hint b{color:var(--red);font-weight:500;}
+
+.lab-grid{
+  display:grid;grid-template-columns:330px 1fr 320px;gap:clamp(18px,2.4vw,36px);
+  padding:0 clamp(20px,4vw,64px);align-items:start;
+}
+
+/* 纹样库 */
+.lib-panel{border:1px solid var(--ink-ghost);background:var(--paper-warm);padding:20px;}
+.lib-title{
+  font-family:var(--label);font-size:16px;letter-spacing:4px;color:var(--ink);
+  display:flex;align-items:center;gap:10px;margin-bottom:6px;
+}
+.lib-title::after{content:"";flex:1;height:1px;background:var(--ink-ghost);}
+.lib-sub{font-family:var(--mono);font-size:9.5px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;margin-bottom:16px;}
+.lib-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.tile{
+  border:1px solid var(--ink-ghost);background:var(--paper);padding:10px 6px 8px;
+  cursor:pointer;text-align:center;position:relative;
+  transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;
+}
+.tile:hover{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 6px 18px rgba(22,21,17,.08);}
+.tile svg{width:44px;height:44px;display:block;margin:0 auto 6px;overflow:visible;}
+.tile .tn{font-size:12.5px;font-weight:500;letter-spacing:1px;color:var(--ink);display:block;}
+.tile .ta{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;color:var(--ink-faint);text-transform:uppercase;display:block;margin-top:2px;}
+.tile .badge{
+  position:absolute;top:-1px;right:-1px;width:20px;height:20px;background:var(--red);color:#fff;
+  font-size:10px;font-family:var(--serif);display:none;place-items:center;
+}
+.tile.used .badge{display:grid;}
+.tile.used{border-color:var(--red);}
+.tile .meaning{display:none;}
+
+/* 预览 */
+.preview-panel{border:1px solid var(--ink);background:var(--paper-warm);padding:14px;position:relative;}
+.preview-panel::before{content:"";position:absolute;inset:7px;border:1px solid rgba(22,21,17,.14);pointer-events:none;}
+.slot-tabs{display:flex;gap:0;margin-bottom:12px;position:relative;z-index:1;}
+.slot-tab{
+  flex:1;border:1px solid var(--ink-ghost);border-right:none;background:var(--paper);
+  padding:10px 8px 9px;cursor:pointer;text-align:center;position:relative;
+  transition:all .3s;
+}
+.slot-tab:last-child{border-right:1px solid var(--ink-ghost);}
+.slot-tab::before{content:"";position:absolute;top:-1px;left:-1px;right:-1px;height:3px;background:transparent;transition:background .3s;}
+.slot-tab.active{border-color:var(--ink);background:var(--paper-warm);}
+.slot-tab.active::before{background:var(--red);}
+.slot-tab .sn{font-size:14px;font-weight:700;letter-spacing:3px;color:var(--ink);display:block;}
+.slot-tab.active .sn{color:var(--red);}
+.slot-tab .se{font-family:var(--mono);font-size:8.5px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;display:block;}
+.slot-tab .sv{font-size:11px;color:var(--ink-soft);display:block;margin-top:3px;letter-spacing:1px;}
+.preview-wrap{position:relative;z-index:1;}
+.preview-wrap svg{width:100%;height:auto;display:block;}
+.anno{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;color:var(--ink-soft);
+  text-align:center;margin:12px 0 4px;position:relative;z-index:1;
+}
+.anno .bk{color:var(--red);}
+.anno .gid{color:var(--indigo);}
+.pstats{
+  display:flex;justify-content:space-between;border-top:1px solid var(--ink-ghost);
+  margin-top:12px;padding-top:14px;position:relative;z-index:1;
+}
+.pstat{text-align:center;flex:1;}
+.pstat+.pstat{border-left:1px solid var(--ink-ghost);}
+.pstat b{font-family:var(--mono);font-size:19px;font-weight:600;color:var(--ink);display:block;line-height:1.3;}
+.pstat span{font-size:10.5px;letter-spacing:2px;color:var(--ink-faint);}
+.pbtns{display:flex;gap:10px;margin-top:16px;position:relative;z-index:1;flex-wrap:wrap;}
+.pbtns .btn{flex:1;justify-content:center;padding:10px 12px;font-size:12.5px;}
+
+/* 老艺人评语 */
+.rule-panel{border:1px solid var(--ink-ghost);background:var(--paper-warm);padding:20px;min-height:340px;}
+.rule-title{
+  font-family:var(--label);font-size:16px;letter-spacing:4px;display:flex;align-items:center;gap:10px;margin-bottom:4px;
+}
+.rule-title::after{content:"";flex:1;height:1px;background:var(--ink-ghost);}
+.rule-sub{font-family:var(--mono);font-size:9.5px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;margin-bottom:16px;}
+.rule-card{
+  border-left:3px solid var(--ink-ghost);background:var(--paper);
+  padding:11px 14px;margin-bottom:10px;
+  opacity:0;transform:translateX(14px);
+}
+.rule-card.show{opacity:1;transform:none;transition:all .5s var(--ease);}
+.rule-card .rt{font-size:13px;line-height:1.75;color:var(--ink-soft);}
+.rule-card .rtag{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;display:block;margin-top:6px;}
+.rule-card.classic{border-left-color:var(--red);}
+.rule-card.classic .mark{color:var(--red);}
+.rule-card.classic .rtag{color:var(--red);opacity:.75;}
+.rule-card.rare{border-left-color:var(--indigo);}
+.rule-card.rare .mark{color:var(--indigo);}
+.rule-card.rare .rtag{color:var(--indigo);opacity:.75;}
+.rule-card.avoid{border-left-color:var(--red-deep);background:var(--red-tint);}
+.rule-card.avoid .mark{color:var(--red-deep);}
+.rule-card.avoid .rtag{color:var(--red-deep);opacity:.75;}
+.rule-empty{font-size:13px;color:var(--ink-faint);text-align:center;padding:60px 10px;letter-spacing:1px;}
+.mark{font-weight:700;margin-right:6px;}
+
+/* ================================================================
+   路径（愿景）
+   ================================================================ */
+.path{padding:110px 0 130px;border-top:1px solid rgba(22,21,17,.12);}
+.path-intro{padding:0 clamp(20px,4vw,64px);max-width:760px;font-size:15px;color:var(--ink-soft);margin:-16px 0 70px;}
+.pblock{
+  display:grid;grid-template-columns:180px 1fr;gap:clamp(20px,4vw,60px);
+  padding:44px clamp(20px,4vw,64px);border-top:1px solid var(--ink-ghost);
+  position:relative;align-items:start;
+}
+.pblock::before{content:"";position:absolute;top:-1px;left:clamp(20px,4vw,64px);width:34px;height:3px;background:var(--red);}
+.pblock:nth-child(even) .pb-num{order:2;}
+.pblock:nth-child(even){grid-template-columns:1fr 180px;}
+.pb-num{
+  font-family:var(--mono);font-size:clamp(58px,7vw,92px);font-weight:600;line-height:1;
+  color:transparent;-webkit-text-stroke:1.5px var(--ink-ghost);
+  position:relative;
+}
+.pb-num::after{content:"";position:absolute;left:0;bottom:-10px;width:26px;height:3px;background:var(--red);}
+.pb-body h3{font-family:var(--serif);font-weight:900;font-size:clamp(20px,2vw,26px);letter-spacing:.06em;margin-bottom:14px;}
+.pb-body p{font-size:14.5px;color:var(--ink-soft);max-width:38em;}
+.pb-body p b{color:var(--ink);font-weight:700;}
+.pb-tag{
+  display:inline-block;margin-top:16px;font-family:var(--mono);font-size:10px;letter-spacing:2px;
+  color:var(--indigo);border:1px solid rgba(43,92,143,.4);padding:4px 12px;background:var(--indigo-tint);
+}
+
+/* ================================================================
+   页脚
+   ================================================================ */
+footer{
+  border-top:1px solid rgba(22,21,17,.2);padding:40px clamp(20px,4vw,64px) 52px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  position:relative;z-index:1;
+}
+.f-brand{display:flex;align-items:center;gap:12px;}
+.f-brand .seal-mini{width:30px;height:30px;font-size:16px;}
+.f-brand b{font-family:var(--serif);font-weight:900;font-size:15px;letter-spacing:3px;display:block;}
+.f-brand span{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--ink-faint);display:block;}
+.f-mid{font-family:var(--label);font-size:13px;letter-spacing:4px;color:var(--ink-faint);}
+.f-next{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--indigo);}
+
+/* ================================================================
+   响应式
+   ================================================================ */
+@media (max-width:1180px){
+  .lab-grid{grid-template-columns:1fr 1fr;}
+  .rule-panel{grid-column:1/-1;}
+}
+@media (max-width:960px){
+  .opening{grid-template-columns:1fr;padding-top:96px;padding-bottom:110px;gap:34px;}
+  .op-stage{order:-1;}
+  .op-stage svg{width:min(74vw,420px);}
+  .op-title{writing-mode:horizontal-tb;height:auto;flex-direction:row;align-items:center;gap:18px;}
+  .op-title .big{font-size:30px;letter-spacing:.3em;}
+  .op-title .small{border-right:none;border-left:1px solid var(--ink-ghost);padding:0 0 0 16px;letter-spacing:.3em;}
+  .op-seal{margin:0;}
+  .nav-tag{display:none;}
+  .lab-grid{grid-template-columns:1fr;}
+  .pblock,.pblock:nth-child(even){grid-template-columns:1fr;}
+  .pb-num{order:0 !important;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="page-frame"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+<svg class="ambient" id="ambientSvg" viewBox="0 0 760 760" aria-hidden="true"></svg>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#opening">
+    <span class="seal-mini">细</span>
+    <span class="bt"><b>纹样语法实验室</b><span>Pattern Grammar Lab</span></span>
+  </a>
+  <nav class="nav-links">
+    <a href="#opening">开场</a>
+    <a href="#lab">实验室</a>
+    <a href="#path">路径</a>
+    <span class="nav-tag">v0.1 概念原型</span>
+  </nav>
+</header>
+
+<main>
+<!-- ============ 开场 ============ -->
+<section class="opening" id="opening">
+  <div class="op-left">
+    <p class="eyebrow">Yueqing Fine-line Paper-cut · 国家级非物质文化遗产</p>
+    <h1 class="statement">把老艺人的构图规矩，<br>拆成 AI 能听懂的<em>语法</em>。</h1>
+    <p class="op-sub">乐清细纹刻纸以刀代笔，一线一纹皆有章法。这座实验室把章法拆成可组合的纹样单元——你的每一次点选，都会成为教 AI 学规矩的语法样本。</p>
+    <div class="op-counter">
+      <span class="lbl">已落刀</span>
+      <span class="num" id="cutNow">0</span>
+      <span class="tot">/ <span id="cutTotal">0</span> 刀</span>
+    </div>
+    <div class="op-cta">
+      <a class="btn btn-solid" href="#lab">进入实验室 <span class="k">↓</span></a>
+      <button class="btn" id="replayBtn" type="button">重刻一遍 <span class="k">R</span></button>
+    </div>
+  </div>
+
+  <div class="op-stage">
+    <svg id="carveSvg" viewBox="0 0 640 640" role="img" aria-label="细纹刻纸团花逐刀刻制演示">
+      <g id="carveG"></g>
+      <g id="knifeDot" class="knife-dot" opacity="0">
+        <circle r="9" fill="rgba(194,55,32,.22)"></circle>
+        <circle r="3.6" fill="#C23720"></circle>
+      </g>
+    </svg>
+  </div>
+
+  <div class="op-title">
+    <div class="big">乐清细纹刻纸</div>
+    <div class="small">纹样语法实验室 · 概念原型</div>
+    <div class="op-seal"><span>细</span><span>纹</span><span>刻</span><span>纸</span></div>
+  </div>
+
+  <div class="op-bottom">
+    <span class="stat">全程刀程 ≈ <b id="statLen">—</b></span>
+    <span class="scroll-cue">向下<i></i></span>
+    <span class="stat">最细线宽 ≈ <b id="statFine">—</b> · 点击纹样可跳过</span>
+  </div>
+</section>
+
+<!-- ============ 语法实验室 ============ -->
+<section class="lab" id="lab">
+  <div class="sec-head reveal">
+    <div>
+      <span class="en">Grammar Lab — 点选纹样 · 按老规矩组合</span>
+      <h2>语法实验室</h2>
+    </div>
+    <span class="sample-chip">语法样本库 · 已采集 <b id="sampleCount">0000</b> 条</span>
+  </div>
+  <p class="lab-hint reveal">先点上方<b>圈层</b>（外框 / 中圈 / 主体），再点纹样放入；或直接让系统<b>按老规矩随机</b>一版。右侧是老艺人的评判。</p>
+
+  <div class="lab-grid">
+    <aside class="lib-panel reveal">
+      <div class="lib-title">基础纹样单元</div>
+      <div class="lib-sub">10 Units · 点击放入当前圈层</div>
+      <div class="lib-grid" id="libGrid"></div>
+    </aside>
+
+    <div class="preview-panel reveal">
+      <div class="slot-tabs" id="slotTabs">
+        <button class="slot-tab active" data-slot="frame" type="button">
+          <span class="sn">外框</span><span class="se">Frame</span><span class="sv" id="sv-frame">锯齿纹</span>
+        </button>
+        <button class="slot-tab" data-slot="mid" type="button">
+          <span class="sn">中圈</span><span class="se">Band</span><span class="sv" id="sv-mid">月牙纹</span>
+        </button>
+        <button class="slot-tab" data-slot="core" type="button">
+          <span class="sn">主体</span><span class="se">Core</span><span class="sv" id="sv-core">田字纹</span>
+        </button>
+      </div>
+      <div class="preview-wrap">
+        <svg id="prevSvg" viewBox="0 0 480 480" role="img" aria-label="纹样组合预览">
+          <defs>
+            <clipPath id="pclip"><circle cx="240" cy="240" r="138"></circle></clipPath>
+          </defs>
+          <g id="prevG" stroke="#221F17" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+        </svg>
+      </div>
+      <p class="anno" id="annoLine"></p>
+      <div class="pstats">
+        <div class="pstat"><b id="ps-cuts">—</b><span>刀数</span></div>
+        <div class="pstat"><b id="ps-len">—</b><span>刀程</span></div>
+        <div class="pstat"><b id="ps-sym">—</b><span>旋转对称</span></div>
+        <div class="pstat"><b id="ps-fine">—</b><span>最细线宽</span></div>
+      </div>
+      <div class="pbtns">
+        <button class="btn btn-solid" id="randomBtn" type="button">按老规矩随机</button>
+        <button class="btn" id="exportBtn" type="button">导出 SVG</button>
+        <button class="btn" id="resetBtn" type="button">重置</button>
+      </div>
+    </div>
+
+    <aside class="rule-panel reveal">
+      <div class="rule-title">老艺人评语</div>
+      <div class="rule-sub">Grammar Verdicts · 每次组合即时判定</div>
+      <div id="ruleList"><div class="rule-empty">先选三种纹样，<br>规矩才会开口。</div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 路径 ============ -->
+<section class="path" id="path">
+  <div class="sec-head reveal">
+    <div>
+      <span class="en">Why Grammar, Not Filter</span>
+      <h2>为什么是语法，不是滤镜</h2>
+    </div>
+    <span class="side">PROJECT ROADMAP · 三步</span>
+  </div>
+  <p class="path-intro reveal">用生成模型做出一张"像刻纸"的图并不难，难的是让 AI 懂得"为什么这样组合才对"。滤镜只管好看，语法才管对错——这正是乐清细纹刻纸区别于随便一张 AI 图案的地方。</p>
+
+  <div class="pblock reveal">
+    <div class="pb-num">01</div>
+    <div class="pb-body">
+      <h3>每一次点选，都是一条标注数据</h3>
+      <p>你在实验室里组合的每一种搭配、老艺人给出的每一句评判，都会沉淀为带标签的语法样本。训练数据不是从网上爬来的图片，而是<b>从规矩里长出来的</b>——哪几种纹样可以同框，哪几种放在一起会"打架"，全都有据可查。</p>
+      <span class="pb-tag">DATA · 语法样本 → 训练集</span>
+    </div>
+  </div>
+  <div class="pblock reveal">
+    <div class="pb-num">02</div>
+    <div class="pb-body">
+      <h3>AI 学的不是像素，是章法</h3>
+      <p>LoRA 负责风格，语法负责结构。下一步接入 ComfyUI 转绘工作流：用户画一张草图，AI 按章法生成细纹刻纸纹样，并<b>逐条标注它用了哪些元素、守了哪些规矩</b>。生成结果可解释、可校验，而不是一句"好看"了事。</p>
+      <span class="pb-tag">MODEL · LoRA + 语法约束 → 可解释生成</span>
+    </div>
+  </div>
+  <div class="pblock reveal">
+    <div class="pb-num">03</div>
+    <div class="pb-body">
+      <h3>老艺人是裁判，不是素材</h3>
+      <p>生成结果好不好，不只看指标分数，要请刻了一辈子纸的人点头。传承人对 AI 作品的每一句修改意见都回流到模型与语法规则库——<b>机器越用越懂行，人越用越省力</b>，这才是"人机对话"该有的样子。</p>
+      <span class="pb-tag">LOOP · 传承人评判 → 模型迭代</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="f-brand">
+    <span class="seal-mini">细</span>
+    <div><b>纹样语法实验室</b><span>CONCEPT PROTOTYPE v0.1 · 2026</span></div>
+  </div>
+  <div class="f-mid">以刀代笔 · 一线一世界</div>
+  <div class="f-next">NEXT → 接入 LoRA 转绘工作流</div>
+</footer>
+
+<script>
+/* ================================================================
+   工具函数
+   ================================================================ */
+const svgNS = "http://www.w3.org/2000/svg";
+const $ = s => document.querySelector(s);
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function polarPt(cx, cy, r, aDeg){
+  const t = (aDeg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(t), cy + r * Math.sin(t)];
+}
+function circleD(cx, cy, r){
+  return `M ${cx + r} ${cy} A ${r} ${r} 0 1 1 ${cx - r} ${cy} A ${r} ${r} 0 1 1 ${cx + r} ${cy}`;
+}
+function mkPath(parent, d, sw, extra){
+  const p = document.createElementNS(svgNS, "path");
+  p.setAttribute("d", d);
+  p.setAttribute("fill", "none");
+  p.setAttribute("stroke-width", sw);
+  if (extra) for (const k in extra) p.setAttribute(k, extra[k]);
+  parent.appendChild(p);
+  return p;
+}
+function gcd(a, b){ return b ? gcd(b, a % b) : a; }
+const fmt = (n) => String(n).padStart(4, "0");
+
+/* ================================================================
+   纹样单元定义（局部坐标，约 -16 ~ 16）
+   ================================================================ */
+function hexPts(r){
+  const pts = [];
+  for (let i = 0; i < 6; i++){
+    const a = Math.PI / 180 * (60 * i + 30);
+    pts.push([r * Math.cos(a), r * Math.sin(a)]);
+  }
+  return pts;
+}
+const MOTIFS = {
+  zhengzi: [{ t:"poly", pts:[[-14,-14],[14,-14],[14,14],[-14,14],[-14,-5],[5,-5],[5,5],[-4,5]] }],
+  renzi: [
+    { t:"poly", pts:[[-13,12],[0,-2],[13,12]] },
+    { t:"poly", pts:[[-8,12],[0,3.5],[8,12]] },
+    { t:"poly", pts:[[-3.5,12],[0,8.5],[3.5,12]] }
+  ],
+  gongzi: [
+    { t:"poly", pts:[[-12,-12],[12,-12]] },
+    { t:"poly", pts:[[0,-12],[0,12]] },
+    { t:"poly", pts:[[-12,12],[12,12]] }
+  ],
+  juchi: [{ t:"poly", pts:[[-14,8],[-7,-8],[0,8],[7,-8],[14,8]] }],
+  yueya: [{ t:"d", d:"M -13 4 A 13 13 0 0 1 13 4 A 26 26 0 0 0 -13 4 Z" }],
+  tianzi: [{ t:"d", d:"M -12 -12 H 12 V 12 H -12 Z M 0 -12 V 12 M -12 0 H 12" }],
+  guibei: [{ t:"poly", pts:hexPts(13), closed:true }],
+  yulin: [{ t:"d", d:"M -8 -4 A 8 8 0 0 1 8 -4 M -16 6 A 8 8 0 0 1 0 6 M 0 6 A 8 8 0 0 1 16 6 M -8 16 A 8 8 0 0 1 8 16" }],
+  bolang: [{ t:"d", d:"M -18 0 Q -12 -9 -6 0 T 6 0 T 18 0" }],
+  juhua: [
+    ...[0,45,90,135,180,225,270,315].map(a => ({ t:"petal", a })),
+    { t:"d", d: circleD(0, 0, 3.5) }
+  ]
+};
+/* 花瓣局部路径（沿 -Y 方向） */
+function petalPathLocal(){
+  return "M 0 -3 Q 5.5 -9 0 -16 Q -5.5 -9 0 -3 Z";
+}
+
+const UNITS = [
+  { id:"zhengzi", name:"正字纹", alias:"Fret",    meaning:"富贵绵延 · 万字不断头", kind:"band",  best:["frame","mid"], bestNote:"正字压边，富贵不断头，撑得住整幅的场面。" },
+  { id:"juchi",   name:"锯齿纹", alias:"Sawtooth",meaning:"锋芒收边 · 驱邪纳吉",   kind:"band",  best:["frame"],       bestNote:"锯齿收边，刀口最利落，老样子十有八九用它压外圈。" },
+  { id:"renzi",   name:"人字纹", alias:"Chevron", meaning:"人丁兴旺 · 相互扶持",   kind:"band",  best:["mid","frame"], bestNote:"人字层层相叠，放在中圈，有互相扶持的意思。" },
+  { id:"gongzi",  name:"工字纹", alias:"Gong",    meaning:"规矩方正 · 顶天立地",   kind:"band",  best:["mid","frame"], bestNote:"工字方正，横竖都立得住，中圈外圈都压得住。" },
+  { id:"yueya",   name:"月牙纹", alias:"Crescent",meaning:"阴柔圆满 · 花好月圆",   kind:"band",  best:["mid"],         bestNote:"月牙抱心，一道弧线弯过来，整幅就活了。" },
+  { id:"bolang",  name:"波浪纹", alias:"Wave",    meaning:"源远流长 · 生生不息",   kind:"band",  best:["mid","frame"], bestNote:"水波流转，中圈用它，整幅都有生气。" },
+  { id:"tianzi",  name:"田字纹", alias:"Field",   meaning:"田畴丰稔 · 四方安稳",   kind:"field", best:["core"],        bestNote:"田字打底最见功夫，细密通透，全在刀上。" },
+  { id:"guibei",  name:"龟背纹", alias:"Hex",     meaning:"长寿安康 · 龟龄鹤寿",   kind:"field", best:["core"],        bestNote:"龟背延年，底子稳，寓意也稳。" },
+  { id:"yulin",   name:"鱼鳞纹", alias:"Scale",   meaning:"连年有余 · 如鱼得水",   kind:"field", best:["core"],        bestNote:"鱼鳞细底，密而不乱，是手上功夫。" },
+  { id:"juhua",   name:"菊花纹", alias:"Mum",     meaning:"傲霜高洁 · 益寿延年",   kind:"motif", best:["core"],        bestNote:"心上一朵花，四面来朝，最正统的团花格局。" }
+];
+const U = id => UNITS.find(u => u.id === id);
+
+const PAIRS = [
+  { a:"zhengzi", b:"yueya",  lv:"classic", txt:"正字配方牙，一刚一柔，传了几辈子的经典搭配。" },
+  { a:"yueya",   b:"juhua",  lv:"classic", txt:"月牙托菊，花好月圆，婚嫁样子里常见。" },
+  { a:"bolang",  b:"yulin",  lv:"rare",    txt:"水波配鱼鳞，渔家题材才这么用，有出处。" },
+  { a:"renzi",   b:"gongzi", lv:"rare",    txt:"人字配工字，是织锦的排布，刻纸里偶尔借来。" },
+  { a:"juchi",   b:"juchi",  lv:"avoid",   txt:"两层锯齿挨着，密得扎眼，行话叫\u201C打架\u201D。" },
+  { a:"tianzi",  b:"guibei", lv:"avoid",   txt:"两块底子叠在一起，分不出主次了。" }
+];
+const CLASSICS = [
+  ["juchi","yueya","tianzi"],
+  ["zhengzi","yueya","guibei"],
+  ["zhengzi","yueya","tianzi"],
+  ["juchi","bolang","yulin"],
+  ["zhengzi","gongzi","juhua"],
+  ["renzi","yueya","tianzi"],
+  ["juchi","renzi","juhua"],
+  ["juchi","yueya","guibei"]
+];
+
+/* ================================================================
+   开场团花：程序化构建 + 逐刀刻制
+   ================================================================ */
+const OC = 320;
+const carveG = $("#carveG");
+const knifeDot = $("#knifeDot");
+let ORDER = [];      // {p, dur, keep}
+let TOTAL_CUTS = 0;
+let carveTl = null;
+
+function buildOpening(){
+  carveG.innerHTML = "";
+  ORDER = [];
+  TOTAL_CUTS = 0;
+  const add = (d, sw, dur, keep, cuts, meta) => {
+    const p = mkPath(carveG, d, sw, { class:"cut" });
+    ORDER.push(Object.assign({ p, dur, keep: keep == null ? 0.55 : keep }, meta || {}));
+    TOTAL_CUTS += (cuts || 1);
+    return p;
+  };
+
+  /* 外圈双线 */
+  add(circleD(OC, OC, 302), 1.8, 0.9, 0.6);
+  add(circleD(OC, OC, 294), 1.1, 0.8, 0.5);
+
+  /* 芒纹刻度 72 刀 */
+  let d = "";
+  for (let i = 0; i < 72; i++){
+    const a = i * 5;
+    const [x1, y1] = polarPt(OC, OC, 282, a);
+    const [x2, y2] = polarPt(OC, OC, 290, a);
+    d += `M ${x1} ${y1} L ${x2} ${y2} `;
+  }
+  add(d, 1.1, 1.2, 0.6, 72);
+
+  /* 锯齿纹环（连续一刀） */
+  d = "";
+  const zn = 48;
+  for (let i = 0; i <= zn * 2; i++){
+    const a = i * 360 / (zn * 2);
+    const r = i % 2 ? 276 : 262;
+    const [x, y] = polarPt(OC, OC, r, a);
+    d += (i === 0 ? "M " : "L ") + x + " " + y + " ";
+  }
+  add(d + "Z", 1.2, 1.6, 0.65, zn);
+
+  add(circleD(OC, OC, 254), 1, 0.7, 0.5);
+
+  /* 月牙纹环 24 枚 */
+  for (let i = 0; i < 24; i++){
+    const a = i * 15;
+    const [x, y] = polarPt(OC, OC, 230, a);
+    const p = mkPath(carveG, "M -13 4 A 13 13 0 0 1 13 4 A 26 26 0 0 0 -13 4 Z", 1.2,
+      { class:"cut", transform:`translate(${x} ${y}) rotate(${a}) scale(1.12)` });
+    ORDER.push({ p, dur:0.34, keep:0.12, tf:{ x, y, a, s:1.12 } });
+    TOTAL_CUTS++;
+  }
+
+  add(circleD(OC, OC, 206), 1, 0.7, 0.5);
+
+  /* 正字纹环 16 枚 */
+  const fretD = "M -14 -14 L 14 -14 L 14 14 L -14 14 L -14 -5 L 5 -5 L 5 5 L -4 5";
+  for (let i = 0; i < 16; i++){
+    const a = i * 22.5;
+    const [x, y] = polarPt(OC, OC, 182, a);
+    const p = mkPath(carveG, fretD, 1.2,
+      { class:"cut", transform:`translate(${x} ${y}) rotate(${a}) scale(0.82)` });
+    ORDER.push({ p, dur:0.3, keep:0.12, tf:{ x, y, a, s:0.82 } });
+    TOTAL_CUTS++;
+  }
+
+  add(circleD(OC, OC, 158), 1, 0.7, 0.5);
+
+  /* 细纹底：斜格网（两刀长路） */
+  const clip = document.createElementNS(svgNS, "clipPath");
+  clip.id = "oclip";
+  clip.innerHTML = `<circle cx="${OC}" cy="${OC}" r="146"></circle>`;
+  carveG.appendChild(clip);
+  const gridG = document.createElementNS(svgNS, "g");
+  gridG.setAttribute("clip-path", "url(#oclip)");
+  gridG.setAttribute("transform", `rotate(45 ${OC} ${OC})`);
+  carveG.appendChild(gridG);
+  const sp = 9, S = 152;
+  let dv = "", dh = "", gc = 0;
+  for (let k = -Math.ceil(S / sp); k <= Math.ceil(S / sp); k++){
+    const o = k * sp;
+    dv += `M ${OC + o} ${OC - S} L ${OC + o} ${OC + S} `;
+    dh += `M ${OC - S} ${OC + o} L ${OC + S} ${OC + o} `;
+    gc += 2;
+  }
+  const gp1 = mkPath(gridG, dv, 0.7, { class:"cut" });
+  ORDER.push({ p:gp1, dur:1.1, keep:0.45, rot:45 });
+  const gp2 = mkPath(gridG, dh, 0.7, { class:"cut" });
+  ORDER.push({ p:gp2, dur:1.1, keep:0.5, rot:45 });
+  TOTAL_CUTS += gc;
+
+  /* 花瓣：外层 8 + 内层 8 */
+  function petal(cx, cy, a, r0, r1, spread){
+    const b = polarPt(cx, cy, r0, a), t = polarPt(cx, cy, r1, a);
+    const rm = (r0 + r1) / 2 + 8;
+    const lc = polarPt(cx, cy, rm, a - spread);
+    const rc = polarPt(cx, cy, rm, a + spread);
+    return `M ${b[0]} ${b[1]} Q ${lc[0]} ${lc[1]} ${t[0]} ${t[1]} Q ${rc[0]} ${rc[1]} ${b[0]} ${b[1]} Z`;
+  }
+  for (let i = 0; i < 8; i++){
+    const p = mkPath(carveG, petal(OC, OC, i * 45, 40, 118, 15), 1.4, { class:"cut" });
+    ORDER.push({ p, dur:0.28, keep:0.14 });
+    TOTAL_CUTS++;
+  }
+  for (let i = 0; i < 8; i++){
+    const p = mkPath(carveG, petal(OC, OC, i * 45 + 22.5, 36, 78, 12), 1.2, { class:"cut" });
+    ORDER.push({ p, dur:0.24, keep:0.14 });
+    TOTAL_CUTS++;
+  }
+
+  /* 花芯 */
+  add(circleD(OC, OC, 26), 1.5, 0.45, 0.4);
+  add(circleD(OC, OC, 18), 1, 0.4, 0.4);
+  /* 芯内小正字 */
+  const miniFret = "M -7 -7 L 7 -7 L 7 7 L -7 7 L -7 -2.5 L 2.5 -2.5 L 2.5 2.5 L -2 2.5";
+  const mf = mkPath(carveG, miniFret, 1.1, { class:"cut", transform:`translate(${OC} ${OC})` });
+  ORDER.push({ p:mf, dur:0.6, keep:0.5, tf:{ x:OC, y:OC, a:0, s:1 } });
+  TOTAL_CUTS++;
+
+  $("#cutTotal").textContent = TOTAL_CUTS;
+
+  /* 刀程统计 */
+  let totalLen = 0;
+  carveG.querySelectorAll("path").forEach(p => { totalLen += p.getTotalLength(); });
+  const meters = totalLen * 0.05 / 100; /* 640px ≈ 32cm */
+  $("#statLen").textContent = meters.toFixed(1) + " m";
+  $("#statFine").textContent = (0.7 * 0.05 * 10).toFixed(2) + " mm";
+}
+
+function rotXY(x, y, cx, cy, deg){
+  const t = deg * Math.PI / 180;
+  const dx = x - cx, dy = y - cy;
+  return [cx + dx * Math.cos(t) - dy * Math.sin(t),
+          cy + dx * Math.sin(t) + dy * Math.cos(t)];
+}
+function followDot(item){
+  const p = item.p;
+  try{
+    const L = p.getTotalLength();
+    const off = parseFloat(gsap.getProperty(p, "strokeDashoffset")) || 0;
+    const dist = Math.max(0, Math.min(L, L - off));
+    const pt = p.getPointAtLength(dist);
+    let x = pt.x, y = pt.y;
+    if (item.tf){ /* 独立纹样单元：scale → rotate → translate */
+      const s = item.tf.s, a = item.tf.a * Math.PI / 180;
+      const sx = pt.x * s, sy = pt.y * s;
+      x = item.tf.x + sx * Math.cos(a) - sy * Math.sin(a);
+      y = item.tf.y + sx * Math.sin(a) + sy * Math.cos(a);
+    } else if (item.rot){ /* 斜格底纹组：整体绕中心旋转 */
+      const rp = rotXY(x, y, OC, OC, item.rot);
+      x = rp[0]; y = rp[1];
+    }
+    knifeDot.setAttribute("transform", `translate(${x} ${y})`);
+  }catch(e){}
+}
+
+function playCarve(){
+  if (carveTl) carveTl.kill();
+  const paths = carveG.querySelectorAll("path");
+  paths.forEach(p => {
+    const L = p.getTotalLength();
+    gsap.set(p, { strokeDasharray: L, strokeDashoffset: L });
+  });
+
+  if (reduced){
+    paths.forEach(p => gsap.set(p, { strokeDashoffset: 0 }));
+    $("#cutNow").textContent = TOTAL_CUTS;
+    return;
+  }
+
+  gsap.set(knifeDot, { opacity: 1 });
+  carveTl = gsap.timeline({
+    onUpdate(){ $("#cutNow").textContent = Math.round(carveTl.progress() * TOTAL_CUTS); },
+    onComplete(){ gsap.to(knifeDot, { opacity: 0, duration: 0.5 }); }
+  });
+  let t = 0.2;
+  ORDER.forEach(item => {
+    carveTl.to(item.p, {
+      strokeDashoffset: 0,
+      duration: item.dur,
+      ease: "power1.inOut",
+      onUpdate: () => followDot(item)
+    }, t);
+    t += item.dur * item.keep;
+  });
+}
+
+/* ================================================================
+   环境纹样环
+   ================================================================ */
+(function buildAmbient(){
+  const svg = $("#ambientSvg");
+  const c = 380;
+  let d = circleD(c, c, 300) + " " + circleD(c, c, 286) + " ";
+  const fretD = "M -14 -14 L 14 -14 L 14 14 L -14 14 L -14 -5 L 5 -5 L 5 5 L -4 5";
+  const g = document.createElementNS(svgNS, "g");
+  g.setAttribute("stroke", "#221F17");
+  g.setAttribute("fill", "none");
+  g.setAttribute("stroke-width", "1.4");
+  mkPath(g, d, 1.4);
+  for (let i = 0; i < 20; i++){
+    const a = i * 18;
+    const [x, y] = polarPt(c, c, 240, a);
+    mkPath(g, fretD, 1.4, { transform:`translate(${x} ${y}) rotate(${a}) scale(1.6)` });
+  }
+  svg.appendChild(g);
+})();
+
+/* ================================================================
+   语法实验室
+   ================================================================ */
+const PC = 240;
+const prevG = $("#prevG");
+let state = { frame:"juchi", mid:"yueya", core:"tianzi" };
+let activeSlot = "frame";
+let sampleCount = 0;
+let previewCuts = 0;
+
+/* --- 纹样库渲染 --- */
+function buildLibrary(){
+  const grid = $("#libGrid");
+  UNITS.forEach(u => {
+    const div = document.createElement("div");
+    div.className = "tile";
+    div.dataset.id = u.id;
+    div.title = u.meaning;
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "-20 -20 40 40");
+    const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("stroke", "#221F17");
+    g.setAttribute("fill", "none");
+    g.setAttribute("stroke-width", "1.7");
+    g.setAttribute("stroke-linecap", "round");
+    g.setAttribute("stroke-linejoin", "round");
+    MOTIFS[u.id].forEach(seg => {
+      if (seg.t === "d") mkPath(g, seg.d, 1.7);
+      else if (seg.t === "poly") mkPath(g, "M " + seg.pts.map(p => p.join(" ")).join(" L ") + (seg.closed ? " Z" : ""), 1.7);
+      else if (seg.t === "petal") mkPath(g, petalPathLocal(), 1.7, { transform:`rotate(${seg.a})` });
+    });
+    svg.appendChild(g);
+    div.appendChild(svg);
+    div.insertAdjacentHTML("beforeend",
+      `<span class="tn">${u.name}</span><span class="ta">${u.alias}</span><span class="badge"></span>`);
+    div.addEventListener("click", () => assignUnit(u.id));
+    div.addEventListener("mouseenter", () => {
+      if (reduced) return;
+      div.querySelectorAll("path").forEach(p => {
+        const L = p.getTotalLength();
+        gsap.fromTo(p, { strokeDasharray: L, strokeDashoffset: L },
+          { strokeDashoffset: 0, duration: 0.55, ease: "power2.out", overwrite: true,
+            onComplete(){ p.style.strokeDasharray = "none"; } });
+      });
+    });
+    grid.appendChild(div);
+  });
+}
+
+function refreshBadges(){
+  const slotChar = { frame:"框", mid:"圈", core:"心" };
+  document.querySelectorAll(".tile").forEach(t => {
+    const id = t.dataset.id;
+    const slot = Object.keys(state).find(k => state[k] === id);
+    const badge = t.querySelector(".badge");
+    if (slot){
+      t.classList.add("used");
+      badge.textContent = slotChar[slot];
+    } else {
+      t.classList.remove("used");
+      badge.textContent = "";
+    }
+  });
+}
+
+function assignUnit(id){
+  state[activeSlot] = id;
+  bumpSample();
+  /* 自动推进到下一个圈层 */
+  const order = ["frame", "mid", "core"];
+  const idx = order.indexOf(activeSlot);
+  if (idx < 2) setActiveSlot(order[idx + 1]);
+  renderPreview(true);
+}
+function setActiveSlot(slot){
+  activeSlot = slot;
+  document.querySelectorAll(".slot-tab").forEach(t =>
+    t.classList.toggle("active", t.dataset.slot === slot));
+}
+function bumpSample(){
+  sampleCount++;
+  $("#sampleCount").textContent = fmt(sampleCount);
+  if (!reduced) gsap.fromTo("#sampleCount", { scale: 1.5 }, { scale: 1, duration: 0.4, ease: "back.out(3)" });
+}
+
+/* --- 预览渲染 --- */
+function pAdd(d, sw, transform){
+  const p = mkPath(prevG, d, sw, transform ? { transform } : null);
+  previewCuts++;
+  return p;
+}
+function zigzagRingD(r1, r2, n){
+  let d = "";
+  for (let i = 0; i <= n * 2; i++){
+    const a = i * 360 / (n * 2);
+    const r = i % 2 ? r2 : r1;
+    const [x, y] = polarPt(PC, PC, r, a);
+    d += (i === 0 ? "M " : "L ") + x + " " + y + " ";
+  }
+  return d + "Z";
+}
+function waveRingD(rm, amp, freq){
+  let d = "";
+  for (let a = 0; a <= 360; a += 2){
+    const rr = rm + amp * Math.sin(a * Math.PI / 180 * freq);
+    const [x, y] = polarPt(PC, PC, rr, a);
+    d += (a === 0 ? "M " : "L ") + x + " " + y + " ";
+  }
+  return d + "Z";
+}
+function drawBand(unit, r1, r2){
+  const rm = (r1 + r2) / 2;
+  pAdd(circleD(PC, PC, r2), 0.9);
+  pAdd(circleD(PC, PC, r1), 0.9);
+  if (unit.id === "juchi"){
+    pAdd(zigzagRingD(r1 + 2, r2 - 2, Math.round(rm * Math.PI * 2 / 28)), 1.1);
+    return Math.round(rm * Math.PI * 2 / 28);
+  }
+  if (unit.id === "bolang"){
+    pAdd(waveRingD(rm, (r2 - r1) / 2 - 2, Math.round(2 * Math.PI * rm / 56)), 1.1);
+    return Math.round(2 * Math.PI * rm / 56);
+  }
+  const spacing = unit.kind === "motif" ? 72 : 46;
+  const n = Math.round(2 * Math.PI * rm / spacing);
+  const s = (r2 - r1) / 34;
+  MOTIFS[unit.id].forEach(seg => {
+    for (let i = 0; i < n; i++){
+      const a = i * 360 / n;
+      const [x, y] = polarPt(PC, PC, rm, a);
+      if (seg.t === "d") pAdd(seg.d, 1.1, `translate(${x} ${y}) rotate(${a}) scale(${s})`);
+      else if (seg.t === "poly") pAdd("M " + seg.pts.map(p => p.join(" ")).join(" L ") + (seg.closed ? " Z" : ""), 1.1, `translate(${x} ${y}) rotate(${a}) scale(${s})`);
+      else if (seg.t === "petal") pAdd(petalPathLocal(), 1.1, `translate(${x} ${y}) rotate(${a}) scale(${s}) rotate(${seg.a})`);
+    }
+  });
+  return n;
+}
+function gridD(sp){
+  const S = 142;
+  let d = "";
+  for (let k = -Math.ceil(S / sp); k <= Math.ceil(S / sp); k++){
+    const o = k * sp;
+    d += `M ${PC + o} ${PC - S} L ${PC + o} ${PC + S} M ${PC - S} ${PC + o} L ${PC + S} ${PC + o} `;
+    previewCuts += 2;
+  }
+  return d;
+}
+function hexD(x, y, r){
+  const pts = [];
+  for (let i = 0; i < 6; i++){
+    const a = Math.PI / 180 * (60 * i + 30);
+    pts.push((x + r * Math.cos(a)).toFixed(1) + " " + (y + r * Math.sin(a)).toFixed(1));
+  }
+  return "M " + pts.join(" L ") + " Z ";
+}
+function drawField(unit){
+  pAdd(circleD(PC, PC, 146), 0.9);
+  pAdd(circleD(PC, PC, 138), 0.7);
+  const g = document.createElementNS(svgNS, "g");
+  g.setAttribute("clip-path", "url(#pclip)");
+  prevG.appendChild(g);
+  if (unit.id === "tianzi"){
+    mkPath(g, gridD(15), 0.7);
+  } else if (unit.id === "guibei"){
+    let d = "";
+    const r = 15, dx = Math.sqrt(3) * r, dy = 1.5 * r, R = 140;
+    for (let row = -Math.ceil(R / dy); row <= Math.ceil(R / dy); row++){
+      for (let col = -Math.ceil(R / dx); col <= Math.ceil(R / dx); col++){
+        const x = PC + col * dx + (row % 2 ? dx / 2 : 0);
+        const y = PC + row * dy;
+        if (Math.hypot(x - PC, y - PC) > R + r) continue;
+        d += hexD(x, y, r);
+        previewCuts++;
+      }
+    }
+    mkPath(g, d, 0.7);
+  } else if (unit.id === "yulin"){
+    let d = "";
+    const r = 11, R = 140;
+    let row = 0;
+    for (let y = PC - R; y <= PC + R; y += r * 1.15, row++){
+      const off = row % 2 ? r : 0;
+      for (let x = PC - R - off; x <= PC + R; x += 2 * r){
+        if (Math.hypot(x + r - PC, y - PC) > R) continue;
+        d += `M ${x} ${y} A ${r} ${r} 0 0 1 ${x + 2 * r} ${y} `;
+        previewCuts++;
+      }
+    }
+    mkPath(g, d, 0.7);
+  } else {
+    const wrap = document.createElementNS(svgNS, "g");
+    wrap.setAttribute("transform", `rotate(45 ${PC} ${PC})`);
+    g.appendChild(wrap);
+    mkPath(wrap, gridD(10), 0.7);
+  }
+}
+function petalAt(a, r0, r1, spread){
+  const b = polarPt(PC, PC, r0, a), t = polarPt(PC, PC, r1, a);
+  const rm = (r0 + r1) / 2 + 8;
+  const lc = polarPt(PC, PC, rm, a - spread);
+  const rc = polarPt(PC, PC, rm, a + spread);
+  return `M ${b[0]} ${b[1]} Q ${lc[0]} ${lc[1]} ${t[0]} ${t[1]} Q ${rc[0]} ${rc[1]} ${b[0]} ${b[1]} Z`;
+}
+function drawFlower(isJuhua){
+  const n = isJuhua ? 12 : 8;
+  for (let i = 0; i < n; i++) pAdd(petalAt(i * 360 / n, 38, isJuhua ? 128 : 112, 15), 1.3);
+  for (let i = 0; i < n; i++) pAdd(petalAt(i * 360 / n + 180 / n, 34, 76, 12), 1.1);
+  pAdd(circleD(PC, PC, 24), 1.4);
+  pAdd(circleD(PC, PC, 16), 1);
+  pAdd("M -7 -7 L 7 -7 L 7 7 L -7 7 L -7 -2.5 L 2.5 -2.5 L 2.5 2.5 L -2 2.5", 1, `translate(${PC} ${PC}) scale(0.9)`);
+  return n;
+}
+
+function renderPreview(animate){
+  previewCuts = 0;
+  while (prevG.firstChild) prevG.removeChild(prevG.firstChild);
+
+  pAdd(circleD(PC, PC, 234), 1.6);
+  pAdd(circleD(PC, PC, 228), 1);
+
+  const fu = U(state.frame), mu = U(state.mid), cu = U(state.core);
+  const nFrame = drawBand(fu, 205, 225);
+  const nMid = drawBand(mu, 162, 186);
+  drawField(cu);
+  const nPetal = drawFlower(cu.id === "juhua");
+
+  /* 注释行 */
+  $("#annoLine").innerHTML =
+    `<span class="bk">〔外框〕</span>${fu.name} · <span class="bk">〔中圈〕</span>${mu.name} · <span class="bk">〔主体〕</span>${cu.name} ` +
+    `&nbsp;<span class="gid">GRAMMAR-${fmt(sampleCount)} · 三才式团花</span>`;
+  $("#sv-frame").textContent = fu.name;
+  $("#sv-mid").textContent = mu.name;
+  $("#sv-core").textContent = cu.name;
+  refreshBadges();
+
+  /* 统计 */
+  let totalLen = 0;
+  prevG.querySelectorAll("path").forEach(p => { totalLen += p.getTotalLength(); });
+  const cm = totalLen * 20 / 480; /* 480px ≈ 20cm */
+  $("#ps-cuts").textContent = "约 " + previewCuts;
+  $("#ps-len").textContent = (cm >= 100 ? (cm / 100).toFixed(1) + " m" : Math.round(cm) + " cm");
+  const sym = gcd(gcd(nFrame, nMid), nPetal);
+  $("#ps-sym").textContent = sym > 1 ? sym + " 重" : "非整齐";
+  $("#ps-fine").textContent = "≈0.3 mm";
+
+  renderRules();
+
+  /* 快速刻制动画 */
+  if (animate && !reduced){
+    const paths = prevG.querySelectorAll("path");
+    paths.forEach((p, i) => {
+      const L = p.getTotalLength();
+      gsap.fromTo(p, { strokeDasharray: L, strokeDashoffset: L },
+        { strokeDashoffset: 0, duration: 0.5, delay: Math.min(i * 0.012, 0.5), ease: "power2.out",
+          onComplete(){ p.style.strokeDasharray = "none"; } });
+    });
+  }
+}
+
+/* --- 老艺人评语 --- */
+function evalRules(){
+  const rules = [];
+  const s = state;
+  if (s.frame === s.mid && s.mid === s.core){
+    rules.push({ lv:"avoid", txt:"三个圈用同一种纹，行话叫偷懒，不叫统一。" });
+  }
+  const slotNames = { frame:"外框", mid:"中圈", core:"主体" };
+  ["frame", "mid", "core"].forEach(slot => {
+    const u = U(s[slot]);
+    if (u.best.includes(slot)){
+      rules.push({ lv:"classic", txt:u.bestNote });
+    } else if (u.id === "juchi" && slot === "core"){
+      rules.push({ lv:"avoid", txt:"锯齿填心太闹，中间透不过气，老艺人不这么干。" });
+    } else if (u.kind === "field"){
+      rules.push({ lv:"rare", txt:"拿底纹当" + slotNames[slot] + "，不是不行，是少了层次。" });
+    } else if (u.id === "juhua"){
+      rules.push({ lv:"rare", txt:"花开在边上，主次就颠倒了。" });
+    } else if (slot === "core"){
+      rules.push({ lv:"rare", txt:"骨架纹样填心显得空，中间该是细底加一朵花。" });
+    } else if (u.id === "yueya" && slot === "frame"){
+      rules.push({ lv:"rare", txt:"月牙压边少见，弧线太软，撑不起边框。" });
+    } else {
+      rules.push({ lv:"rare", txt: u.name + "放在" + slotNames[slot] + "用得不多，不算错，但少见。" });
+    }
+  });
+  const ids = [s.frame, s.mid, s.core];
+  PAIRS.forEach(pr => {
+    if (pr.a === pr.b){
+      if (ids.filter(x => x === pr.a).length >= 2) rules.push({ lv:pr.lv, txt:pr.txt });
+    } else if (ids.includes(pr.a) && ids.includes(pr.b)){
+      rules.push({ lv:pr.lv, txt:pr.txt });
+    }
+  });
+  return rules.slice(0, 6);
+}
+function renderRules(){
+  const list = $("#ruleList");
+  list.innerHTML = "";
+  const marks = { classic:"✓", rare:"◈", avoid:"✕" };
+  evalRules().forEach((r, i) => {
+    const div = document.createElement("div");
+    div.className = "rule-card " + r.lv;
+    div.innerHTML = `<p class="rt"><span class="mark">${marks[r.lv]}</span>${r.txt}</p>` +
+      `<span class="rtag">→ 记入语法样本 #${fmt(sampleCount)}</span>`;
+    list.appendChild(div);
+    setTimeout(() => div.classList.add("show"), reduced ? 0 : 80 + i * 110);
+  });
+}
+
+/* --- 按钮 --- */
+$("#randomBtn").addEventListener("click", () => {
+  const key = s => s.join(",");
+  let pick;
+  do { pick = CLASSICS[Math.floor(Math.random() * CLASSICS.length)]; }
+  while (key(pick) === key([state.frame, state.mid, state.core]));
+  state = { frame:pick[0], mid:pick[1], core:pick[2] };
+  bumpSample();
+  renderPreview(true);
+});
+$("#resetBtn").addEventListener("click", () => {
+  state = { frame:"juchi", mid:"yueya", core:"tianzi" };
+  renderPreview(true);
+});
+$("#exportBtn").addEventListener("click", () => {
+  const clone = $("#prevSvg").cloneNode(true);
+  clone.setAttribute("xmlns", svgNS);
+  const fu = U(state.frame), mu = U(state.mid), cu = U(state.core);
+  const desc = document.createElementNS(svgNS, "desc");
+  desc.textContent = `乐清细纹刻纸 · 三才式团花 | 外框:${fu.name} 中圈:${mu.name} 主体:${cu.name} | 纹样语法实验室 v0.1`;
+  clone.insertBefore(desc, clone.firstChild);
+  const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)],
+    { type:"image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `细纹刻纸-外框${fu.name}-中圈${mu.name}-主体${cu.name}.svg`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+/* 圈层切换 */
+document.querySelectorAll(".slot-tab").forEach(t =>
+  t.addEventListener("click", () => setActiveSlot(t.dataset.slot)));
+
+/* ================================================================
+   导航 / 滚动显现 / 快捷键
+   ================================================================ */
+window.addEventListener("scroll", () => {
+  $("#nav").classList.toggle("scrolled", window.scrollY > 40);
+}, { passive:true });
+
+$("#carveSvg").addEventListener("click", () => {
+  if (carveTl && carveTl.isActive()) carveTl.progress(1);
+});
+$("#replayBtn").addEventListener("click", playCarve);
+document.addEventListener("keydown", e => {
+  if (e.key === "r" || e.key === "R"){
+    if (window.scrollY < window.innerHeight) playCarve();
+  }
+});
+
+/* ================================================================
+   启动
+   ================================================================ */
+buildOpening();
+playCarve();
+buildLibrary();
+renderPreview(false);
+
+if (!reduced && window.gsap && window.ScrollTrigger){
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.utils.toArray(".reveal").forEach(el => {
+    gsap.from(el, {
+      y: 26, opacity: 0, duration: 0.8, ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 88%" }
+    });
+  });
+  gsap.utils.toArray(".pblock").forEach(el => {
+    gsap.from(el.querySelector(".pb-num"), {
+      x: -30, opacity: 0, duration: 0.9, ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 80%" }
+    });
+  });
+}
+</script>
+</body>
+</html>
