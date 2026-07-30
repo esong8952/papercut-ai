@@ -2,7 +2,7 @@
    Base — Reset & Global Typography
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; }
+html, body { width: 100%; height: 100%; }
 html { font-size: calc(16px * var(--text-scale, 1)); }
 body {
   font-family: var(--font-cn);

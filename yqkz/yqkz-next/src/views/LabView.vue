@@ -6,6 +6,8 @@ import PatternPreview from '@/components/lab/PatternPreview.vue'
 import StatsBar from '@/components/lab/StatsBar.vue'
 import GrammarPanel from '@/components/lab/GrammarPanel.vue'
 import SampleDrawer from '@/components/lab/SampleDrawer.vue'
+import DesktopHint from '@/components/shared/DesktopHint.vue'
+import GuideSteps from '@/components/shared/GuideSteps.vue'
 
 const lab = useLabStore()
 
@@ -16,6 +18,7 @@ onMounted(() => {
 
 <template>
   <div class="lab-view">
+    <DesktopHint />
     <header class="lab-head">
       <h1 class="lh-title">纹样语法实验室</h1>
       <p class="lh-sub">PATTERN GRAMMAR LAB · 拆解乐清细纹刻纸的构图规则，把老艺人的手上功夫写成可传承的语法</p>
@@ -31,6 +34,7 @@ onMounted(() => {
     </div>
 
     <SampleDrawer />
+    <GuideSteps />
   </div>
 </template>
 

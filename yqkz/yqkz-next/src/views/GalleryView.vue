@@ -3,7 +3,7 @@ import { ref, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 import { useGalleryStore } from "@/stores/gallery"
 import StrokeReveal from "@/components/gallery/StrokeReveal.vue"
-import MagnifierLens from "@/components/gallery/MagnifierLens.vue"
+import MagnifierLens from "@/components/compare/MagnifierLens.vue"
 import gsap from "gsap"
 
 const { t } = useI18n()

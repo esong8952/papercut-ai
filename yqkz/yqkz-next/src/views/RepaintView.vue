@@ -1,40 +1,72 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import type { RepaintParams, RepaintResult } from '@/api/comfyui'
-import { isMockMode, repaint } from '@/api/comfyui'
+import { isMockMode, mockPreview, repaint } from '@/api/comfyui'
+import { useAppStore } from '@/stores/app'
 import SketchInput from '@/components/repaint/SketchInput.vue'
 import ParamSliders from '@/components/repaint/ParamSliders.vue'
 import ResultViewer from '@/components/repaint/ResultViewer.vue'
+import GenerationStage from '@/components/repaint/GenerationStage.vue'
+import DesktopHint from '@/components/shared/DesktopHint.vue'
 
 const sketchRef = ref<InstanceType<typeof SketchInput>>()
+const app = useAppStore()
 const params = reactive<RepaintParams>({ grammarStrength: 70, symmetry: 8, lineDensity: 60 })
-const loading = ref(false)
+const staging = ref(false)
 const result = ref<RepaintResult | null>(null)
 const error = ref('')
+const sketchUrl = ref('')
 
-async function doRepaint() {
-  if (loading.value) return
+/** 生成请求与过场并行：过场走完后才揭示结果（过场即节奏，mock 耗时被其覆盖） */
+let pending: Promise<RepaintResult> | null = null
+
+function doRepaint() {
+  if (staging.value) return
   const sketch = sketchRef.value
   if (!sketch || sketch.isEmpty()) {
     error.value = '先在左侧画几笔线稿，再来转绘。'
     result.value = null
     return
   }
-  loading.value = true
   error.value = ''
+  result.value = null
+  sketchUrl.value = sketch.getDataUrl()
+  staging.value = true
+  pending = repaint(sketchUrl.value, params)
+  pending.catch(() => {}) // 失败在 onStageDone 统一处理，避免过场期间 unhandled rejection
+}
+
+async function onStageDone() {
   try {
-    result.value = await repaint(sketch.getDataUrl(), params)
+    result.value = await pending
   } catch (e) {
     error.value = e instanceof Error ? e.message : '转绘失败，稍后再试。'
     result.value = null
   } finally {
-    loading.value = false
+    staging.value = false
+    pending = null
   }
 }
+
+/* Desmos 式参数即时联动：出图后拖滑块，mock 直接在结果池内切档，不重新排队 */
+watch(params, () => {
+  if (!result.value || !isMockMode() || staging.value) return
+  const p = mockPreview(result.value.seed, params)
+  result.value = { ...result.value, image: p.image, units: p.units }
+})
+
+/* 演示模式：预填一张 mock 成果，进页即有结果可拖参数，无空状态 */
+onMounted(() => {
+  if (!app.demoMode || result.value || !isMockMode()) return
+  const seed = 20260729
+  const p = mockPreview(seed, params)
+  result.value = { image: p.image, seed, elapsedMs: 1400, mock: true, units: p.units }
+})
 </script>
 
 <template>
   <div class="repaint-view">
+    <DesktopHint />
     <header class="rp-head">
       <h1 class="rh-title">AI 转绘</h1>
       <p class="rh-sub">
@@ -53,12 +85,14 @@ async function doRepaint() {
         <h3 class="col-title">转绘参数</h3>
         <div class="param-card">
           <ParamSliders v-model="params" />
-          <button class="go" :disabled="loading" @click="doRepaint">
-            {{ loading ? '转绘中……' : '一键转绘' }}
+          <p v-if="result && result.mock" class="live-hint">◉ 参数即时联动中 · LIVE PREVIEW</p>
+          <button class="go" :disabled="staging" @click="doRepaint">
+            {{ staging ? '转绘中……' : '一键转绘' }}
           </button>
         </div>
         <h3 class="col-title">转绘结果</h3>
-        <ResultViewer :loading="loading" :result="result" :error="error" />
+        <GenerationStage v-if="staging" :sketch="sketchUrl" @done="onStageDone" />
+        <ResultViewer v-else :loading="false" :result="result" :error="error" />
       </section>
     </div>
   </div>
@@ -78,6 +112,12 @@ async function doRepaint() {
 .col-title::after { content: ""; flex: 1; height: 1px; background: var(--ink-4); }
 
 .param-card { border: 1px solid var(--ink-4); background: var(--bg-card); padding: 20px; }
+/* 即时联动提示属数据层：靛蓝 */
+.live-hint { margin-top: 14px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2px; color: var(--accent); animation: live-blink 2s ease-in-out infinite; }
+@keyframes live-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
 .go { width: 100%; margin-top: 20px; padding: 12px 0; font-family: var(--font-cn); font-size: 15px; letter-spacing: 6px; color: #fff; background: var(--red); border: none; cursor: pointer; transition: background 0.25s var(--ease-out); }
 .go:hover:not(:disabled) { background: var(--red-d); }
 .go:disabled { opacity: 0.55; cursor: wait; }

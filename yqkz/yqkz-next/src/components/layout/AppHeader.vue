@@ -34,6 +34,8 @@ function cycleLocale() {
       <div class="header-logo" @click="go('/')">
         <span class="logo-cn">乐清细纹刻纸</span>
         <span class="logo-en">Fine-line Paper-cuts</span>
+        <!-- 演示模式指示灯：朱砂圆点呼吸 -->
+        <i v-if="app.demoMode" class="demo-dot" title="演示模式开启中 · Ctrl+Shift+D 关闭" />
       </div>
       <nav class="header-nav" aria-label="主导航">
         <button
@@ -89,6 +91,18 @@ function cycleLocale() {
   font-family: var(--font-en);
   font-size: 11px; font-style: italic; color: var(--ink-3);
   letter-spacing: 1px; line-height: 1;
+}
+.demo-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--red); align-self: center;
+  animation: demo-breathe 1.6s ease-in-out infinite;
+}
+@keyframes demo-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-dot { animation: none; }
 }
 .header-nav {
   display: flex; align-items: center; gap: 2px;

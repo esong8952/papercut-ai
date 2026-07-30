@@ -1,0 +1,274 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import gsap from 'gsap'
+import { useLabStore } from '@/stores/lab'
+import type { SlotId } from '@/core/pattern-data'
+import { SLOT_NAMES, unitById } from '@/core/pattern-data'
+import type { LayerId, PathSpec } from '@/core/pattern-renderer'
+
+const lab = useLabStore()
+const svgRef = ref<SVGSVGElement>()
+
+/** 透光模式：暗底 + 发光描边，模拟刻纸透光镂空 */
+const lightbox = ref(false)
+
+/** 实物团花按直径 30cm 估算：px → cm 换算系数（外圈直径 468px） */
+const PX_TO_CM = 30 / 468
+
+const LAYERS: LayerId[] = ['frame', 'mid', 'core']
+
+/** 非裁剪路径按圈层分组（裁剪底纹归主体圈层组内渲染） */
+const layeredOpen = computed(() => {
+  const groups: Record<LayerId, PathSpec[]> = { frame: [], mid: [], core: [] }
+  for (const p of lab.render.paths) {
+    if (!p.clipped) groups[p.layer ?? 'core'].push(p)
+  }
+  return groups
+})
+const clippedPaths = computed(() => lab.render.paths.filter((p) => p.clipped))
+
+const caption = computed(() =>
+  (['frame', 'mid', 'core'] as const)
+    .map((s) => `〔${SLOT_NAMES[s]}〕${unitById(lab.state[s]).name}`)
+    .join('　×　'),
+)
+
+/* 违例圈注：avoid 级评语涉及的圈层，用朱砂虚线圈出来 */
+const VIO_R: Record<SlotId, number> = { frame: 215, mid: 174, core: 110 }
+
+const violatedSlots = computed(() => {
+  const set = new Set<SlotId>()
+  for (const v of lab.verdicts) {
+    if (v.level !== 'avoid') continue
+    for (const s of v.slots ?? []) set.add(s)
+  }
+  return [...set]
+})
+
+/** 量测总刀程并写回 store（需要 DOM getTotalLength） */
+function measure() {
+  const el = svgRef.value
+  if (!el) return
+  let total = 0
+  el.querySelectorAll('path').forEach((p) => {
+    try {
+      total += p.getTotalLength()
+    } catch {
+      /* 空路径忽略 */
+    }
+  })
+  lab.measuredLenCm = Math.round(total * PX_TO_CM)
+}
+
+/* 进站开场：首次进实验室慢刻一幅，分层揭示 + 小字幕（sessionStorage 记一次） */
+const OPENING_KEY = 'yqkz-opening-played'
+const reduced =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const opening = ref(
+  !reduced && typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(OPENING_KEY),
+)
+const carveCaption = ref('')
+
+function endOpening() {
+  if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(OPENING_KEY, '1')
+  opening.value = false
+  carveCaption.value = ''
+}
+
+function skipOpening() {
+  if (!opening.value) return
+  carveTl?.progress(1, false)
+}
+
+/** 刻制动画：白纸落刀，按圈层串行——外框刻完→中圈→主体，组内保留错峰 */
+let carveTl: gsap.core.Timeline | null = null
+
+function carve(slow = false) {
+  const el = svgRef.value
+  if (!el) return
+  carveTl?.kill()
+  const groups = LAYERS
+    .map((layer) => ({ layer, paths: Array.from(el.querySelectorAll(`[data-layer="${layer}"] path`)) }))
+    .filter((g) => g.paths.length > 0)
+  // 先全部隐藏，避免后续圈层在前序组动画期间提前可见
+  gsap.set(groups.flatMap((g) => g.paths), { opacity: 0 })
+  carveTl = gsap.timeline({ onComplete: () => { if (slow) endOpening() } })
+  if (slow) carveTl.delay(0.5) // 等装裱边框与四角朱砂十字先落
+  for (const g of groups) {
+    if (slow) {
+      carveTl.call(() => {
+        carveCaption.value = `${SLOT_NAMES[g.layer]} · ${unitById(lab.state[g.layer]).name}`
+      })
+    }
+    carveTl.to(g.paths, {
+      opacity: 1,
+      duration: slow ? 1.0 : 0.4,
+      stagger: slow ? 0.02 : 0.006,
+      ease: 'power1.out',
+      clearProps: 'opacity',
+    }, '>')
+  }
+}
+
+watch(
+  () => [lab.state.frame, lab.state.mid, lab.state.core],
+  async () => {
+    if (opening.value) endOpening() // 开场未放完就动手，直接进入操作态
+    await nextTick()
+    measure()
+    carve()
+  },
+)
+
+onMounted(async () => {
+  await nextTick()
+  measure()
+  carve(opening.value)
+})
+
+onUnmounted(() => carveTl?.kill())
+</script>
+
+<template>
+  <section class="preview-panel">
+    <div class="paper" :class="{ lightbox, opening }" @click="skipOpening">
+      <!-- 品牌符号：装裱边框 + 四角朱砂十字 -->
+      <span class="mount-frame" aria-hidden="true">
+        <i v-for="n in 4" :key="n" class="cross" />
+      </span>
+      <svg
+        ref="svgRef"
+        :viewBox="`0 0 ${lab.render.size} ${lab.render.size}`"
+        role="img"
+        aria-label="团花纹样预览"
+      >
+        <defs>
+          <clipPath id="field-clip">
+            <circle :cx="lab.render.center" :cy="lab.render.center" :r="lab.render.clipRadius" />
+          </clipPath>
+        </defs>
+        <g class="pattern-ink" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round">
+          <g v-for="layer in LAYERS" :key="layer" :data-layer="layer">
+            <path
+              v-for="(p, i) in layeredOpen[layer]" :key="`${layer}${i}`"
+              :d="p.d" :stroke-width="p.sw" :transform="p.transform"
+            />
+            <g v-if="layer === 'core'" clip-path="url(#field-clip)">
+              <path
+                v-for="(p, i) in clippedPaths" :key="`c${i}`"
+                :d="p.d" :stroke-width="p.sw" :transform="p.transform"
+              />
+            </g>
+          </g>
+        </g>
+        <!-- 违例红笔圈注（circle/rect/text 不参与刻制动画与量测）：key 携带代数，换组合重放笔顺 -->
+        <g v-if="violatedSlots.length" class="vio-layer" aria-label="语法违例圈注">
+          <circle
+            v-for="(s, i) in violatedSlots" :key="`${s}-${lab.verdictGen}`"
+            class="vio"
+            :style="{ '--vd': `${i * 0.25}s` }"
+            pathLength="100"
+            :cx="lab.render.center" :cy="lab.render.center" :r="VIO_R[s]"
+            :transform="`rotate(-80 ${lab.render.center} ${lab.render.center})`"
+          />
+          <g class="seal" :key="`seal-${lab.verdictGen}`" transform="translate(418 12)">
+            <rect width="26" height="26" />
+            <text x="13" y="18.5">忌</text>
+          </g>
+        </g>
+      </svg>
+      <!-- 开场字幕：每刻完一层报一行（数据层靛蓝 mono） -->
+      <Transition name="cap">
+        <p v-if="carveCaption" :key="carveCaption" class="carve-caption">{{ carveCaption }}</p>
+      </Transition>
+      <p v-if="opening" class="skip-hint">点击跳过</p>
+    </div>
+    <p class="caption">{{ caption }}</p>
+    <p class="caption-en">SANCAI COMPOSITION · 三才式团花</p>
+    <!-- 透光切换属展示类操作：靛蓝描边风格 -->
+    <button class="lb-toggle" :class="{ on: lightbox }" @click="lightbox = !lightbox">
+      {{ lightbox ? '关闭透光' : '透光模式' }}
+    </button>
+  </section>
+</template>
+
+<style scoped>
+.preview-panel { display: flex; flex-direction: column; align-items: center; }
+.paper {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--ink-4);
+  padding: 20px;
+  box-shadow: 0 10px 40px rgba(22, 21, 17, 0.06);
+}
+.paper svg { width: 100%; height: 100%; display: block; }
+
+/* 装裱边框 + 四角朱砂十字（品牌符号，常驻；开场时先落） */
+.mount-frame { position: absolute; inset: 9px; border: 1px solid var(--ink-4); pointer-events: none; }
+.cross { position: absolute; width: 11px; height: 11px; }
+.cross::before, .cross::after { content: ""; position: absolute; background: var(--red); }
+.cross::before { left: 5px; top: 0; width: 1px; height: 11px; }
+.cross::after { left: 0; top: 5px; width: 11px; height: 1px; }
+.cross:nth-child(1) { left: -6px; top: -6px; }
+.cross:nth-child(2) { right: -6px; top: -6px; }
+.cross:nth-child(3) { left: -6px; bottom: -6px; }
+.cross:nth-child(4) { right: -6px; bottom: -6px; }
+.paper.opening { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .paper.opening .mount-frame { animation: frame-in 0.5s var(--ease-out) both; }
+}
+@keyframes frame-in {
+  from { opacity: 0; transform: scale(1.02); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 开场字幕与跳过提示 */
+.carve-caption { position: absolute; left: 18px; bottom: 14px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 2.5px; color: var(--accent); }
+.cap-enter-active { transition: all 0.35s var(--ease-out); }
+.cap-enter-from { opacity: 0; transform: translateY(5px); }
+.cap-leave-active { transition: opacity 0.15s; }
+.cap-leave-to { opacity: 0; }
+.skip-hint { position: absolute; right: 18px; bottom: 14px; font-size: 10px; letter-spacing: 2px; color: var(--ink-3); }
+
+/* 透光模式：暖黑衬底 + 暖白发光描边（透光新视觉，非 tokens 语义色） */
+.paper.lightbox { background: #141210; border-color: #2a2620; }
+.paper.lightbox svg { filter: drop-shadow(0 0 4px rgba(255, 236, 200, 0.55)) drop-shadow(0 0 14px rgba(255, 214, 150, 0.3)); }
+.paper.lightbox .pattern-ink { stroke: #fff4e0; /* 暖白透光描边 */ }
+
+.lb-toggle { margin-top: 14px; padding: 8px 26px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 3px; color: var(--accent); background: transparent; border: 1px solid var(--accent); cursor: pointer; transition: all 0.25s var(--ease-out); }
+.lb-toggle:hover, .lb-toggle.on { background: var(--accent); color: var(--bg); }
+.caption { margin-top: 18px; font-family: var(--font-cn); font-size: 14.5px; letter-spacing: 2px; color: var(--ink); }
+.caption-en { margin-top: 4px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 3px; color: var(--ink-3); text-transform: uppercase; }
+
+/* 判定层专用朱砂：违例圈注按笔顺画出（红笔圈错题），画完转入呼吸闪烁 */
+.vio { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .vio {
+    animation:
+      vio-draw 0.6s var(--ease-out) var(--vd, 0s) both,
+      vio-breathe 2s ease-in-out calc(var(--vd, 0s) + 0.9s) infinite;
+  }
+}
+@keyframes vio-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes vio-breathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.75; }
+}
+/* 圈完延迟一拍，右上角小「忌」章弹出 */
+.seal rect { fill: var(--red); }
+.seal text { fill: #fff; font-family: var(--font-cn); font-size: 16px; text-anchor: middle; }
+@media (prefers-reduced-motion: no-preference) {
+  .seal { transform-box: fill-box; transform-origin: center; animation: seal-pop 0.35s var(--ease-spring) 0.8s both; }
+}
+@keyframes seal-pop {
+  0% { opacity: 0; scale: 1.6; rotate: -8deg; }
+  100% { opacity: 1; scale: 1; rotate: 0deg; }
+}
+</style>

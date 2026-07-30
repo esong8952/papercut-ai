@@ -56,7 +56,7 @@ export function buildAnnotation(
   }
 }
 
-export function annotationFileName(state: LabState, ext: 'json' | 'svg'): string {
+export function annotationFileName(state: LabState, ext: 'json' | 'svg' | 'png'): string {
   const f = unitById(state.frame).name
   const m = unitById(state.mid).name
   const c = unitById(state.core).name

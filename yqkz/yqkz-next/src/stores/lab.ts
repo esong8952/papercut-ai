@@ -24,6 +24,8 @@ export const useLabStore = defineStore('lab', () => {
   const measuredLenCm = ref(0)
   /** 样本集抽屉开关（GrammarPanel 入口 / LabView 挂载） */
   const drawerOpen = ref(false)
+  /** 判定动画代数：每换一次组合 +1，驱动评语卡落章/圈注动画重放 */
+  const verdictGen = ref(0)
 
   const render = computed(() => renderPattern(state.value))
   const verdicts = computed(() => evaluateGrammar(state.value))
@@ -50,6 +52,7 @@ export const useLabStore = defineStore('lab', () => {
 
   function assignUnit(id: string) {
     state.value = { ...state.value, [activeSlot.value]: id }
+    verdictGen.value++
     recordSample()
     // 自动推进到下一个圈层
     const idx = SLOT_ORDER.indexOf(activeSlot.value)
@@ -68,6 +71,7 @@ export const useLabStore = defineStore('lab', () => {
       pick = CLASSICS[Math.floor(Math.random() * CLASSICS.length)]
     } while (key(pick) === cur)
     state.value = { frame: pick[0], mid: pick[1], core: pick[2] }
+    verdictGen.value++
     recordSample()
   }
 
@@ -78,10 +82,11 @@ export const useLabStore = defineStore('lab', () => {
 
   function reset() {
     state.value = { ...DEFAULT_STATE }
+    verdictGen.value++
   }
 
   return {
-    state, activeSlot, sampleCount, history, measuredLenCm, drawerOpen, TRAIN_TARGET,
+    state, activeSlot, sampleCount, history, measuredLenCm, drawerOpen, verdictGen, TRAIN_TARGET,
     render, verdicts,
     hydrate, assignUnit, setActiveSlot, randomClassic, reset, recordSample, removeSample,
   }

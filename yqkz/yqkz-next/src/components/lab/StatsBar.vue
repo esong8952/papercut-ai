@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useLabStore } from '@/stores/lab'
 
 const lab = useLabStore()
@@ -9,14 +9,51 @@ const PX_TO_MM = 300 / 468
 
 const minStrokeMm = computed(() => {
   const min = Math.min(...lab.render.paths.map((p) => p.sw))
-  return (min * PX_TO_MM).toFixed(2)
+  return min * PX_TO_MM
 })
 
+/* 数字滚动：目标值变化时从当前显示值滑向新值（时长对齐刻制动画节奏） */
+const ROLL_MS = 1100
+const reduced =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const targets = computed(() => [
+  lab.render.cuts,
+  lab.measuredLenCm,
+  lab.render.symmetry,
+  minStrokeMm.value,
+])
+const shown = ref<number[]>([0, 0, 0, 0])
+let rollRaf = 0
+
+watch(
+  targets,
+  (to) => {
+    cancelAnimationFrame(rollRaf)
+    if (reduced) {
+      shown.value = [...to]
+      return
+    }
+    const from = [...shown.value]
+    const t0 = performance.now()
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - t0) / ROLL_MS)
+      const e = 1 - (1 - t) ** 3 // easeOutCubic
+      shown.value = to.map((v, i) => from[i] + (v - from[i]) * e)
+      if (t < 1) rollRaf = requestAnimationFrame(tick)
+    }
+    rollRaf = requestAnimationFrame(tick)
+  },
+  { immediate: true },
+)
+onUnmounted(() => cancelAnimationFrame(rollRaf))
+
 const stats = computed(() => [
-  { label: '估算刀数', value: String(lab.render.cuts), unit: '刀' },
-  { label: '总刀程', value: lab.measuredLenCm ? String(lab.measuredLenCm) : '—', unit: 'cm' },
-  { label: '对称重数', value: String(lab.render.symmetry), unit: '轴' },
-  { label: '最细线宽', value: minStrokeMm.value, unit: 'mm' },
+  { label: '估算刀数', value: String(Math.round(shown.value[0])), unit: '刀' },
+  { label: '总刀程', value: lab.measuredLenCm ? String(Math.round(shown.value[1])) : '—', unit: 'cm' },
+  { label: '对称重数', value: String(Math.round(shown.value[2])), unit: '轴' },
+  { label: '最细线宽', value: shown.value[3].toFixed(2), unit: 'mm' },
 ])
 </script>
 

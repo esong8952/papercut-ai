@@ -22,6 +22,8 @@ export interface RepaintResult {
   elapsedMs: number
   /** 是否为本地 mock 结果 */
   mock: boolean
+  /** 识别出的纹样组成（外框/中圈/主体），供结果侧语法标注与评判 */
+  units?: [string, string, string]
 }
 
 const COMFY_URL: string = import.meta.env.VITE_COMFY_URL ?? ''
@@ -47,7 +49,22 @@ async function mockRepaint(_sketch: string, params: RepaintParams): Promise<Repa
     seed,
     elapsedMs: Math.round(performance.now() - start),
     mock: true,
+    units: pick,
   }
+}
+
+/** mock 下参数即时联动（Desmos 式）：不重新排队推理，按参数档位在结果池内切档 */
+export function mockPreview(seed: number, params: RepaintParams): { image: string; units: [string, string, string] } {
+  const idx =
+    (seed +
+      Math.round(params.lineDensity / 20) +
+      Math.round(params.grammarStrength / 25) +
+      params.symmetry) %
+    CLASSICS.length
+  const pick = CLASSICS[idx]
+  const render = renderPattern({ frame: pick[0], mid: pick[1], core: pick[2] })
+  const svg = toSvgString(render, `AI 转绘 mock 预览 · seed ${seed}`)
+  return { image: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg), units: pick }
 }
 
 async function realRepaint(sketch: string, params: RepaintParams): Promise<RepaintResult> {

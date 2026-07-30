@@ -6,12 +6,17 @@
 import type { LabState, MotifSeg, PatternUnit } from './pattern-data'
 import { MOTIFS, circleD, gcd, petalPathLocal, polarPt, unitById } from './pattern-data'
 
+/** 三才式圈层标识（外框 / 中圈 / 主体） */
+export type LayerId = 'frame' | 'mid' | 'core'
+
 export interface PathSpec {
   d: string
   sw: number
   transform?: string
   /** 是否放入中心圆形裁剪区（底纹用） */
   clipped?: boolean
+  /** 所属圈层，供刻线动画按 data-layer 分组 */
+  layer?: LayerId
 }
 
 export interface RenderResult {
@@ -105,10 +110,12 @@ function petalAt(a: number, r0: number, r1: number, spread: number): string {
 interface Ctx {
   paths: PathSpec[]
   cuts: number
+  /** 当前绘制圈层，add / drawBand 写入 PathSpec.layer */
+  layer?: LayerId
 }
 
 function add(ctx: Ctx, d: string, sw: number, transform?: string, clipped?: boolean): void {
-  ctx.paths.push({ d, sw, transform, clipped })
+  ctx.paths.push({ d, sw, transform, clipped, layer: ctx.layer })
   ctx.cuts++
 }
 
@@ -136,7 +143,7 @@ function drawBand(ctx: Ctx, unit: PatternUnit, r1: number, r2: number): number {
     for (let i = 0; i < n; i++) {
       const a = (i * 360) / n
       const [x, y] = polarPt(PC, PC, rm, a)
-      ctx.paths.push(segToSpec(seg, 1.1, `translate(${x} ${y}) rotate(${a}) scale(${s})`))
+      ctx.paths.push({ ...segToSpec(seg, 1.1, `translate(${x} ${y}) rotate(${a}) scale(${s})`), layer: ctx.layer })
       ctx.cuts++
     }
   }
@@ -203,7 +210,8 @@ function drawFlower(ctx: Ctx, isJuhua: boolean): number {
 export function renderPattern(state: LabState): RenderResult {
   const ctx: Ctx = { paths: [], cuts: 0 }
 
-  // 外圈装裱双线
+  // 外圈装裱双线（归外框圈层）
+  ctx.layer = 'frame'
   add(ctx, circleD(PC, PC, 234), 1.6)
   add(ctx, circleD(PC, PC, 228), 1)
 
@@ -212,7 +220,9 @@ export function renderPattern(state: LabState): RenderResult {
   const cu = unitById(state.core)
 
   const nFrame = drawBand(ctx, fu, 205, 225)
+  ctx.layer = 'mid'
   const nMid = drawBand(ctx, mu, 162, 186)
+  ctx.layer = 'core'
   drawField(ctx, cu)
   const nPetal = drawFlower(ctx, cu.id === 'juhua')
 
@@ -235,14 +245,24 @@ export function toSvgString(result: RenderResult, desc?: string): string {
   const clipped = result.paths.filter((p) => p.clipped)
   const pathEl = (p: PathSpec) =>
     `<path d="${p.d}" stroke-width="${p.sw}"${p.transform ? ` transform="${p.transform}"` : ''}/>`
+  // 按圈层输出 <g data-layer>，供刻线动画分组；无 layer 标记的路径原样保留在组外
+  const layerGroup = (layer: LayerId) => {
+    const inner = open.filter((p) => p.layer === layer).map(pathEl).join('')
+    const clipInner = layer === 'core' && clipped.length
+      ? `<g clip-path="url(#fclip)">${clipped.map(pathEl).join('')}</g>`
+      : ''
+    return `<g data-layer="${layer}">${inner}${clipInner}</g>`
+  }
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">`,
     desc ? `<desc>${desc}</desc>` : '',
     `<clipPath id="fclip"><circle cx="${center}" cy="${center}" r="${clipRadius}"/></clipPath>`,
     '<g fill="none" stroke="#161511" stroke-linecap="round" stroke-linejoin="round">',
-    open.map(pathEl).join(''),
-    `<g clip-path="url(#fclip)">${clipped.map(pathEl).join('')}</g>`,
+    open.filter((p) => !p.layer).map(pathEl).join(''),
+    layerGroup('frame'),
+    layerGroup('mid'),
+    layerGroup('core'),
     '</g></svg>',
   ].join('')
 }

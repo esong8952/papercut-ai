@@ -5,7 +5,6 @@ const props = defineProps<{ zoom: number; svgString: string }>()
 const lens = ref<HTMLElement | null>(null)
 const isActive = ref(false)
 const lensPos = ref({ x: 0, y: 0 })
-const lineCount = ref(0)
 
 function onMouseMove(e: MouseEvent) {
   isActive.value = true
