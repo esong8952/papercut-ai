@@ -85,7 +85,7 @@ watch(
       </div>
       <p class="rv-meta">
         seed {{ result.seed }} · {{ (result.elapsedMs / 1000).toFixed(1) }}s
-        <span v-if="result.mock" class="mock-tag">MOCK · 模型训练完成后接入真实推理</span>
+        <span v-if="result.mock" class="mock-tag">规则引擎基线 · RULE-BASED BASELINE</span>
       </p>
       <a class="rv-dl" :href="result.image" download="细纹刻纸-AI转绘.svg">下载结果</a>
     </div>
@@ -151,7 +151,8 @@ watch(
   to { opacity: 1; transform: translateY(0); }
 }
 .rv-meta { margin-top: 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; color: var(--ink-3); text-align: center; }
-.mock-tag { display: block; margin-top: 3px; color: var(--red); letter-spacing: 1.5px; }
+/* 技术状态标注属数据层 → 靛蓝；朱砂只留给判定 */
+.mock-tag { display: block; margin-top: 3px; color: var(--accent); letter-spacing: 1.5px; }
 .rv-dl { margin-top: 8px; padding: 7px 22px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 3px; color: var(--ink); border: 1px solid var(--ink); text-decoration: none; transition: all 0.2s var(--ease-out); }
 .rv-dl:hover { background: var(--ink); color: var(--bg); }
 </style>

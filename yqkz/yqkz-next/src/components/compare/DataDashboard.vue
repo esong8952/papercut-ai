@@ -129,7 +129,7 @@ const radarGrid = computed(() =>
       </figure>
     </div>
 
-    <p v-if="isMock" class="mock-note">MOCK DATA · 待模型训练后更新</p>
+    <p v-if="isMock" class="mock-note">阶段二 · 规则基线数据 · 模型训练后滚动更新</p>
   </div>
 </template>
 

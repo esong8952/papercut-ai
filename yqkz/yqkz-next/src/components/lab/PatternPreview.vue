@@ -1,16 +1,24 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import gsap from 'gsap'
 import { useLabStore } from '@/stores/lab'
 import type { SlotId } from '@/core/pattern-data'
 import { SLOT_NAMES, unitById } from '@/core/pattern-data'
 import type { LayerId, PathSpec } from '@/core/pattern-renderer'
+import { toSvgString } from '@/core/pattern-renderer'
+
+// 立体预览整条 three 链路懒加载，不开就不进主包
+const Pattern3D = defineAsyncComponent(() => import('@/components/ar/Pattern3D.vue'))
 
 const lab = useLabStore()
 const svgRef = ref<SVGSVGElement>()
 
 /** 透光模式：暗底 + 发光描边，模拟刻纸透光镂空 */
 const lightbox = ref(false)
+
+/** 立体预览：描边三角化后的 3D 旋转展示（AR 方案 Phase 1） */
+const solid = ref(false)
+const solidSvg = computed(() => toSvgString(lab.render))
 
 /** 实物团花按直径 30cm 估算：px → cm 换算系数（外圈直径 468px） */
 const PX_TO_CM = 30 / 468
@@ -183,13 +191,20 @@ onUnmounted(() => carveTl?.kill())
         <p v-if="carveCaption" :key="carveCaption" class="carve-caption">{{ carveCaption }}</p>
       </Transition>
       <p v-if="opening" class="skip-hint">点击跳过</p>
+      <!-- 立体预览覆盖层：2D svg 保持挂载（量测/刻制动画依赖 DOM） -->
+      <Pattern3D v-if="solid" :svg-string="solidSvg" :lightbox="lightbox" />
     </div>
     <p class="caption">{{ caption }}</p>
     <p class="caption-en">SANCAI COMPOSITION · 三才式团花</p>
-    <!-- 透光切换属展示类操作：靛蓝描边风格 -->
-    <button class="lb-toggle" :class="{ on: lightbox }" @click="lightbox = !lightbox">
-      {{ lightbox ? '关闭透光' : '透光模式' }}
-    </button>
+    <!-- 展示类操作：透光 / 立体，同属靛蓝描边风格 -->
+    <div class="view-toggles">
+      <button class="lb-toggle" :class="{ on: lightbox }" @click="lightbox = !lightbox">
+        {{ lightbox ? '关闭透光' : '透光模式' }}
+      </button>
+      <button class="lb-toggle" :class="{ on: solid }" @click="solid = !solid">
+        {{ solid ? '返回平面' : '立体预览' }}
+      </button>
+    </div>
   </section>
 </template>
 
@@ -207,8 +222,8 @@ onUnmounted(() => carveTl?.kill())
 }
 .paper svg { width: 100%; height: 100%; display: block; }
 
-/* 装裱边框 + 四角朱砂十字（品牌符号，常驻；开场时先落） */
-.mount-frame { position: absolute; inset: 9px; border: 1px solid var(--ink-4); pointer-events: none; }
+/* 装裱边框 + 四角朱砂十字（品牌符号，常驻；开场时先落；压在立体预览之上） */
+.mount-frame { position: absolute; inset: 9px; border: 1px solid var(--ink-4); pointer-events: none; z-index: 2; }
 .cross { position: absolute; width: 11px; height: 11px; }
 .cross::before, .cross::after { content: ""; position: absolute; background: var(--red); }
 .cross::before { left: 5px; top: 0; width: 1px; height: 11px; }
@@ -239,7 +254,8 @@ onUnmounted(() => carveTl?.kill())
 .paper.lightbox svg { filter: drop-shadow(0 0 4px rgba(255, 236, 200, 0.55)) drop-shadow(0 0 14px rgba(255, 214, 150, 0.3)); }
 .paper.lightbox .pattern-ink { stroke: #fff4e0; /* 暖白透光描边 */ }
 
-.lb-toggle { margin-top: 14px; padding: 8px 26px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 3px; color: var(--accent); background: transparent; border: 1px solid var(--accent); cursor: pointer; transition: all 0.25s var(--ease-out); }
+.view-toggles { margin-top: 14px; display: flex; gap: 10px; }
+.lb-toggle { padding: 8px 26px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 3px; color: var(--accent); background: transparent; border: 1px solid var(--accent); cursor: pointer; transition: all 0.25s var(--ease-out); }
 .lb-toggle:hover, .lb-toggle.on { background: var(--accent); color: var(--bg); }
 .caption { margin-top: 18px; font-family: var(--font-cn); font-size: 14.5px; letter-spacing: 2px; color: var(--ink); }
 .caption-en { margin-top: 4px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 3px; color: var(--ink-3); text-transform: uppercase; }

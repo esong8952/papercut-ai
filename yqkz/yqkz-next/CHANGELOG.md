@@ -4,6 +4,80 @@
 
 ---
 
+## 2026-07-29 · 答辩观感优先加固
+
+> 本轮目标：换任何一台电脑演示都「看着厉害」，且经得起评委点击与提问。
+> 不动业务逻辑（语法引擎、mock 数据流、动效时序原样保留），只改呈现层与防崩溃层。
+> 新增运行时依赖：`@fontsource-variable/noto-serif-sc`、`@fontsource-variable/cormorant-garamond`、`@fontsource/ibm-plex-mono`。
+
+### 修正 · MOCK 声明改写为分阶段方法论叙事
+
+原先三处「这是假数据」的声明中有两处用了**朱砂**——按色彩铁律朱砂是判定层专用、覆盖率 ≤5%，却被用来给未完成状态打高亮，且就挂在 AI 转绘页大标题正下方。改为中性自信的阶段性表述，并归位到数据层靛蓝：
+
+- `src/views/RepaintView.vue`：文案 → `语法规则引擎驱动 · RULE-BASED BASELINE · 阶段三接入 LoRA 推理`；`.mock-hint` 颜色 朱砂 → 靛蓝。
+- `src/components/repaint/ResultViewer.vue`：文案 → `规则引擎基线 · RULE-BASED BASELINE`；`.mock-tag` 颜色 朱砂 → 靛蓝。
+- `src/components/compare/DataDashboard.vue`：文案 → `阶段二 · 规则基线数据 · 模型训练后滚动更新`（保持灰色）。
+- `mock` 字段与判定逻辑未改动；`LIVE PREVIEW` 联动提示原样保留。
+- 核查确认 `compare-data.json` 中 `status: "待训练"` 未被任何模板渲染，无需处理。
+
+### 新增 · 项目链接单一来源
+
+- 新建 `src/core/project-links.ts`：导出 `PROJECT_URL`，分享卡二维码与关于页链接卡共用，部署后只改一处。
+- `src/core/share-card.ts`：移除 `PLACEHOLDER_URL`（原指向不存在的 `yqkz-lab.example.com`，扫码必然失败），改用 `PROJECT_URL`。
+- `src/views/AboutView.vue`：链接卡 `href` 由 `#` 改为 `PROJECT_URL`，文案 `TODO 开源后填充` → `即将开源 · OPENING SOON`；**并补 `target="_blank" rel="noopener noreferrer"`**（计划外修正：原先点击会把演示页面整个导航走）。
+
+### 新增 · 字体自托管（本轮最大观感杠杆）
+
+改动前 `tokens.css` 声明的 Noto Serif SC / Cormorant Garamond / IBM Plex Mono **全部未被加载**——无任何 `@font-face`、无 CDN link、`src/assets/fonts/` 为空目录。换台机器中文即掉 SimSun。
+
+- `src/main.ts`：导入自托管字体（置于 token/base 样式之前）。
+- `src/styles/tokens.css`：字体栈首位补 `"Noto Serif SC Variable"` / `"Cormorant Garamond Variable"`，其后依次退化到系统同族字体，SimSun 兜底。
+
+**两处与原计划的偏离（计划假设经实测证伪）：**
+
+1. 计划拟用静态字重 400/500/700，并假设 fontsource CJK 包自带 unicode-range 分片。实测 `chinese-simplified-400.css` 是**单个 1.44MB woff2、完全不分片**，三字重共 4.3MB 全量加载。故改用**可变字体**：单文件覆盖 wght 200-900（500 字重精确命中而非合成），且**确实按 unicode-range 切成 112 个分片**。
+2. 计划称「字体栈保持不变即可命中」。实测 `@fontsource-variable` 注册名带 `Variable` 后缀（`'Noto Serif SC Variable'`），与原字体栈**不匹配、根本不会生效**，故必须修改 tokens.css。
+
+`@fontsource-variable/ibm-plex-mono` 不存在，mono 沿用静态版 latin-400/500（共 30KB）。
+
+### 修复 · 面包屑导航指向已废弃路由
+
+- `src/components/layout/BreadcrumbNav.vue`：`pages` 由写死的 6 个旧页（`home/gallery/editor/education/patterns/about`）改为与 router 一致的 3+1 结构。
+- 原状态下屏幕右侧浮着 6 个圆点，前 5 个点击后均被 catch-all 弹回实验室，且 hover 提示因 `nav.gallery` 等 key 三语均缺失而**把原始 key 直接渲染到界面**并刷控制台警告。
+
+### 修复 · IndexedDB 反序列化崩溃（历史遗留）
+
+- `src/stores/lab.ts`：`hydrate()` 包 try/catch，旧结构数据反序列化失败时 `console.warn` + `del()` 清库降级，以默认态启动，页面零感知；`persist()` 两处 `void set(...)` 改为 `.catch()` 落警告，不再静默吞异常。
+
+### 修正 · README 由 Vite 模板默认内容重写
+
+- 关于页挂有仓库链接，评委可能点进来。补项目定位、3+1 页面结构、四阶段路线、技术栈、启动说明、演示模式快捷键、色彩铁律说明。
+
+### 验证记录
+
+- `vue-tsc --noEmit` 零错误；`vite build` 零错误（1.96s，171 模块）。
+- 浏览器实测（localhost:5173）七项走查全通过：
+  - 字体：`Noto Serif SC Variable` 与 `IBM Plex Mono` 均 `check() === true`，标题字形目检为现代衬线而非宋体三角衬线。
+  - **按需加载生效**：112 个分片中浏览器实际只下载 **21 个**（19 noto + 2 mono）。
+  - Cormorant 初测 `check() === false` 系窄窗口下 `.logo-en` 被 `@media (max-width:768px)` 隐藏、懒加载未触发所致；主动 `document.fonts.load('italic ...')` 返回 `italic:loaded`、`check() === true`，确认字体文件可取可渲染（答辩投屏 >768px 时正常显示）。
+  - 控制台零 error、零 i18n 缺 key 警告。
+  - 面包屑恰好 4 点，aria-label 全为中文，依次点击 hash 正确落到 `#/repaint`、`#/compare`、`#/about`。
+  - 转绘页无任何朱砂 MOCK 字样，`.mock-hint` 实测色值 `rgb(43, 92, 143)`（靛蓝）。
+  - 关于页链接卡 `href` 为真实 URL、`target="_blank"`。
+
+### 体积代价（已知、可接受）
+
+- `dist` 新增 112 个 woff2 共 **6.02MB**（落盘总量；浏览器按 unicode-range 只取命中分片，实测 21 个）。
+- 首屏 `index.css` 由 10.44KB 增至 **113.28KB（gzip 41.65KB）**，因 112 条 `@font-face` 声明全部进入首屏样式表。本机演示无感；若后续需上线，可用 `pyftsubset` 按项目实际字符集做子集化压至百 KB 级。
+
+### 本轮明确未做（答辩后再议）
+
+- 删除未使用的 `fabric` 依赖（node_modules 占 23.9MB，dist 中确认无产物）。
+- 清理 5 个未路由 view 及配套死代码（`stores/editor.ts`、`stores/gallery.ts`、`composables/useCanvasEditor.ts`、`components/editor|home`、`gallery/StrokeReveal.vue`、`data/gallery-works.json` 等）。注：上一轮 Step 3 曾为 `StrokeReveal.vue` 新增 props 并做向后兼容，而其唯一消费方 `GalleryView` 已不在路由中。
+- `manualChunks` 显式分包（现有 `_plugin-vue_export-helper` 共享 chunk 110KB 实为 GSAP，命名无语义）、`qrcode` 改动态导入、Vitest / ESLint / Lighthouse、`yqkz/` 根目录 6 个历史 HTML 归档。
+
+---
+
 ## 2026-07-28 · 呈现功能整体实施（Step 1–6）
 
 > 本轮按《呈现功能逐项实施计划》完成六个步骤的开发、验证与三维度代码评审。

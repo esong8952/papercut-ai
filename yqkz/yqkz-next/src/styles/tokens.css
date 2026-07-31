@@ -45,9 +45,11 @@
   --shadow-sm:    0 1px 2px rgba(0,0,0,0.03);
   --shadow-gold:  0 0 40px rgba(74,85,104,0.06);
 
-  /* ── 字体栈 ── */
-  --font-cn:      "Noto Serif SC", "Source Han Serif CN", "Noto Serif CJK SC", "STSong", "SimSun", serif;
-  --font-en:      "Cormorant Garamond", "Playfair Display", "Georgia", serif;
+  /* ── 字体栈 ──
+     首位为自托管可变字体（@fontsource-variable 注册名带 Variable 后缀，必须显式列出才命中），
+     其后依次退化到系统已装的同族字体，最后才是 SimSun 兜底 */
+  --font-cn:      "Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif CN", "Noto Serif CJK SC", "STSong", "SimSun", serif;
+  --font-en:      "Cormorant Garamond Variable", "Cormorant Garamond", "Playfair Display", "Georgia", serif;
   --font-ui:      system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono:    "IBM Plex Mono", "SFMono-Regular", Consolas, "Courier New", monospace;
 

@@ -71,7 +71,7 @@ onMounted(() => {
       <h1 class="rh-title">AI 转绘</h1>
       <p class="rh-sub">
         SKETCH TO PATTERN · 随手线稿，按细纹刻纸语法重新演绎
-        <span v-if="isMockMode()" class="mock-hint">当前为 MOCK 模式 · LoRA 训练完成后接入 ComfyUI</span>
+        <span v-if="isMockMode()" class="mock-hint">语法规则引擎驱动 · RULE-BASED BASELINE · 阶段三接入 LoRA 推理</span>
       </p>
     </header>
 
@@ -104,7 +104,8 @@ onMounted(() => {
 .rp-head { text-align: center; margin-bottom: 32px; }
 .rh-title { font-family: var(--font-cn); font-size: clamp(22px, 3.2vw, 30px); letter-spacing: 10px; color: var(--ink); font-weight: 500; }
 .rh-sub { margin-top: 10px; font-size: 12px; letter-spacing: 2px; color: var(--ink-3); }
-.mock-hint { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2px; color: var(--red); }
+/* 技术状态标注属数据层 → 靛蓝；朱砂只留给判定 */
+.mock-hint { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2px; color: var(--accent); }
 
 .rp-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
 .rp-col { display: flex; flex-direction: column; gap: 12px; }

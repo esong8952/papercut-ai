@@ -1,5 +1,70 @@
-# Vue 3 + TypeScript + Vite
+# 乐清细纹刻纸 · 纹样语法实验室
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+> 一个让 AI 学会「刻纸规矩」的研究工具，而不是一个非遗科普展示站。
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+乐清细纹刻纸是国家级非物质文化遗产。它的难点不在"像不像剪纸"，而在**纹样语法**——哪种单元能放外框、哪种只能作主体、哪些组合是传承人眼里的忌讳。通用 AI 模型画得出"剪纸风格"，却画不对这套规矩。
+
+本项目把这套规矩显式化为可计算的语法规则，用它约束 AI 转绘，并让传承人的判定标准成为可量化的评价指标。
+
+## 页面结构（3+1）
+
+| 页面 | 路由 | 职责 |
+|------|------|------|
+| **纹样语法实验室** | `/` | 核心。纹样单元库 → 圈层分配（外框/中圈/主体）→ 实时 SVG 预览 → 语法评判面板 → 刀数/线长/对称性统计 → 导出 SVG / JSON 语法标注 / 分享卡 |
+| **AI 转绘** | `/repaint` | 左栏线稿输入 → 右栏生成结果 → 参数滑块即时联动语法约束强度 |
+| **成果对比** | `/compare` | 真迹 × AI 拉杆对比、合规 × 违规传承人评语对、FID/SSIM/评分数据看板 |
+| **关于** | `/about` | 项目简介、传承人、四阶段技术路线（移动端扫码落地页） |
+
+## 四阶段技术路线
+
+| 阶段 | 内容 | 状态 |
+|------|------|------|
+| 一 · 语法采集 | 纹样单元库 + 传承人访谈校对规则表 | 进行中 |
+| 二 · 数据构建 | 语法标注样本集 → LoRA 训练数据 | 进行中 |
+| 三 · 模型训练 | kohya_ss 训练 · 触发词 `yueqing_xwkz` | 待开始 |
+| 四 · 效果对比 | 通用模型 vs 语法约束模型 拉杆对比 | 待开始 |
+
+当前 AI 转绘页与数据看板由**语法规则引擎**驱动（rule-based baseline），阶段三完成后接入 ComfyUI 真实推理，界面与数据结构无需改动，仅替换数据源。
+
+## 技术栈
+
+| 层 | 选型 |
+|----|------|
+| 构建 | Vite 8 |
+| 框架 | Vue 3.5（Composition API + `<script setup>`） |
+| 类型 | TypeScript strict |
+| 路由 / 状态 | Vue Router 4（hash，4 条 lazy 路由）/ Pinia 3 |
+| 动效 | GSAP 3.12 |
+| 样式 | UnoCSS + CSS 自定义属性 Design Token |
+| 国际化 | vue-i18n（zh-CN / en / ja） |
+| 持久化 | idb-keyval（IndexedDB） |
+| 字体 | @fontsource 自托管（Noto Serif SC / Cormorant Garamond / IBM Plex Mono） |
+
+核心语法逻辑集中在 `src/core/`，均为纯函数：`grammar-rules.ts`（评判规则）、`pattern-renderer.ts`（SVG 渲染）、`grammar-export.ts`（标注导出）、`share-card.ts`（分享卡）。
+
+## 本地开发
+
+```bash
+npm install
+npm run dev      # 开发服务器
+npm run build    # vue-tsc 类型检查 + 生产构建
+npm run preview  # 预览构建产物
+```
+
+接入真实 ComfyUI 后端：配置环境变量 `VITE_COMFY_URL`，未配置时自动走规则引擎基线。
+
+## 演示模式快捷键
+
+| 按键 | 作用 |
+|------|------|
+| `Ctrl + Shift + D` | 开关演示模式（放大字号 + 预填数据，投屏用） |
+| `Ctrl + Shift + R` | 回到演示起点（重播刻制开场动画） |
+| `?` | 唤出快捷键面板（演示模式下） |
+| `← / →` | 对比页拉杆微调 |
+| 点击画幅 | 跳过刻制开场动画 |
+
+## 设计规范
+
+配色与交互规范见 [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)，其中两条色彩铁律贯穿全站：**靛蓝只用于数据层**（语法标注、技术状态），**朱砂只用于判定层**（传承人评语、违规标记），朱砂覆盖率不超过 5%。
+
+变更历史见 [CHANGELOG.md](./CHANGELOG.md)。

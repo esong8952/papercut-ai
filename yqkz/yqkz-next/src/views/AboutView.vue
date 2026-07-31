@@ -1,6 +1,8 @@
 <script setup lang="ts">
 /* 关于页：项目简介 + 传承人 + 四阶段技术路线 + 项目链接（移动端扫码浏览落地页） */
 
+import { PROJECT_URL } from '@/core/project-links'
+
 /* 四阶段与 CompareView 期数保持一致 */
 const phases = [
   { no: '一', name: '语法采集', desc: '纹样单元库 + 传承人访谈校对规则表', status: '进行中' },
@@ -9,10 +11,10 @@ const phases = [
   { no: '四', name: '效果对比', desc: '通用模型 vs 语法约束模型 拉杆对比', status: '待开始' },
 ]
 
-/* TODO: 部署 / 开源后替换占位链接 */
+/* 项目链接：地址统一取自 PROJECT_URL，部署 / 开源后只改那一处 */
 const links = [
-  { label: '开源仓库', note: 'GITHUB · TODO 开源后填充', href: '#' },
-  { label: '联系我们', note: 'CONTACT · TODO 部署后填充', href: '#' },
+  { label: '开源仓库', note: 'GITHUB · 即将开源 · OPENING SOON', href: PROJECT_URL },
+  { label: '联系我们', note: 'CONTACT · 即将开放 · OPENING SOON', href: PROJECT_URL },
 ]
 </script>
 
@@ -68,7 +70,7 @@ const links = [
     <section class="sec">
       <h2 class="sec-title">项目链接</h2>
       <div class="link-grid">
-        <a v-for="l in links" :key="l.label" class="link-card" :href="l.href">
+        <a v-for="l in links" :key="l.label" class="link-card" :href="l.href" target="_blank" rel="noopener noreferrer">
           <span class="lc-label">{{ l.label }}</span>
           <span class="lc-note">{{ l.note }}</span>
         </a>

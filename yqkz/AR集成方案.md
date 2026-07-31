@@ -11,18 +11,21 @@
 
 | 技术 | 追踪方式 | iOS Safari | Android Chrome | 开源/免费 | 体积 | 本项目适用度 |
 |------|----------|-----------|----------------|-----------|------|-------------|
-| **8th Wall** | 图像追踪 + SLAM | ✅ 最佳 | ✅ 最佳 | ✅ 开源(2025) | ~500KB | ★★★★★ |
+| **8th Wall** | 图像追踪 + SLAM | ✅ 最佳 | ✅ 最佳 | ✅ 开源(2026·MIT) | ~500KB | ★★★☆☆ |
 | **MindAR** | 图像追踪 + 人脸追踪 | ✅ | ✅ | ✅ 开源 | ~800KB | ★★★★★ |
 | **AR.js** | 标记追踪 + 图像追踪 | ✅ | ✅ | ✅ 开源 | ~350KB | ★★★★☆ |
 | **WebXR Native** | Hit Test + SLAM | ❌ 不支持 | ✅ | ✅ 原生 | 0 | ★★★☆☆ |
 | **Zappar** | 图像追踪 + 人脸 | ✅ | ✅ | ❌ 付费 | ~400KB | ★★★☆☆ |
+
+> 注1：8th Wall 已于 2026 年 2 月以 MIT 协议开源，但官方托管平台同期关停（已发布体验运行至 2027-02），生态处于过渡期，故不作首选。  
+> 注2：MindAR **仅支持图像追踪与人脸追踪，没有平面检测能力**——平面放置只能依赖 WebXR Hit Test（仅 Android Chrome），详见 §3.2 模式B。
 
 ### 1.2 推荐方案：MindAR + Three.js 组合
 
 **选型理由**：
 
 1. **完全免费开源**，无授权费，适合非遗文化公益项目
-2. **图像追踪能力强**——用实体刻纸作品作为追踪目标，识别后叠加数字内容
+2. **图像追踪能力强**——用实体刻纸作品作为追踪目标，识别后叠加数字内容（⚠️ 细线条+对称纹样原图特征点不足，追踪目标图必须按 §7 增强特征后使用）
 3. **Three.js 生态**——SVG → 3D 的成熟转换路径（SVGLoader + ExtrudeGeometry）
 4. **iOS 兼容性**——解决了 WebXR 不支持 iOS Safari 的致命缺陷
 5. **与现有 Vue 3 + GSAP 技术栈兼容**——可作为独立模块按需加载
@@ -53,7 +56,9 @@
 
 ### 2.1 SVG → 3D 纹样转换
 
-当前项目的 SVG 纹样使用 `stroke`（描边）方式绘制。在 Three.js 中需要转换为实体几何体：
+当前项目的 SVG 纹样使用 `stroke`（描边）+ `fill="none"` 方式绘制（见 `pattern-renderer.ts` 输出）。
+
+**⚠️ 关键约束：`SVGLoader.createShapes()` 只处理 fill 填充路径，对纯描边 SVG 会得到空结果**。必须使用 `SVGLoader.pointsToStroke()` 将描边转换为带宽度的三角面：
 
 ```javascript
 // composables/useSvgTo3D.js
@@ -61,61 +66,59 @@ import * as THREE from 'three'
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 
 /**
- * 将项目的 SVG 纹样字符串转换为 Three.js 3D 几何体
- * 核心思路：stroke描边 → 轮廓Path → ExtrudeGeometry（挤出厚度）
+ * 将项目的 SVG 纹样字符串转换为 Three.js 网格
+ * 核心思路：stroke描边 → pointsToStroke（描边三角化）→ 平面网格微层叠
+ * 注意：不能用 createShapes()——它只认 fill，项目纹样全部是 fill="none"
  */
 export function useSvgTo3D() {
-  
+
   function svgStringToMesh(svgString, options = {}) {
     const {
-      depth = 0.8,        // 挤出厚度（模拟宣纸厚度）
-      color = '#c73e3a',  // 朱红色
-      scale = 0.01        // SVG坐标 → 世界坐标缩放
+      color = '#c73e3a',   // 朱红色
+      scale = 0.01,        // SVG坐标 → 世界坐标缩放
+      layerGap = 0.02      // 路径间微小 z 偏移，制造层叠刻痕感
     } = options
 
-    // 1. 将 SVG 字符串转为 Blob URL 供 SVGLoader 加载
-    const blob = new Blob([svgString], { type: 'image/svg+xml' })
-    const url = URL.createObjectURL(blob)
+    const loader = new SVGLoader()
+    const data = loader.parse(svgString)  // 直接 parse 字符串，无需 Blob URL
+    const group = new THREE.Group()
 
-    return new Promise((resolve) => {
-      const loader = new SVGLoader()
-      loader.load(url, (data) => {
-        const group = new THREE.Group()
-        
-        // 2. 遍历所有 SVG path → 生成 Shape → 挤出
-        const shapes = SVGLoader.createShapes(data.paths)
-        
-        shapes.forEach(shape => {
-          const geometry = new THREE.ExtrudeGeometry(shape, {
-            depth: depth,
-            bevelEnabled: true,
-            bevelThickness: 0.05,
-            bevelSize: 0.02,
-            bevelSegments: 2
-          })
-          
-          // 3. 材质：模拟纸质触感 + 朱红着色
-          const material = new THREE.MeshStandardMaterial({
-            color: new THREE.Color(color),
-            roughness: 0.85,    // 纸张粗糙度
-            metalness: 0.0,     // 非金属
-            side: THREE.DoubleSide
-          })
-          
-          const mesh = new THREE.Mesh(geometry, material)
-          group.add(mesh)
+    data.paths.forEach((path, i) => {
+      const style = path.userData.style
+      const strokeWidth = style.strokeWidth || 1
+
+      path.subPaths.forEach(subPath => {
+        // 描边 → 带宽度的三角面几何体（核心 API）
+        const geometry = SVGLoader.pointsToStroke(
+          subPath.getPoints(),
+          { ...style, strokeWidth: strokeWidth * 1.2 } // 略加粗保证移动端可见
+        )
+        if (!geometry) return
+
+        // 材质：模拟纸质触感 + 朱红着色
+        const material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(color),
+          roughness: 0.85,    // 纸张粗糙度
+          metalness: 0.0,     // 非金属
+          side: THREE.DoubleSide,
+          transparent: true   // GSAP opacity 入场动画必需
         })
-        
-        group.scale.set(scale, -scale, scale) // SVG Y轴翻转
-        URL.revokeObjectURL(url)
-        resolve(group)
+
+        const mesh = new THREE.Mesh(geometry, material)
+        mesh.position.z = i * layerGap
+        group.add(mesh)
       })
     })
+
+    group.scale.set(scale, -scale, scale) // SVG Y轴向下 → 翻转
+    return group // 同步返回，无需 Promise
   }
 
   return { svgStringToMesh }
 }
 ```
+
+> 说明：刻纸本体极薄，平面描边网格 + 微小 z 层叠已足够表现"纸"的质感；P0 精品纹样可升级为 `TubeGeometry` 沿路径生成圆管截面，立体刻痕感更强（代价约 3~5 倍面数，仅限简单纹样）。
 
 ### 2.2 镂空效果实现
 
@@ -128,51 +131,54 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 
 /**
  * 生成真正的镂空效果——不是"画线"，而是"挖洞"
- * 利用 CSG (Constructive Solid Geometry) 布尔运算实现
+ * 原理：Shape.holes 挖孔（ExtrudeGeometry 原生支持，无需 CSG 库）
+ * ⚠️ 约束：只有"闭合"子路径才能作为孔洞，且绕向必须与外轮廓相反；
+ *    开放的描边线条无法挖孔——需在纹样数据层为可镂空区域提供闭合轮廓
  */
 export function useHollowEffect() {
-  
-  async function createHollowPapercut(svgString) {
+
+  function createHollowPapercut(svgString, size = 2) {
     const loader = new SVGLoader()
-    const svgBlob = new Blob([svgString], { type: 'image/svg+xml' })
-    const url = URL.createObjectURL(svgBlob)
-    
-    return new Promise((resolve) => {
-      loader.load(url, (data) => {
-        // 基础纸板（矩形轮廓）
-        const paperShape = new THREE.Shape()
-        paperShape.moveTo(-2, -2)
-        paperShape.lineTo(2, -2)
-        paperShape.lineTo(2, 2)
-        paperShape.lineTo(-2, 2)
-        paperShape.closePath()
-        
-        // SVG 路径 → 孔洞 Shape（从纸板中"挖去"）
-        const holeShapes = SVGLoader.createShapes(data.paths)
-        holeShapes.forEach(hole => {
-          paperShape.holes.push(hole)
-        })
-        
-        // 挤出带孔洞的纸板
-        const geometry = new THREE.ExtrudeGeometry(paperShape, {
-          depth: 0.15,          // 宣纸极薄
-          bevelEnabled: false
-        })
-        
-        // 双面纸质材质
-        const material = new THREE.MeshStandardMaterial({
-          color: '#ffffff',
-          roughness: 0.9,
-          side: THREE.DoubleSide,
-          transparent: true
-        })
-        
-        const mesh = new THREE.Mesh(geometry, material)
-        mesh.scale.set(0.01, -0.01, 0.01)
-        URL.revokeObjectURL(url)
-        resolve(mesh)
+    const data = loader.parse(svgString)
+
+    // 基础纸板（矩形轮廓，逆时针绕向 = 实体）
+    const paperShape = new THREE.Shape()
+    paperShape.moveTo(-size, -size)
+    paperShape.lineTo(size, -size)
+    paperShape.lineTo(size, size)
+    paperShape.lineTo(-size, size)
+    paperShape.closePath()
+
+    // 闭合子路径 → 孔洞（从纸板中"挖去"）
+    data.paths.forEach(path => {
+      path.subPaths.forEach(subPath => {
+        const pts = subPath.getPoints()
+        if (pts.length < 3) return
+        // 只接受闭合轮廓：首尾点距离足够近
+        if (pts[0].distanceTo(pts[pts.length - 1]) > 0.5) return
+        // 修正绕向：孔洞需为顺时针（与外轮廓相反）
+        if (!THREE.ShapeUtils.isClockWise(pts)) pts.reverse()
+        paperShape.holes.push(new THREE.Path(pts))
       })
     })
+
+    // 挤出带孔洞的纸板
+    const geometry = new THREE.ExtrudeGeometry(paperShape, {
+      depth: 0.15,          // 宣纸极薄
+      bevelEnabled: false
+    })
+
+    // 双面纸质材质
+    const material = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      roughness: 0.9,
+      side: THREE.DoubleSide,
+      transparent: true
+    })
+
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.scale.set(0.01, -0.01, 0.01)
+    return mesh
   }
 
   return { createHollowPapercut }
@@ -367,11 +373,14 @@ export function usePapercutAnimation() {
 ```javascript
 // utils/arTargetGenerator.js
 /**
- * 将项目中的 SVG 纹样转换为 MindAR 可用的图像追踪目标
- * MindAR 需要生成 .mind 格式的追踪描述文件
+ * 生成"打印用"追踪目标图片（供用户打印后对准）
+ * ⚠️ .mind 追踪描述文件无法在运行时生成，必须用官方编译器离线预编译：
+ *    https://hiukim.github.io/mind-ar-js-doc/tools/compile
+ * ⚠️ 细线条+对称纹样特征点不足，打印图必须叠加不对称边框/题字/朱砂印章
+ *    等特征元素，否则编译质量低、追踪漂移（见 §7 风险表）
  */
 export async function generateARTarget(svgString) {
-  // 1. SVG → Canvas 渲染为高分辨率图片
+  // 1. SVG → Canvas 高分辨率渲染，并叠加特征元素（边框+题字+印章）
   const canvas = document.createElement('canvas')
   canvas.width = 512
   canvas.height = 512
@@ -385,12 +394,11 @@ export async function generateARTarget(svgString) {
     img.onload = () => {
       ctx.drawImage(img, 0, 0, 512, 512)
       
-      // 2. 输出为追踪用的 PNG
+      // 2. 输出为打印用的 PNG
       canvas.toBlob((blob) => {
         resolve({
           targetImage: URL.createObjectURL(blob),
-          // MindAR 编译工具生成 .mind 描述文件
-          // 需离线处理或使用在线编译服务
+          // 对应的 .mind 文件在构建期批量预编译，运行时直接引用
           mindFile: `/ar/targets/${slug}.mind`
         })
       }, 'image/png')
@@ -400,33 +408,39 @@ export async function generateARTarget(svgString) {
 }
 ```
 
-#### 模式B：桌面 AR（无需追踪目标）
+#### 模式B：桌面 AR（仅 Android，增强项）
 
 **触发方式**：用户对准任意平面，纹样"放置"在桌面上
+
+> ⚠️ **MindAR 没有平面检测能力**（仅图像/人脸追踪），平面放置只能走 WebXR Hit Test，
+> 而 iOS Safari 不支持 WebXR。因此模式B定位为 **Android Chrome 专属增强项**，
+> iOS 用户统一走模式A（图像追踪）或 3D 预览降级，不依赖本模式。
 
 ```javascript
 // composables/useSurfaceAR.js
 /**
- * 使用 MindAR 的平面检测模式
+ * WebXR Hit Test 平面放置（Android Chrome 81+）
  * 不需要追踪目标图片，纹样直接"放置"在检测到的平面上
  */
 export function useSurfaceAR() {
 
-  async function initSurfaceTracking(videoElement) {
-    const mindar = new window.MINDAR.IMAGE.MindARThree({
-      container: document.body,
-      imageTargetSrc: '/ar/targets/surface.mind', // 通用平面目标
-      // 或使用 WebXR Hit Test（仅 Android）
-      filterMinCF: 0.001,
-      filterBeta: 10
+  async function initSurfaceTracking(renderer) {
+    // 能力检测：不支持则抛出，由调用方降级到 3D 预览
+    const supported = await navigator.xr?.isSessionSupported('immersive-ar')
+    if (!supported) throw new Error('WebXR AR not supported')
+
+    const session = await navigator.xr.requestSession('immersive-ar', {
+      requiredFeatures: ['hit-test']
     })
-    
-    const { renderer, scene, camera } = mindar
-    await mindar.start()
-    
-    // 纹样放置于检测到的平面上
-    const anchor = mindar.addAnchor(0) // 锚定到第一个追踪目标
-    return { renderer, scene, camera, anchor }
+    renderer.xr.enabled = true
+    renderer.xr.setReferenceSpaceType('local')
+    await renderer.xr.setSession(session)
+
+    // Hit Test 源：以屏幕中心射线检测平面
+    const viewerSpace = await session.requestReferenceSpace('viewer')
+    const hitTestSource = await session.requestHitTestSource({ space: viewerSpace })
+
+    return { session, hitTestSource }
   }
 
   return { initSurfaceTracking }
@@ -442,7 +456,7 @@ export function useSurfaceAR() {
 | **单指拖拽** | 旋转纹样 | Touch drag → mesh.rotation |
 | **长按** | 弹出文化注释 | Hold 500ms → Tooltip |
 | **双击** | 重置视角 | Double tap → reset transform |
-| **截图按钮** | 保存 AR 合成照片 | renderer.domElement.toDataURL |
+| **截图按钮** | 保存 AR 合成照片 | video 帧 + WebGL 画布双层合成（见 §4.3） |
 
 ```javascript
 // composables/useARGestures.js
@@ -500,12 +514,17 @@ export function useARGestures(camera, domElement) {
 ### 4.1 分阶段开发计划
 
 ```
-Phase 1: 基础 3D 展示（无 AR）           ← 2周
-  ├─ Three.js 引入 + SVG → 3D 转换器
+Phase 0: 追踪可行性 Spike（成败验证，必须前置）  ← 1周
+  ├─ 选2幅纹样（龙凤呈祥/花开富贵）叠加特征边框后打印
+  ├─ mind-ar 官方编译器生成 .mind → iOS Safari / Android Chrome 实机追踪测试
+  └─ 不达标 → 图像追踪降级为"3D 预览 + Android 平面放置"，Phase 2/3 范围相应缩减
+
+Phase 1: 基础 3D 展示（无 AR，与 Phase 0 并行）   ← 2周
+  ├─ Three.js 引入 + SVG 描边 → 3D 转换器（pointsToStroke 管线）
   ├─ 3D 纹样预览组件（画廊详情页内嵌）
   └─ 基础灯光 + 材质
 
-Phase 2: 静态 AR 叠加                    ← 2周  
+Phase 2: 静态 AR 叠加（依赖 Phase 0 通过）       ← 2周  
   ├─ MindAR 集成 + 图像追踪
   ├─ 追踪后叠加 3D 纹样
   └─ 截图/保存功能
@@ -525,37 +544,39 @@ Phase 4: 内容扩展 + 优化                 ← 2周
 
 ### 4.2 项目结构增量
 
+按项目实际架构（**Vite + Vue 3 + Vue Router**，非 Nuxt）组织：
+
 ```
-yqkz/
-├── components/
-│   └── ar/                          # ← 新增 AR 目录
-│       ├── ARViewer.vue             # AR 查看器主组件
-│       ├── ARButton.vue             # AR 入口按钮
-│       ├── Pattern3D.vue            # 3D 纹样渲染
-│       ├── AnnotationBubble.vue     # 文化注释气泡
-│       └── ARScreenshot.vue         # AR 截图/分享
-├── composables/
-│   ├── useSvgTo3D.ts               # SVG → Three.js 转换
-│   ├── useHollowEffect.ts          # 镂空效果
-│   ├── usePapercutScene.ts         # 场景灯光
-│   ├── usePapercutAnimation.ts     # GSAP 动画序列
-│   ├── useARGestures.ts            # 手势交互
-│   └── useSurfaceAR.ts             # 平面追踪
-├── plugins/
-│   ├── three.client.ts             # Three.js 懒加载
-│   └── mindar.client.ts            # MindAR 懒加载
-├── public/
-│   └── ar/
-│       ├── targets/                 # AR 追踪目标图片 (.mind)
-│       │   ├── dragon-phoenix.mind
-│       │   ├── fish-lotus.mind
-│       │   └── ...
-│       └── textures/                # 纸质材质贴图
-│           ├── rice-paper.jpg
-│           └── paper-grain.jpg
-└── pages/
+yqkz-next/
+├── src/
+│   ├── components/
+│   │   └── ar/                      # ← 新增 AR 目录
+│   │       ├── ARViewer.vue         # AR 查看器主组件
+│   │       ├── ARButton.vue         # AR 入口按钮
+│   │       ├── Pattern3D.vue        # 3D 纹样预览（无相机降级共用）
+│   │       ├── AnnotationBubble.vue # 文化注释气泡
+│   │       └── ARScreenshot.vue     # AR 截图/分享
+│   ├── composables/
+│   │   ├── useSvgTo3D.ts           # SVG 描边 → Three.js 转换
+│   │   ├── useHollowEffect.ts      # 镂空效果
+│   │   ├── usePapercutScene.ts     # 场景灯光
+│   │   ├── usePapercutAnimation.ts # GSAP 动画序列
+│   │   ├── useARGestures.ts        # 手势交互
+│   │   └── useSurfaceAR.ts         # WebXR 平面放置（仅 Android）
+│   ├── core/
+│   │   └── ar-loader.ts            # three / mind-ar 动态 import 封装
+│   ├── views/
+│   │   └── ARView.vue              # AR 体验独立页（路由懒加载）
+│   └── router/index.ts             # 新增 /ar/:slug 懒加载路由
+└── public/
     └── ar/
-        └── [slug].vue              # AR 体验独立页面
+        ├── targets/                 # 预编译的 .mind 追踪文件
+        │   ├── dragon-phoenix.mind
+        │   ├── fish-lotus.mind
+        │   └── ...
+        └── textures/                # 纸质材质贴图
+            ├── rice-paper.jpg
+            └── paper-grain.jpg
 ```
 
 ### 4.3 AR 组件核心实现
@@ -608,9 +629,9 @@ yqkz/
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import * as THREE from 'three'
-import { useSvgTo3D } from '~/composables/useSvgTo3D'
-import { usePapercutScene } from '~/composables/usePapercutScene'
-import { usePapercutAnimation } from '~/composables/usePapercutAnimation'
+import { useSvgTo3D } from '@/composables/useSvgTo3D'
+import { usePapercutScene } from '@/composables/usePapercutScene'
+import { usePapercutAnimation } from '@/composables/usePapercutAnimation'
 
 const props = defineProps({
   artwork: { type: Object, required: true },
@@ -689,11 +710,24 @@ function toggleLayers() {
 }
 
 function takeScreenshot() {
+  // ⚠️ WebGL 画布是透明图层，直接 toDataURL 截不到相机画面，
+  //    必须把 video 帧与 WebGL 画布合成到离屏 canvas
+  //    （且需在 render 后同帧读取，或开启 preserveDrawingBuffer）
   const { renderer } = mindar
-  const dataUrl = renderer.domElement.toDataURL('image/png')
+  const video = container.value.querySelector('video') // MindAR 注入的相机流
+  const out = document.createElement('canvas')
+  out.width = renderer.domElement.width
+  out.height = renderer.domElement.height
+  const ctx = out.getContext('2d')
+
+  // 先铺相机帧（按 cover 方式铺满），再叠加 3D 图层
+  ctx.drawImage(video, 0, 0, out.width, out.height)
+  renderer.render(mindar.scene, mindar.camera) // 同帧重渲染后立即读取
+  ctx.drawImage(renderer.domElement, 0, 0)
+
   const a = document.createElement('a')
   a.download = `刻纸AR_${props.artwork.title}_${Date.now()}.png`
-  a.href = dataUrl
+  a.href = out.toDataURL('image/png')
   a.click()
 }
 
@@ -709,11 +743,10 @@ onUnmounted(() => {
 
 ### 4.4 画廊页集成（从现有代码扩展）
 
-在现有 [index-v4.html](file:///d:\des\PR\to circle\yqkz\index-v4.html) 的画廊模块中添加 AR 入口：
+在 `yqkz-next` 现有的 `src/views/GalleryView.vue` 作品信息面板中添加 AR 入口：
 
 ```javascript
-// 在现有 gallery section 的 gal-frame 后追加
-// 在 curWork 信息面板中添加 AR 按钮
+// 在 GalleryView.vue 的作品信息面板中追加
 <div class="gal-ar-entry" @click="enterAR(curWork)">
   <svg viewBox="0 0 24 24">
     <path d="M12 2L2 7l10 5 10-5-10-5z"/>
@@ -748,8 +781,8 @@ onUnmounted(() => {
 async function loadAR() {
   // Three.js ~300KB gzipped
   const THREE = await import('three')
-  // MindAR ~200KB gzipped  
-  await import('mind-ar-ts')
+  // MindAR ~200KB gzipped（官方包 mind-ar，带 three 集成版入口）
+  await import('mind-ar/dist/mindar-image-three.prod.js')
   // SVGLoader ~15KB
   const { SVGLoader } = await import('three/examples/jsm/loaders/SVGLoader.js')
   
@@ -816,7 +849,7 @@ renderer.setAnimationLoop(() => {
 | 设备能力 | 方案 |
 |----------|------|
 | **支持 MindAR** | 完整 AR 体验：图像追踪 + 3D 叠加 + 动画 |
-| **仅支持 WebXR** | 平面放置模式：纹样放在检测到的桌面上 |
+| **仅支持 WebXR**（Android Chrome） | 平面放置模式：纹样放在检测到的桌面上 |
 | **都不支持** | 3D 预览模式：内嵌 Three.js 预览窗口（无相机） |
 | **低性能设备** | 2D 动画模式：CSS 3D Transform 模拟旋转/透视 |
 
@@ -861,14 +894,16 @@ export async function detectARCapability() {
 
 ### 6.2 纹样 AR 展示优先级
 
-| 优先级 | 纹样 | 原因 |
-|--------|------|------|
-| **P0** | 龙凤呈祥 | 同心圆+放射结构 → 3D 旋转展示效果极佳 |
-| **P0** | 万字连环 | 纯几何 → 层级解构动画效果明显 |
-| **P1** | 花开富贵 | 多层花瓣 → 逐层展开动画契合度高 |
-| **P1** | 百蝶穿花 | 多只蝴蝶 → 可分离为独立3D对象做飞散动画 |
-| **P2** | 梅兰竹菊 | 四象限布局 → 各区域独立展示 |
-| **P2** | 鱼戏莲叶 | 多色纹样 → 材质着色复杂 |
+优先级同时考虑 **3D 展示价值** 和 **图像追踪友好度**（重复/对称纹样特征歧义大，追踪易漂移）：
+
+| 优先级 | 纹样 | 3D 展示价值 | 追踪友好度 | 说明 |
+|--------|------|-------------|------------|------|
+| **P0** | 龙凤呈祥 | 同心圆+放射结构，旋转展示极佳 | 中（需加特征边框） | 首选 Spike 验证对象 |
+| **P0** | 花开富贵 | 多层花瓣逐层展开契合度高 | 中（非周期性结构） | 随 Spike 同步验证 |
+| **P1** | 百蝶穿花 | 多只蝴蝶可分离做飞散动画 | 中 | 蝶群分布不规则，特征尚可 |
+| **P1** | 鱼戏莲叶 | 多色纹样，材质着色丰富 | 中 | 多色块面反而提升特征量 |
+| **P2** | 梅兰竹菊 | 四象限布局，各区域独立展示 | 低（四区对称） | 优先用于 3D 预览模式 |
+| **P2** | 万字连环 | 纯几何，层级解构动画效果明显 | **差**（高度重复，追踪必漂移） | **不做图像追踪**，仅用于 3D 预览/桌面放置 |
 
 ### 6.3 编辑器作品 → AR（差异化功能）
 
@@ -937,10 +972,11 @@ async function editorToAR() {
 
 | 风险 | 概率 | 影响 | 应对策略 |
 |------|------|------|----------|
+| **细线条+对称纹样特征点不足，无法稳定追踪** | 高 | 极高 | Phase 0 实机 Spike 前置验证；打印目标叠加不对称边框/题字/朱砂印章；仍失败则砍掉图像追踪，保留 3D 预览 + Android 平面放置 |
 | **iOS Safari 图像追踪不稳定** | 高 | 高 | MindAR 已优化 iOS；准备 3D 预览降级 |
 | **复杂纹样帧率过低** | 中 | 高 | LOD 分级 + 低模替代 + 纹理贴图降级 |
 | **相机权限被拒** | 中 | 中 | 提供"模拟 AR"模式（CSS 3D 旋转展示） |
-| **追踪目标需离线编译** | 低 | 中 | 开发时批量编译 .mind 文件，构建时自动化 |
+| **追踪目标需离线编译** | 确定发生 | 低 | 官方编译器批量编译 .mind，构建时自动化（工作流问题，非风险） |
 | **用户不理解AR操作** | 高 | 中 | 首次进入AR时播放引导动画 + 手势示意图 |
 
 ---
@@ -950,9 +986,11 @@ async function editorToAR() {
 | 依赖 | 用途 | 大小(gzip) | 加载策略 |
 |------|------|-----------|----------|
 | `three` | 3D 渲染引擎 | ~150KB | 动态 import，仅 AR 页加载 |
-| `mind-ar-ts` | 图像追踪 AR | ~200KB | 动态 import，仅 AR 页加载 |
+| `mind-ar` | 图像追踪 AR（官方包；mind-ar-ts 为社区移植，维护不稳定，不选） | ~200KB | 动态 import，仅 AR 页加载 |
 | `gsap` | 动画控制 | ~30KB | **已有**，复用 |
-| `three/examples/jsm/loaders/SVGLoader` | SVG 解析 | ~15KB | 按需 import |
+| `three/examples/jsm/loaders/SVGLoader` | SVG 解析 + pointsToStroke | ~15KB | 按需 import |
 | 追踪目标 .mind 文件 | 图像识别 | ~50KB/件 | 预加载当前作品目标 |
 
 **增量包体积**：约 **400KB gzipped**（仅 AR 页面按需加载，不影响其他页面）
+
+**部署前提**：相机调用（getUserMedia）必须 **HTTPS** 环境（localhost 除外），真机联调需用 `vite --host` + 自签证书或内网穿透。

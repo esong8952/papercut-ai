@@ -7,24 +7,25 @@ const app = useAppStore()
 const router = useRouter()
 const { t } = useI18n()
 
-const pages = ['home', 'gallery', 'editor', 'education', 'patterns', 'about']
-
-function go(page: string) {
-  const path = page === 'home' ? '/' : `/${page}`
-  router.push(path)
-}
+/* 与 router/index.ts 的 3+1 结构一致；name 兼作 i18n key（nav.* 三语均已定义）*/
+const pages = [
+  { name: 'lab', path: '/' },
+  { name: 'repaint', path: '/repaint' },
+  { name: 'compare', path: '/compare' },
+  { name: 'about', path: '/about' },
+]
 </script>
 
 <template>
   <nav class="breadcrumb" aria-label="面包屑导航">
     <button
-      v-for="page in pages" :key="page"
+      v-for="page in pages" :key="page.name"
       class="breadcrumb-dot"
-      :class="{ active: app.currentPage === page }"
-      :data-label="t(`nav.${page}`)"
-      @click="go(page)"
-      :aria-label="`跳转到${t(`nav.${page}`)}`"
-      :aria-current="app.currentPage === page ? 'page' : undefined"
+      :class="{ active: app.currentPage === page.name }"
+      :data-label="t(`nav.${page.name}`)"
+      @click="router.push(page.path)"
+      :aria-label="`跳转到${t(`nav.${page.name}`)}`"
+      :aria-current="app.currentPage === page.name ? 'page' : undefined"
     />
   </nav>
 </template>

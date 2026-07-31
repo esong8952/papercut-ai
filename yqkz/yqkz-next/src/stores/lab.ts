@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { get, set } from 'idb-keyval'
+import { del, get, set } from 'idb-keyval'
 import type { LabState, SlotId } from '@/core/pattern-data'
 import { CLASSICS, DEFAULT_STATE } from '@/core/pattern-data'
 import { renderPattern } from '@/core/pattern-renderer'
@@ -30,16 +30,22 @@ export const useLabStore = defineStore('lab', () => {
   const render = computed(() => renderPattern(state.value))
   const verdicts = computed(() => evaluateGrammar(state.value))
 
-  // 从 idb 恢复
+  // 从 idb 恢复：旧结构数据反序列化失败时清库降级，不得把异常抛到页面
   async function hydrate() {
-    const [count, hist] = await Promise.all([get<number>(IDB_COUNT), get<GrammarAnnotation[]>(IDB_HISTORY)])
-    if (typeof count === 'number') sampleCount.value = count
-    if (Array.isArray(hist)) history.value = hist
+    try {
+      const [count, hist] = await Promise.all([get<number>(IDB_COUNT), get<GrammarAnnotation[]>(IDB_HISTORY)])
+      if (typeof count === 'number') sampleCount.value = count
+      if (Array.isArray(hist)) history.value = hist
+    } catch (e) {
+      console.warn('[lab] 样本集本地缓存读取失败，已清理并以默认态启动', e)
+      await Promise.all([del(IDB_COUNT), del(IDB_HISTORY)]).catch(() => {})
+    }
   }
 
   function persist() {
-    void set(IDB_COUNT, sampleCount.value)
-    void set(IDB_HISTORY, history.value.slice(-200)) // 最多存 200 条
+    set(IDB_COUNT, sampleCount.value).catch((e) => console.warn('[lab] 样本计数写入失败', e))
+    // 最多存 200 条
+    set(IDB_HISTORY, history.value.slice(-200)).catch((e) => console.warn('[lab] 样本集写入失败', e))
   }
 
   function recordSample() {

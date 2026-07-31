@@ -5,6 +5,7 @@
    ================================================================ */
 
 import QRCode from 'qrcode'
+import { PROJECT_URL } from './project-links'
 import type { LabState } from './pattern-data'
 import { SLOT_NAMES, unitById } from './pattern-data'
 import type { Verdict } from './grammar-rules'
@@ -13,12 +14,9 @@ import type { RenderResult } from './pattern-renderer'
 import { toSvgString } from './pattern-renderer'
 
 export interface ShareCardOptions {
-  /** 二维码指向的项目链接（缺省用占位链接） */
+  /** 二维码指向的项目链接（缺省用 PROJECT_URL） */
   url?: string
 }
-
-// TODO: 部署后替换为正式项目地址（二维码占位链接）
-const PLACEHOLDER_URL = 'https://yqkz-lab.example.com'
 
 /** 逻辑尺寸（社交分享 4:5 竖版） */
 const W = 1080
@@ -184,7 +182,7 @@ export async function buildShareCard(
   const qrSize = 132
   const qrInset = 72
   const qrCanvas = document.createElement('canvas')
-  await QRCode.toCanvas(qrCanvas, opts.url ?? PLACEHOLDER_URL, {
+  await QRCode.toCanvas(qrCanvas, opts.url ?? PROJECT_URL, {
     width: qrSize * DPR,
     margin: 1,
     color: { dark: COLOR.ink, light: COLOR.paper },
