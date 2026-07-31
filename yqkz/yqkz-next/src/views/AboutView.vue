@@ -5,13 +5,31 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PROJECT_URL } from '@/core/project-links'
+import ProjectFooter from '@/components/shared/ProjectFooter.vue'
+import { CLASSICS, UNITS } from '@/core/pattern-data'
+import { GLOBAL_RULES, PAIR_RULES, SLOT_RULES } from '@/core/grammar-rules.data'
 
-/* 四阶段与 CompareView 期数保持一致 */
+/* 研究基座：实时统计自语法引擎真实数据，规则表扩充后数字自动增长 */
+const scale = [
+  { n: UNITS.length, unit: '个', label: '纹样单元', en: 'PATTERN UNITS' },
+  { n: SLOT_RULES.length + PAIR_RULES.length + GLOBAL_RULES.length, unit: '条', label: '语法规则', en: 'GRAMMAR RULES' },
+  { n: CLASSICS.length, unit: '组', label: '经典组合', en: 'CLASSIC COMBOS' },
+  { n: 3, unit: '层', label: '圈层结构', en: 'RING SLOTS' },
+]
+
+/* 创新点：与申报书口径一致，答辩可逐卡陈述 */
+const innovations = [
+  { no: '01', title: '可计算的纹样语法体系', desc: '把传承人口传的构图规矩整理成规则表驱动的语法引擎，外框—中圈—主体逐层校验，让规矩第一次变得可计算、可复用、可迭代。' },
+  { no: '02', title: '圈层绑定的创作交互', desc: '纹样单元按语法标签自动归位圈层，违规组合实时弹出传承人评语——工具本身就是一部活的规矩教材。' },
+  { no: '03', title: '传承人在环的评判闭环', desc: '语法标注数据集驱动 LoRA 训练，生成结果再交回传承人打分，FID / SSIM 与人工评分双轨量化，AI 先学规矩再动刀。' },
+]
+
+/* 四阶段与 CompareView 期数保持一致，每期标注可验收的产出物 */
 const phases = [
-  { no: '一', name: '语法采集', desc: '纹样单元库 + 传承人访谈校对规则表', status: '进行中' },
-  { no: '二', name: '数据构建', desc: '语法标注样本集 → LoRA 训练数据', status: '待开始' },
-  { no: '三', name: '模型训练', desc: 'kohya_ss 训练 · 触发词 yueqing_xwkz', status: '待开始' },
-  { no: '四', name: '效果对比', desc: '通用模型 vs 语法约束模型 拉杆对比', status: '待开始' },
+  { no: '一', name: '语法采集', desc: '纹样单元库 + 传承人访谈校对规则表', out: '纹样单元库 · 语法规则表 · 语法实验室工具', status: '进行中' },
+  { no: '二', name: '数据构建', desc: '语法标注样本集 → LoRA 训练数据', out: 'JSON 语法标注数据集', status: '待开始' },
+  { no: '三', name: '模型训练', desc: 'kohya_ss 训练 · 触发词 yueqing_xwkz', out: '细纹刻纸 LoRA 模型权重', status: '待开始' },
+  { no: '四', name: '效果对比', desc: '通用模型 vs 语法约束模型 拉杆对比', out: '量化评估报告（FID / SSIM / 传承人评分）', status: '待开始' },
 ]
 
 /* 项目链接：地址统一取自 PROJECT_URL，部署 / 开源后只改那一处 */
@@ -79,6 +97,33 @@ onBeforeUnmount(() => ctx?.revert())
       </p>
     </section>
 
+    <!-- 研究基座：数字实时统计自语法引擎数据文件 -->
+    <section class="sec">
+      <h2 class="sec-title">研究基座</h2>
+      <div class="scale-grid" role="status">
+        <div v-for="s in scale" :key="s.label" class="scale-card">
+          <span class="sc-num">{{ s.n }}<i>{{ s.unit }}</i></span>
+          <span class="sc-label">{{ s.label }}</span>
+          <span class="sc-en">{{ s.en }}</span>
+        </div>
+      </div>
+      <p class="scale-src">数据实时统计自语法引擎规则表与纹样单元库 · LIVE FROM RULE TABLES</p>
+    </section>
+
+    <!-- 创新点 -->
+    <section class="sec">
+      <h2 class="sec-title">创新点</h2>
+      <div class="innov-list">
+        <div v-for="i in innovations" :key="i.no" class="innov">
+          <span class="in-no">{{ i.no }}</span>
+          <div class="in-body">
+            <h3 class="in-title">{{ i.title }}</h3>
+            <p class="in-desc">{{ i.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 传承人介绍 -->
     <section class="sec">
       <h2 class="sec-title">传承人</h2>
@@ -104,6 +149,7 @@ onBeforeUnmount(() => ctx?.revert())
           <div class="pb">
             <h3 class="pt">{{ p.name }}</h3>
             <p class="pd">{{ p.desc }}</p>
+            <p class="po">产出 · {{ p.out }}</p>
           </div>
           <span class="ps">{{ p.status }}</span>
         </div>
@@ -120,6 +166,8 @@ onBeforeUnmount(() => ctx?.revert())
         </a>
       </div>
     </section>
+
+    <ProjectFooter />
   </div>
 </template>
 
@@ -135,6 +183,23 @@ onBeforeUnmount(() => ctx?.revert())
 .sec-title::after { content: ""; flex: 1; height: 1px; background: var(--ink-4); }
 
 .intro { font-family: var(--font-cn); font-size: 14px; line-height: 2.1; letter-spacing: 1px; color: var(--ink-2); text-align: justify; }
+
+/* 研究基座：四卡统计，数据层一律用靛蓝 + mono */
+.scale-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--ink-4); background: var(--bg-card); }
+.scale-card { padding: 18px 12px; text-align: center; }
+.scale-card + .scale-card { border-left: 1px solid var(--ink-4); }
+.sc-num { display: block; font-family: var(--font-mono); font-size: 30px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.sc-num i { font-style: normal; font-family: var(--font-cn); font-size: 12px; margin-left: 2px; color: var(--ink-3); }
+.sc-label { display: block; margin-top: 8px; font-family: var(--font-cn); font-size: 13px; letter-spacing: 3px; color: var(--ink-2); }
+.sc-en { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 1.5px; color: var(--ink-3); text-transform: uppercase; }
+.scale-src { margin-top: 8px; text-align: right; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; }
+
+/* 创新点三卡 */
+.innov-list { display: flex; flex-direction: column; gap: 10px; }
+.innov { display: flex; gap: 18px; border: 1px solid var(--ink-4); background: var(--bg-card); padding: 16px 20px; }
+.in-no { flex: none; font-family: var(--font-mono); font-size: 22px; color: var(--accent); line-height: 1.2; }
+.in-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 3px; color: var(--ink); font-weight: 500; }
+.in-desc { margin-top: 6px; font-size: 12.5px; line-height: 1.9; letter-spacing: 1px; color: var(--ink-2); text-align: justify; }
 
 /* 传承人占位卡 */
 .master-card { border: 1px solid var(--ink-4); background: var(--bg-card); padding: 20px; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; align-items: center; }
@@ -155,6 +220,7 @@ onBeforeUnmount(() => ctx?.revert())
 .pb { flex: 1; }
 .pt { font-family: var(--font-cn); font-size: 15px; letter-spacing: 3px; color: var(--ink); }
 .pd { margin-top: 3px; font-size: 12px; letter-spacing: 1px; color: var(--ink-3); }
+.po { margin-top: 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; color: var(--accent); }
 .ps { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--ink-3); border: 1px solid var(--ink-4); padding: 4px 10px; }
 .phase.active .ps { color: var(--red); border-color: var(--red); background: var(--red-tint); }
 
@@ -178,6 +244,13 @@ onBeforeUnmount(() => ctx?.revert())
 
   .master-card { grid-template-columns: 1fr; }
   .mc-avatar { width: 56px; height: 56px; font-size: 20px; }
+
+  .scale-grid { grid-template-columns: 1fr 1fr; }
+  .scale-card:nth-child(2n + 1) { border-left: none; }
+  .scale-card:nth-child(n + 3) { border-top: 1px solid var(--ink-4); }
+  .sc-num { font-size: clamp(22px, 6.4vw, 30px); }
+
+  .innov { gap: 12px; padding: 14px 14px; }
 
   .phase { flex-wrap: wrap; gap: 8px 12px; padding: 12px 14px; }
   .pb { flex: 1 1 100%; order: 3; }

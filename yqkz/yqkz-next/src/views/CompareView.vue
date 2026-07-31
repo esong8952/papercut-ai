@@ -6,6 +6,7 @@ import BeforeAfterSlider from '@/components/compare/BeforeAfterSlider.vue'
 import VerdictPairCard from '@/components/compare/VerdictPairCard.vue'
 import DataDashboard from '@/components/compare/DataDashboard.vue'
 import MagnifierLens from '@/components/compare/MagnifierLens.vue'
+import ProjectFooter from '@/components/shared/ProjectFooter.vue'
 
 const phases = [
   { no: '一', name: '语法采集', desc: '纹样单元库 + 传承人访谈校对规则表', status: '进行中' },
@@ -81,6 +82,8 @@ const lensPair = sliderPairs[sliderPairs.length - 1]
       <p class="sec-sub">METRICS DASHBOARD · 四期指标走向，一眼看出语法约束的价值</p>
       <DataDashboard :entries="dashboard" />
     </section>
+
+    <ProjectFooter />
   </div>
 </template>
 
