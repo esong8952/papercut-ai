@@ -5,6 +5,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PROJECT_URL } from '@/core/project-links'
+import { buildSummarySheet } from '@/core/summary-sheet'
 import ProjectFooter from '@/components/shared/ProjectFooter.vue'
 import { CLASSICS, UNITS } from '@/core/pattern-data'
 import { GLOBAL_RULES, PAIR_RULES, SLOT_RULES } from '@/core/grammar-rules.data'
@@ -37,6 +38,28 @@ const links = [
   { label: '开源仓库', note: 'GITHUB · 即将开源 · OPENING SOON', href: PROJECT_URL },
   { label: '联系我们', note: 'CONTACT · 即将开放 · OPENING SOON', href: PROJECT_URL },
 ]
+
+/* 一页纸摘要：答辩后发给评委的留档物，A4 竖版 PNG 直接可打印 */
+const sheetBusy = ref(false)
+
+async function downloadSheet() {
+  if (sheetBusy.value) return
+  sheetBusy.value = true
+  try {
+    await document.fonts.ready // 自托管字体就绪后再上画布，避免回退字体入图
+    const blob = await buildSummarySheet()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = '国创项目一页纸摘要·乐清细纹刻纸.png'
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch (e) {
+    console.warn('[about] 一页纸摘要生成失败', e)
+  } finally {
+    sheetBusy.value = false
+  }
+}
 
 /* 滚动叙事：区块进场 + 路线图刻线随滚动生长 + 四期逐段点亮（reduced-motion 跳过） */
 const rootEl = ref<HTMLElement | null>(null)
@@ -164,6 +187,10 @@ onBeforeUnmount(() => ctx?.revert())
           <span class="lc-label">{{ l.label }}</span>
           <span class="lc-note">{{ l.note }}</span>
         </a>
+        <button class="link-card lc-action" :disabled="sheetBusy" @click="downloadSheet">
+          <span class="lc-label">一页纸摘要</span>
+          <span class="lc-note">{{ sheetBusy ? 'GENERATING…' : 'A4 PNG · 答辩留档物 · DOWNLOAD' }}</span>
+        </button>
       </div>
     </section>
 
@@ -230,6 +257,9 @@ onBeforeUnmount(() => ctx?.revert())
 .link-card:hover { background: var(--bg-card-h); }
 .lc-label { font-family: var(--font-cn); font-size: 14px; letter-spacing: 3px; color: var(--ink); }
 .lc-note { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; color: var(--ink-3); text-transform: uppercase; }
+/* 下载按钮复用链接卡观感，生成中置灰防重复点击 */
+.lc-action { cursor: pointer; text-align: left; }
+.lc-action:disabled { opacity: 0.55; cursor: wait; }
 
 /* 移动端适配 */
 @media (max-width: 640px) {
