@@ -1,6 +1,9 @@
 <script setup lang="ts">
 /* 关于页：项目简介 + 传承人 + 四阶段技术路线 + 项目链接（移动端扫码浏览落地页） */
 
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PROJECT_URL } from '@/core/project-links'
 
 /* 四阶段与 CompareView 期数保持一致 */
@@ -16,10 +19,50 @@ const links = [
   { label: '开源仓库', note: 'GITHUB · 即将开源 · OPENING SOON', href: PROJECT_URL },
   { label: '联系我们', note: 'CONTACT · 即将开放 · OPENING SOON', href: PROJECT_URL },
 ]
+
+/* 滚动叙事：区块进场 + 路线图刻线随滚动生长 + 四期逐段点亮（reduced-motion 跳过） */
+const rootEl = ref<HTMLElement | null>(null)
+let ctx: gsap.Context | null = null
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  gsap.registerPlugin(ScrollTrigger)
+  ctx = gsap.context(() => {
+    /* 四大区块：滚动到场才上滑淡入（fromTo 显式终值，避免嵌套 autoAlpha 捕获到父层 hidden 态） */
+    gsap.utils.toArray<HTMLElement>('.sec').forEach((sec) => {
+      gsap.fromTo(sec, { autoAlpha: 0, y: 26 }, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.7,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: sec, start: 'top 82%' },
+      })
+    })
+    /* 路线图左侧刻线：与滚动进度绑定，自上而下"刻"出（end 用 bottom bottom 保证短页也能刻满） */
+    gsap.fromTo('.phase-line', { scaleY: 0 }, {
+      scaleY: 1,
+      transformOrigin: 'top center',
+      ease: 'none',
+      scrollTrigger: { trigger: '.phase-list', start: 'top 78%', end: 'bottom bottom', scrub: 0.4 },
+    })
+    /* 四期卡片：逐段点亮（半透明沉睡态 → 到场唤醒） */
+    gsap.utils.toArray<HTMLElement>('.phase').forEach((el) => {
+      gsap.fromTo(el, { autoAlpha: 0.2, x: -16 }, {
+        autoAlpha: 1,
+        x: 0,
+        duration: 0.55,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 74%' },
+      })
+    })
+  }, rootEl.value ?? undefined)
+})
+
+onBeforeUnmount(() => ctx?.revert())
 </script>
 
 <template>
-  <div class="about-view">
+  <div ref="rootEl" class="about-view">
     <header class="ab-head">
       <h1 class="ah-title">关于项目</h1>
       <p class="ah-sub">ABOUT · AI 语义操作视角下乐清细纹刻纸数字化保护与活化设计</p>
@@ -55,6 +98,7 @@ const links = [
     <section class="sec">
       <h2 class="sec-title">技术路线</h2>
       <div class="phase-list">
+        <span class="phase-line" aria-hidden="true"></span>
         <div v-for="p in phases" :key="p.no" class="phase" :class="{ active: p.status === '进行中' }">
           <span class="pn">第{{ p.no }}期</span>
           <div class="pb">
@@ -102,7 +146,8 @@ const links = [
 .mc-note { grid-column: 1 / -1; margin-top: 4px; border-top: 1px solid var(--ink-4); padding-top: 10px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; }
 
 /* 技术路线（与 CompareView 期数进度条同款） */
-.phase-list { display: flex; flex-direction: column; gap: 10px; }
+.phase-list { position: relative; display: flex; flex-direction: column; gap: 10px; padding-left: 16px; }
+.phase-line { position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--ink-2); }
 .phase { display: flex; align-items: center; gap: 18px; border: 1px solid var(--ink-4); background: var(--bg-card); padding: 16px 20px; }
 .phase.active { border-color: var(--red); }
 .pn { font-family: var(--font-cn); font-size: 14px; letter-spacing: 2px; color: var(--ink-2); flex: none; }
