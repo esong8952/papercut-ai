@@ -53,7 +53,7 @@ watch(() => route.name, (name) => {
 function getPageTitle(name: string): string {
   const map: Record<string, string> = {
     lab: '纹样语法实验室', repaint: 'AI 转绘',
-    compare: '成果对比', about: '关于',
+    compare: '成果对比', about: '关于', hand: '掌上观纹',
   }
   return map[name] || '纹样语法实验室'
 }
@@ -61,8 +61,9 @@ function getPageTitle(name: string): string {
 
 <template>
   <TextureOverlay />
-  <AppHeader />
-  <BreadcrumbNav />
+  <!-- bare 路由（扫码落地页）不挂全站壳，进页即是内容 -->
+  <AppHeader v-if="!route.meta.bare" />
+  <BreadcrumbNav v-if="!route.meta.bare" />
   <main class="main-area">
     <router-view v-slot="{ Component }">
       <transition name="fade" mode="out-in">

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import gsap from 'gsap'
+import QRCode from 'qrcode'
 import { useLabStore } from '@/stores/lab'
 import type { SlotId } from '@/core/pattern-data'
 import { SLOT_NAMES, unitById } from '@/core/pattern-data'
 import type { LayerId, PathSpec } from '@/core/pattern-renderer'
 import { toSvgString } from '@/core/pattern-renderer'
+import { carveSound } from '@/core/carve-sound'
 
 // 立体预览整条 three 链路懒加载，不开就不进主包
 const Pattern3D = defineAsyncComponent(() => import('@/components/ar/Pattern3D.vue'))
@@ -16,9 +18,42 @@ const svgRef = ref<SVGSVGElement>()
 /** 透光模式：暗底 + 发光描边，模拟刻纸透光镂空 */
 const lightbox = ref(false)
 
+/** 刻刀声：默认静音，开关记忆上次偏好；开启即重刻一次让声音立刻可感 */
+const sound = ref(carveSound.loadPref())
+
+function toggleSound() {
+  sound.value = !sound.value
+  carveSound.setEnabled(sound.value)
+  if (sound.value) {
+    carveSound.confirmTick()
+    carve()
+  }
+}
+
 /** 立体预览：描边三角化后的 3D 旋转展示（AR 方案 Phase 1） */
 const solid = ref(false)
 const solidSvg = computed(() => toSvgString(lab.render))
+
+/* 扫码带走：把当前组合编进 /hand 链接，评委手机扫码全屏看 3D */
+const qrOpen = ref(false)
+const qrCanvas = ref<HTMLCanvasElement>()
+const handUrl = computed(() => {
+  const { frame, mid, core } = lab.state
+  return `${location.origin}${location.pathname}#/hand?f=${frame}&m=${mid}&c=${core}`
+})
+/** localhost 地址手机扫了也打不开，弹层内给出局域网提示 */
+const isLocalhost = ['localhost', '127.0.0.1'].includes(location.hostname)
+
+async function openQr() {
+  qrOpen.value = true
+  await nextTick()
+  if (!qrCanvas.value) return
+  await QRCode.toCanvas(qrCanvas.value, handUrl.value, {
+    width: 440, // 2x 尺寸绘制，CSS 缩回 220 保证高分屏扫码清晰
+    margin: 1,
+    color: { dark: '#161511', light: '#F4F3ED' },
+  })
+}
 
 /** 实物团花按直径 30cm 估算：px → cm 换算系数（外圈直径 468px） */
 const PX_TO_CM = 30 / 468
@@ -87,6 +122,7 @@ function endOpening() {
 function skipOpening() {
   if (!opening.value) return
   carveTl?.progress(1, false)
+  carveSound.stop() // progress(1) 会补触发各层 call，把堆叠的音段一并掐掉
 }
 
 /** 刻制动画：白纸落刀，按圈层串行——外框刻完→中圈→主体，组内保留错峰 */
@@ -96,6 +132,7 @@ function carve(slow = false) {
   const el = svgRef.value
   if (!el) return
   carveTl?.kill()
+  carveSound.stop()
   const groups = LAYERS
     .map((layer) => ({ layer, paths: Array.from(el.querySelectorAll(`[data-layer="${layer}"] path`)) }))
     .filter((g) => g.paths.length > 0)
@@ -104,11 +141,14 @@ function carve(slow = false) {
   carveTl = gsap.timeline({ onComplete: () => { if (slow) endOpening() } })
   if (slow) carveTl.delay(0.5) // 等装裱边框与四角朱砂十字先落
   for (const g of groups) {
+    /* 本层刻制总时长 = 单条时值 + 错峰累计，音段与动画同宽 */
+    const gDur = (slow ? 1.0 : 0.4) + (slow ? 0.02 : 0.006) * (g.paths.length - 1)
     if (slow) {
       carveTl.call(() => {
         carveCaption.value = `${SLOT_NAMES[g.layer]} · ${unitById(lab.state[g.layer]).name}`
       })
     }
+    carveTl.call(() => carveSound.carveBurst(gDur))
     carveTl.to(g.paths, {
       opacity: 1,
       duration: slow ? 1.0 : 0.4,
@@ -135,7 +175,10 @@ onMounted(async () => {
   carve(opening.value)
 })
 
-onUnmounted(() => carveTl?.kill())
+onUnmounted(() => {
+  carveTl?.kill()
+  carveSound.stop()
+})
 </script>
 
 <template>
@@ -196,7 +239,7 @@ onUnmounted(() => carveTl?.kill())
     </div>
     <p class="caption">{{ caption }}</p>
     <p class="caption-en">SANCAI COMPOSITION · 三才式团花</p>
-    <!-- 展示类操作：透光 / 立体，同属靛蓝描边风格 -->
+    <!-- 展示类操作：透光 / 立体 / 刻刀声，同属靛蓝描边风格 -->
     <div class="view-toggles">
       <button class="lb-toggle" :class="{ on: lightbox }" @click="lightbox = !lightbox">
         {{ lightbox ? '关闭透光' : '透光模式' }}
@@ -204,7 +247,34 @@ onUnmounted(() => carveTl?.kill())
       <button class="lb-toggle" :class="{ on: solid }" @click="solid = !solid">
         {{ solid ? '返回平面' : '立体预览' }}
       </button>
+      <button
+        class="lb-toggle" :class="{ on: sound }"
+        :aria-pressed="sound" aria-label="刻刀声演示开关"
+        @click="toggleSound"
+      >
+        {{ sound ? '关闭刀声' : '刻刀声' }}
+      </button>
+      <button class="lb-toggle" @click="openQr">扫码带走</button>
     </div>
+
+    <!-- 扫码带走弹层：手机扫码全屏看当前组合的 3D -->
+    <Teleport to="body">
+      <Transition name="qr">
+        <div v-if="qrOpen" class="qr-mask" @click.self="qrOpen = false">
+          <section class="qr-card" role="dialog" aria-label="扫码带走">
+            <span v-for="n in 4" :key="n" class="qr-cross" :class="`q${n}`" aria-hidden="true"></span>
+            <h2 class="qr-title">掌上观纹</h2>
+            <p class="qr-sub">手机扫码 · 把当前组合的立体纹样带走</p>
+            <canvas ref="qrCanvas" class="qr-code"></canvas>
+            <p class="qr-caption">{{ caption }}</p>
+            <p v-if="isLocalhost" class="qr-warn">
+              当前为 localhost 地址，手机无法访问——请用启动窗口里的 Network 局域网地址打开本站后再扫码
+            </p>
+            <p class="qr-foot">点击空白处关闭</p>
+          </section>
+        </div>
+      </Transition>
+    </Teleport>
   </section>
 </template>
 
@@ -287,4 +357,23 @@ onUnmounted(() => carveTl?.kill())
   0% { opacity: 0; scale: 1.6; rotate: -8deg; }
   100% { opacity: 1; scale: 1; rotate: 0deg; }
 }
+/* 扫码带走弹层：装裱风卡片 + 四角朱砂十字（品牌符号） */
+.qr-mask { position: fixed; inset: 0; z-index: 400; background: rgba(26, 24, 22, 0.35); display: grid; place-items: center; }
+.qr-card { position: relative; width: min(340px, calc(100vw - 48px)); border: 1px solid var(--ink-4); background: var(--bg-card); padding: 26px 24px 18px; text-align: center; box-shadow: 0 10px 40px rgba(22, 21, 17, 0.12); }
+.qr-cross { position: absolute; width: 9px; height: 9px; }
+.qr-cross::before, .qr-cross::after { content: ""; position: absolute; background: var(--red); }
+.qr-cross::before { left: 4px; top: 0; width: 1px; height: 9px; }
+.qr-cross::after { left: 0; top: 4px; width: 9px; height: 1px; }
+.qr-cross.q1 { left: -5px; top: -5px; }
+.qr-cross.q2 { right: -5px; top: -5px; }
+.qr-cross.q3 { left: -5px; bottom: -5px; }
+.qr-cross.q4 { right: -5px; bottom: -5px; }
+.qr-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 6px; text-indent: 6px; color: var(--ink); font-weight: 500; }
+.qr-sub { margin-top: 6px; font-size: 11px; letter-spacing: 2px; color: var(--ink-3); }
+.qr-code { display: block; margin: 16px auto 0; width: 220px; height: 220px; border: 1px solid var(--ink-4); }
+.qr-caption { margin-top: 12px; font-family: var(--font-cn); font-size: 11.5px; letter-spacing: 1px; color: var(--ink-2); }
+.qr-warn { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--red); font-size: 10.5px; letter-spacing: 1px; line-height: 1.7; color: var(--red); text-align: left; }
+.qr-foot { margin-top: 12px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); }
+.qr-enter-active, .qr-leave-active { transition: opacity 0.2s ease; }
+.qr-enter-from, .qr-leave-to { opacity: 0; }
 </style>
