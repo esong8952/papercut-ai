@@ -80,3 +80,14 @@ export function downloadText(content: string, filename: string, mime: string): v
   a.click()
   URL.revokeObjectURL(a.href)
 }
+
+/** 二进制下载（明信片 / AR 截图 / 分享卡共用） */
+export function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  // 立刻 revoke 会让部分浏览器下载到空文件，留一拍
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

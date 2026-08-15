@@ -7,23 +7,13 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import Pattern3D from '@/components/ar/Pattern3D.vue'
-import type { LabState } from '@/core/pattern-data'
-import { DEFAULT_STATE, SLOT_NAMES, UNITS, unitById } from '@/core/pattern-data'
+import { SLOT_NAMES, stateFromQuery, unitById } from '@/core/pattern-data'
 import { renderPattern, toSvgString } from '@/core/pattern-renderer'
 
 const route = useRoute()
 
-/** query 校验：id 必须真实存在，否则整组回落经典默认（防手输坏链接白屏） */
-const state = computed<LabState>(() => {
-  const q = route.query
-  const pick = (v: unknown, fallback: string) =>
-    typeof v === 'string' && UNITS.some((u) => u.id === v) ? v : fallback
-  return {
-    frame: pick(q.f, DEFAULT_STATE.frame),
-    mid: pick(q.m, DEFAULT_STATE.mid),
-    core: pick(q.c, DEFAULT_STATE.core),
-  }
-})
+/** query 校验与 /ar 共用同一口径 */
+const state = computed(() => stateFromQuery(route.query))
 
 const svgString = computed(() => toSvgString(renderPattern(state.value)))
 

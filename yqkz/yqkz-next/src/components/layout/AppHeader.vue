@@ -11,10 +11,18 @@ const navItems = [
   { page: 'lab', key: 'lab', path: '/' },
   { page: 'repaint', key: 'repaint', path: '/repaint' },
   { page: 'compare', key: 'compare', path: '/compare' },
+  { page: 'story', key: 'story', path: '/story/' },
   { page: 'about', key: 'about', path: '/about' },
 ]
 
-function go(path: string) { router.push(path) }
+function go(path: string) {
+  // 故事页是独立 HTML 叙事页（随发布包放在 /story/），不是 Vue 路由，直跳
+  if (path.startsWith('/story')) {
+    location.href = import.meta.env.BASE_URL + 'story/'
+    return
+  }
+  router.push(path)
+}
 function toggleTheme() {
   const modes: Array<'light'|'dark'|'auto'> = ['light', 'dark', 'auto']
   const i = modes.indexOf(app.theme)

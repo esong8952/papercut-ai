@@ -11,6 +11,8 @@ import { carveSound } from '@/core/carve-sound'
 
 // 立体预览整条 three 链路懒加载，不开就不进主包
 const Pattern3D = defineAsyncComponent(() => import('@/components/ar/Pattern3D.vue'))
+// 明信片工坊只在点开时才排版出图，同样不占主包
+const PostcardDialog = defineAsyncComponent(() => import('@/components/lab/PostcardDialog.vue'))
 
 const lab = useLabStore()
 const svgRef = ref<SVGSVGElement>()
@@ -43,6 +45,9 @@ const handUrl = computed(() => {
 })
 /** localhost 地址手机扫了也打不开，弹层内给出局域网提示 */
 const isLocalhost = ['localhost', '127.0.0.1'].includes(location.hostname)
+
+/* 明信片工坊：实物明信片 + 扫码进实景 AR */
+const pcOpen = ref(false)
 
 async function openQr() {
   qrOpen.value = true
@@ -255,7 +260,11 @@ onUnmounted(() => {
         {{ sound ? '关闭刀声' : '刻刀声' }}
       </button>
       <button class="lb-toggle" @click="openQr">扫码带走</button>
+      <button class="lb-toggle" @click="pcOpen = true">明信片 · AR</button>
     </div>
+
+    <!-- 明信片工坊：出可印刷实物，扫正面进实景观纹 -->
+    <PostcardDialog v-if="pcOpen" :open="pcOpen" @close="pcOpen = false" />
 
     <!-- 扫码带走弹层：手机扫码全屏看当前组合的 3D -->
     <Teleport to="body">

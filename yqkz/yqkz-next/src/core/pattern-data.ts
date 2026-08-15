@@ -116,4 +116,16 @@ export const CLASSICS: [string, string, string][] = [
 
 export const DEFAULT_STATE: LabState = { frame: 'juchi', mid: 'yueya', core: 'tianzi' }
 
+/** URL query → 合法 LabState；任一非法值只回落该圈层，防手输坏链接白屏。
+ *  掃码落地页（/hand 与 /ar）共用，保证两处参数口径一致 */
+export function stateFromQuery(q: Record<string, unknown>): LabState {
+  const pick = (v: unknown, fallback: string) =>
+    typeof v === 'string' && UNITS.some((u) => u.id === v) ? v : fallback
+  return {
+    frame: pick(q.f, DEFAULT_STATE.frame),
+    mid: pick(q.m, DEFAULT_STATE.mid),
+    core: pick(q.c, DEFAULT_STATE.core),
+  }
+}
+
 export const SLOT_NAMES: Record<SlotId, string> = { frame: '外框', mid: '中圈', core: '主体' }
