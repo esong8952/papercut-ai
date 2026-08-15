@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一张纸的千年 · 乐清细纹刻纸</title>
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --paper:#F4F3ED; --ink:#161511; --indigo:#2B5C8F; --red:#C23720;
+  --gray:#8a877e; --line:rgba(22,21,17,.16);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --mono:"IBM Plex Mono",Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:auto;}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--serif);
+  overflow-x:hidden; transition:background .8s ease;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:1; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body.dark{background:#141210;}
+
+/* ——— 装裱：四角朱砂十字 ——— */
+.cross{position:fixed; width:18px; height:18px; z-index:40; pointer-events:none;}
+.cross::before,.cross::after{content:""; position:absolute; background:var(--red);}
+.cross::before{left:8px; top:0; width:2px; height:18px;}
+.cross::after{left:0; top:8px; width:18px; height:2px;}
+.c-tl{top:16px; left:16px;} .c-tr{top:16px; right:16px;}
+.c-bl{bottom:16px; left:16px;} .c-br{bottom:16px; right:16px;}
+
+/* ——— 进度墨线 ——— */
+#progress{
+  position:fixed; top:0; left:0; height:3px; width:100%; z-index:50;
+  background:var(--ink); transform-origin:0 50%; transform:scaleX(0);
+}
+body.dark #progress{background:var(--paper);}
+
+/* ——— 章名指示（右侧竖排） ——— */
+#chapname{
+  position:fixed; right:26px; top:50%; transform:translateY(-50%); z-index:40;
+  writing-mode:vertical-rl; letter-spacing:.5em; font-size:13px; color:var(--gray);
+  transition:color .5s;
+}
+body.dark #chapname{color:rgba(244,243,237,.45);}
+
+section{position:relative; z-index:2;}
+
+/* ——— 序幕 ——— */
+#hero{height:100vh; display:flex; align-items:center; justify-content:center;}
+#heroSvg{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(86vh,760px); height:auto; opacity:.08;
+}
+#heroSvg path{stroke:var(--ink); fill:none;}
+.hero-inner{position:relative; text-align:center;}
+.hero-title{
+  writing-mode:vertical-rl; margin:0 auto; font-size:clamp(38px,6.5vw,72px);
+  font-weight:700; letter-spacing:.28em; line-height:1.5;
+}
+.hero-sub{
+  margin-top:34px; font-size:15px; letter-spacing:.5em; color:var(--gray);
+}
+.hero-quote{
+  margin-top:20px; font-size:clamp(17px,2.2vw,22px); letter-spacing:.2em;
+}
+.hero-quote em{font-style:normal; color:var(--red);}
+.scroll-hint{
+  position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+  font-family:var(--mono); font-size:11px; letter-spacing:.3em; color:var(--gray);
+  text-align:center;
+}
+.scroll-hint::after{
+  content:""; display:block; width:1px; height:44px; margin:10px auto 0;
+  background:linear-gradient(var(--ink),transparent);
+  animation:drop 1.8s ease-in-out infinite;
+}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ——— 章头通用 ——— */
+.chap-head{display:flex; align-items:baseline; gap:18px; padding:0 8vw; margin-bottom:6vh;}
+.chap-no{font-family:var(--mono); font-size:13px; letter-spacing:.25em; color:var(--red);}
+.chap-title{font-size:clamp(26px,3.6vw,40px); font-weight:700; letter-spacing:.15em;}
+.chap-line{flex:1; height:1px; background:var(--line); align-self:center;}
+
+/* ——— 一 · 灯：横向千年 ——— */
+#lamp{overflow:hidden;}
+#lamp .pinwrap{height:100vh; display:flex; flex-direction:column; justify-content:center;}
+#track{display:flex; gap:6vw; padding:0 12vw; align-items:stretch; will-change:transform;}
+.era{
+  flex:0 0 340px; border-left:2px solid var(--ink); padding:26px 0 26px 26px;
+  position:relative; display:flex; flex-direction:column; gap:14px;
+}
+.era .year{font-family:var(--mono); font-size:30px; color:var(--indigo); letter-spacing:.06em;}
+.era .ename{font-size:22px; font-weight:700; letter-spacing:.12em;}
+.era .etag{font-size:12px; letter-spacing:.3em; color:var(--gray);}
+.era .etext{font-size:15px; line-height:2; color:#3c3a33;}
+.era .equote{
+  font-size:14px; line-height:2; padding:12px 16px; border:1px solid var(--line);
+  background:rgba(255,255,255,.35); position:relative;
+}
+.era .equote::before{content:"「"; color:var(--red);}
+.era .equote::after{content:"」"; color:var(--red);}
+.era.crisis{border-left-color:var(--red);}
+.era.crisis .year{color:var(--red);}
+.axis{
+  height:1px; background:var(--line); margin:7vh 12vw 0; position:relative;
+}
+.axis::after{
+  content:"五代 —— 2009 · 一千余年"; position:absolute; right:0; top:10px;
+  font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--gray);
+}
+
+/* ——— 二 · 刀 ——— */
+#knife .pinwrap{
+  height:100vh; display:flex; align-items:center; justify-content:center;
+  gap:6vw; padding:0 8vw;
+}
+.stats{display:flex; flex-direction:column; gap:5vh; min-width:280px;}
+.stat .num{
+  font-family:var(--mono); font-size:clamp(44px,6vw,74px); color:var(--indigo);
+  line-height:1;
+}
+.stat .num small{font-size:.38em; color:var(--gray); margin-left:6px; letter-spacing:.1em;}
+.stat .lab{margin-top:10px; font-size:14px; letter-spacing:.28em; color:#3c3a33;}
+#carveSvg{width:min(64vh,520px); height:auto;}
+#carveSvg path{stroke:var(--ink); fill:none; stroke-linecap:round;}
+#knifeDot{fill:var(--red); opacity:0;}
+.carve-note{
+  position:absolute; bottom:5vh; left:50%; transform:translateX(-50%);
+  font-family:var(--mono); font-size:11px; letter-spacing:.3em; color:var(--gray);
+}
+
+/* ——— 三 · 矩 ——— */
+#rule .pinwrap{
+  height:100vh; display:flex; align-items:center; justify-content:center;
+  gap:6vw; padding:0 8vw;
+}
+#ruleSvg{width:min(62vh,500px); height:auto;}
+#ruleSvg path{stroke:var(--ink); fill:none;}
+.rule-caps{position:relative; width:min(38vw,420px); height:220px;}
+.rule-cap{position:absolute; inset:0; opacity:0;}
+.rule-cap .rc-tag{
+  display:inline-block; font-family:var(--mono); font-size:12px; letter-spacing:.25em;
+  color:var(--paper); background:var(--ink); padding:4px 12px; margin-bottom:16px;
+}
+.rule-cap h3{font-size:clamp(22px,2.8vw,30px); letter-spacing:.14em; margin-bottom:14px;}
+.rule-cap p{font-size:15px; line-height:2.1; color:#3c3a33;}
+.rule-cap p b{color:var(--red); font-weight:400;}
+
+/* ——— 四 · 断 ——— */
+#break{padding:24vh 8vw 22vh; color:var(--paper);}
+#break .chap-no{color:var(--red);}
+#break .chap-title{color:var(--paper);}
+#break .chap-line{background:rgba(244,243,237,.14);}
+.break-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:8vh 5vw; padding:10vh 4vw 0; max-width:1200px; margin:0 auto;
+}
+.bstat{text-align:center; opacity:0; transform:translateY(46px);}
+.bstat .bnum{
+  font-family:var(--mono); font-size:clamp(52px,7vw,86px); color:var(--red); line-height:1;
+}
+.bstat .bnum small{font-size:.34em; color:rgba(244,243,237,.5); letter-spacing:.1em;}
+.bstat .blab{margin-top:16px; font-size:14px; letter-spacing:.3em; color:rgba(244,243,237,.72);}
+.break-quote{
+  margin:16vh auto 0; max-width:620px; text-align:center;
+  font-size:clamp(17px,2.4vw,24px); line-height:2.4; letter-spacing:.14em;
+  color:rgba(244,243,237,.9);
+}
+.break-quote em{font-style:normal; color:var(--red);}
+
+/* ——— 终 · 接刀 ——— */
+#relay{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16vh 8vw;}
+.relay-lines{font-size:clamp(20px,3vw,30px); line-height:2.6; letter-spacing:.2em;}
+.relay-lines .l{opacity:0; transform:translateY(30px); display:block;}
+.relay-lines em{font-style:normal; color:var(--red);}
+.relay-lines b{color:var(--indigo); font-weight:400;}
+.cta{margin-top:9vh; display:flex; gap:22px; flex-wrap:wrap; justify-content:center;}
+.cta a{
+  display:inline-block; padding:15px 44px; text-decoration:none; letter-spacing:.3em;
+  font-size:15px; border:1.5px solid var(--ink); color:var(--ink);
+  transition:all .25s;
+}
+.cta a.primary{background:var(--ink); color:var(--paper);}
+.cta a:hover{border-color:var(--red); color:var(--red);}
+.cta a.primary:hover{background:var(--red); color:var(--paper); border-color:var(--red);}
+.cta-note{margin-top:20px; font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--gray);}
+footer{
+  padding:8vh 8vw 12vh; text-align:center; font-family:var(--mono);
+  font-size:11px; letter-spacing:.3em; color:var(--gray);
+}
+footer .seal{
+  display:inline-block; border:1.5px solid var(--red); color:var(--red);
+  padding:6px 10px; letter-spacing:.2em; margin-bottom:18px;
+  font-family:var(--serif); font-size:13px;
+}
+@media (max-width:860px){
+  #knife .pinwrap,#rule .pinwrap{flex-direction:column; gap:4vh;}
+  .stats{flex-direction:row; gap:6vw; min-width:0;}
+  .rule-caps{width:86vw; height:200px;}
+  #chapname{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="cross c-tl"></div><div class="cross c-tr"></div>
+<div class="cross c-bl"></div><div class="cross c-br"></div>
+<div id="progress"></div>
+<div id="chapname">序幕</div>
+
+<!-- 序幕 -->
+<section id="hero">
+  <svg id="heroSvg" viewBox="0 0 640 640" aria-hidden="true"></svg>
+  <div class="hero-inner">
+    <h1 class="hero-title">一张纸的千年</h1>
+    <div class="hero-sub">乐清细纹刻纸 · 溯源</div>
+    <div class="hero-quote">在乐清，一厘米要落<em>十二刀</em></div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- 一 · 灯 -->
+<section id="lamp">
+  <div class="pinwrap">
+    <div class="chap-head">
+      <span class="chap-no">CHAPTER 01</span>
+      <h2 class="chap-title">一 · 灯</h2>
+      <span class="chap-line"></span>
+    </div>
+    <div id="track">
+      <div class="era">
+        <div class="year">907</div>
+        <div class="ename">五代 · 吴越</div>
+        <div class="etag">萌芽</div>
+        <div class="equote">城外百户，不张悬锦缎，皆用彩纸剪人马以代</div>
+        <div class="etext">买不起锦缎的人家，用彩纸剪出人马张挂。刻纸，从一开始就是百姓自己的手艺。</div>
+      </div>
+      <div class="era">
+        <div class="year">1127</div>
+        <div class="ename">南宋</div>
+        <div class="etag">形成</div>
+        <div class="etext">都城临安"鼇山"元宵灯会盛行，灯彩之风南渐，刺激乐清剪纸自成一路。</div>
+      </div>
+      <div class="era">
+        <div class="year">1297</div>
+        <div class="ename">元 · 大德</div>
+        <div class="etag">入志</div>
+        <div class="equote">通衢剪彩，为众共赏 —— 《乐清县志》</div>
+        <div class="etext">七百年前，它第一次被写进县志。满街彩纸，是一座城的公共节日。</div>
+      </div>
+      <div class="era">
+        <div class="year">1368</div>
+        <div class="ename">明清</div>
+        <div class="etag">成熟</div>
+        <div class="etext">"龙船灯"盛行乐清。船身千格，每格贴一幅细纹刻纸——船尾那几幅，历来是全船最精细的刀工，匠人斗艺的地方。</div>
+      </div>
+      <div class="era crisis">
+        <div class="year">1912</div>
+        <div class="ename">民国</div>
+        <div class="etag">衰落</div>
+        <div class="etext">战乱与贫困，龙船灯点不起来了，刻纸一度衰落。</div>
+      </div>
+      <div class="era">
+        <div class="year">1955</div>
+        <div class="ename">恢复</div>
+        <div class="etag">合作社</div>
+        <div class="etext">陈朝芬、林邦栋等艺人被政府请回，成立工艺美术合作社，刀重新落在纸上。</div>
+      </div>
+      <div class="era">
+        <div class="year">2006</div>
+        <div class="ename">国家级非遗</div>
+        <div class="etag">首批名录</div>
+        <div class="etext">乐清细纹刻纸列入第一批国家级非物质文化遗产名录。</div>
+      </div>
+      <div class="era">
+        <div class="year">2009</div>
+        <div class="ename">人类非遗</div>
+        <div class="etag">世界名录</div>
+        <div class="etext">作为中国剪纸的组成部分，列入联合国教科文组织人类非物质文化遗产代表作名录。被称作"中国剪纸的微雕艺术"。</div>
+      </div>
+    </div>
+    <div class="axis"></div>
+  </div>
+</section>
+
+<!-- 二 · 刀 -->
+<section id="knife">
+  <div class="pinwrap">
+    <div class="stats">
+      <div class="stat"><div class="num"><span id="n1">0</span><small>刀 / 厘米</small></div><div class="lab">一厘米内十二刀，出十一条细线</div></div>
+      <div class="stat"><div class="num"><span id="n2">0</span><small>毫米刀距</small></div><div class="lab">每刀之间，只有半根火柴的宽度</div></div>
+      <div class="stat"><div class="num"><span id="n3">0</span><small>层镂空</small></div><div class="lab">一把刻刀，十余层宣纸一次刻透</div></div>
+    </div>
+    <svg id="carveSvg" viewBox="0 0 640 640" role="img" aria-label="团花逐刀刻制">
+      <g id="carveG"></g>
+      <circle id="knifeDot" r="4"></circle>
+    </svg>
+    <div class="carve-note">滚动 · 刀就走 —— 共 <span id="cutTotal">0</span> 刀，已落 <span id="cutNow">0</span> 刀</div>
+  </div>
+</section>
+
+<!-- 三 · 矩 -->
+<section id="rule">
+  <div class="pinwrap">
+    <svg id="ruleSvg" viewBox="0 0 640 640" aria-hidden="true"></svg>
+    <div class="rule-caps">
+      <div class="rule-cap" id="cap0">
+        <span class="rc-tag">FRAME · 外框</span>
+        <h3>外框有外框的规矩</h3>
+        <p>锯齿压边，刀口最利落。老样子十有八九用它收外圈——<b>锋芒向外，驱邪纳吉</b>。</p>
+      </div>
+      <div class="rule-cap" id="cap1">
+        <span class="rc-tag">MID · 中圈</span>
+        <h3>中圈有中圈的讲究</h3>
+        <p>月牙抱心，一道弧线弯过来，整幅就活了。刚硬的外框里，<b>必须有一层阴柔</b>。</p>
+      </div>
+      <div class="rule-cap" id="cap2">
+        <span class="rc-tag">CORE · 主体</span>
+        <h3>主体是全幅的功夫</h3>
+        <p>斜格细底密而不乱，花芯四面来朝。<b>底子见刀工，花芯见心思</b>——这就是团花的语法。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 四 · 断 -->
+<section id="break">
+  <div class="chap-head">
+    <span class="chap-no">CHAPTER 04</span>
+    <h2 class="chap-title">四 · 断</h2>
+    <span class="chap-line"></span>
+  </div>
+  <div class="break-grid">
+    <div class="bstat"><div class="bnum">2<small>人</small></div><div class="blab">国家级代表性传承人</div></div>
+    <div class="bstat"><div class="bnum">63<small>岁</small></div><div class="blab">国家级传承人平均年龄</div></div>
+    <div class="bstat"><div class="bnum">&lt;1<small>%</small></div><div class="blab">传承人中 40 岁以下占比</div></div>
+    <div class="bstat"><div class="bnum">55<small>%</small></div><div class="blab">国家级传承人无正式徒弟</div></div>
+  </div>
+  <div class="break-quote">
+    一厘米十二刀的手艺，<br>
+    正卡在<em>没有下一双手</em>的地方。
+  </div>
+</section>
+
+<!-- 终 · 接刀 -->
+<section id="relay">
+  <div class="chap-head" style="align-self:stretch">
+    <span class="chap-no">FINALE</span>
+    <h2 class="chap-title">终 · 接刀</h2>
+    <span class="chap-line"></span>
+  </div>
+  <div class="relay-lines">
+    <span class="l">我们不让 AI 直接画。</span>
+    <span class="l">我们先教它<b>外框、中圈、主体</b>的规矩，</span>
+    <span class="l">让它像学徒一样——<em>先学规矩，再动刀</em>。</span>
+  </div>
+  <div class="cta">
+    <a class="primary" href="/#/" target="_blank">进入纹样语法实验室</a>
+    <a href="javascript:scrollTo({top:0,behavior:'smooth'})">回到纸的开头</a>
+  </div>
+  <div class="cta-note">新窗口打开 · 纹样语法实验室</div>
+</section>
+
+<footer>
+  <span class="seal">纹样语法</span><br>
+  乐清细纹刻纸 AI 转绘 · 国家级大学生创新创业训练计划<br>
+  史料出处：《乐清县志》（元大德）· 项目背景调研报告 2026
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const svgNS = "http://www.w3.org/2000/svg";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============ 程序化团花（源自概念原型） ============ */
+function polarPt(cx,cy,r,aDeg){const t=(aDeg-90)*Math.PI/180;return [cx+r*Math.cos(t),cy+r*Math.sin(t)];}
+function circleD(cx,cy,r){return `M ${cx+r} ${cy} A ${r} ${r} 0 1 1 ${cx-r} ${cy} A ${r} ${r} 0 1 1 ${cx+r} ${cy}`;}
+function mkPath(parent,d,sw,extra){
+  const p=document.createElementNS(svgNS,"path");
+  p.setAttribute("d",d); p.setAttribute("fill","none"); p.setAttribute("stroke-width",sw);
+  if(extra) for(const k in extra) p.setAttribute(k,extra[k]);
+  parent.appendChild(p); return p;
+}
+/* 构建团花，返回 [{p,dur,keep,group}] 刻制次序；group: 0外框 1中圈 2主体 */
+function buildRosette(g, idSuffix){
+  const C=320, ORDER=[]; let CUTS=0;
+  const add=(d,sw,dur,keep,cuts,group)=>{
+    const p=mkPath(g,d,sw,{class:"cut"});
+    ORDER.push({p,dur,keep:keep==null?.55:keep,group:group||0});
+    CUTS+=cuts||1; return p;
+  };
+  /* —— 外框 —— */
+  add(circleD(C,C,302),1.8,.9,.6,1,0);
+  add(circleD(C,C,294),1.1,.8,.5,1,0);
+  let d="";
+  for(let i=0;i<72;i++){const a=i*5,[x1,y1]=polarPt(C,C,282,a),[x2,y2]=polarPt(C,C,290,a);d+=`M ${x1} ${y1} L ${x2} ${y2} `;}
+  add(d,1.1,1.2,.6,72,0);
+  d=""; const zn=48;
+  for(let i=0;i<=zn*2;i++){const a=i*360/(zn*2),r=i%2?276:262,[x,y]=polarPt(C,C,r,a);d+=(i===0?"M ":"L ")+x+" "+y+" ";}
+  add(d+"Z",1.2,1.6,.65,zn,0);
+  add(circleD(C,C,254),1,.7,.5,1,0);
+  /* —— 中圈：月牙 24 —— */
+  for(let i=0;i<24;i++){
+    const a=i*15,[x,y]=polarPt(C,C,230,a);
+    const p=mkPath(g,"M -13 4 A 13 13 0 0 1 13 4 A 26 26 0 0 0 -13 4 Z",1.2,
+      {class:"cut",transform:`translate(${x} ${y}) rotate(${a}) scale(1.12)`});
+    ORDER.push({p,dur:.34,keep:.12,group:1}); CUTS++;
+  }
+  add(circleD(C,C,206),1,.7,.5,1,1);
+  const fretD="M -14 -14 L 14 -14 L 14 14 L -14 14 L -14 -5 L 5 -5 L 5 5 L -4 5";
+  for(let i=0;i<16;i++){
+    const a=i*22.5,[x,y]=polarPt(C,C,182,a);
+    const p=mkPath(g,fretD,1.2,{class:"cut",transform:`translate(${x} ${y}) rotate(${a}) scale(0.82)`});
+    ORDER.push({p,dur:.3,keep:.12,group:1}); CUTS++;
+  }
+  add(circleD(C,C,158),1,.7,.5,1,1);
+  /* —— 主体：斜格底 + 花瓣 + 花芯 —— */
+  const clip=document.createElementNS(svgNS,"clipPath");
+  clip.id="oclip-"+idSuffix;
+  clip.innerHTML=`<circle cx="${C}" cy="${C}" r="146"></circle>`;
+  g.appendChild(clip);
+  const gridG=document.createElementNS(svgNS,"g");
+  gridG.setAttribute("clip-path",`url(#oclip-${idSuffix})`);
+  gridG.setAttribute("transform",`rotate(45 ${C} ${C})`);
+  g.appendChild(gridG);
+  const sp=9,S=152; let dv="",dh="",gc=0;
+  for(let k=-Math.ceil(S/sp);k<=Math.ceil(S/sp);k++){
+    const o=k*sp;
+    dv+=`M ${C+o} ${C-S} L ${C+o} ${C+S} `;
+    dh+=`M ${C-S} ${C+o} L ${C+S} ${C+o} `; gc+=2;
+  }
+  ORDER.push({p:mkPath(gridG,dv,.7,{class:"cut"}),dur:1.1,keep:.45,group:2});
+  ORDER.push({p:mkPath(gridG,dh,.7,{class:"cut"}),dur:1.1,keep:.5,group:2});
+  CUTS+=gc;
+  function petal(cx,cy,a,r0,r1,spread){
+    const b=polarPt(cx,cy,r0,a),t=polarPt(cx,cy,r1,a),rm=(r0+r1)/2+8;
+    const lc=polarPt(cx,cy,rm,a-spread),rc=polarPt(cx,cy,rm,a+spread);
+    return `M ${b[0]} ${b[1]} Q ${lc[0]} ${lc[1]} ${t[0]} ${t[1]} Q ${rc[0]} ${rc[1]} ${b[0]} ${b[1]} Z`;
+  }
+  for(let i=0;i<8;i++){ORDER.push({p:mkPath(g,petal(C,C,i*45,40,118,15),1.4,{class:"cut"}),dur:.28,keep:.14,group:2});CUTS++;}
+  for(let i=0;i<8;i++){ORDER.push({p:mkPath(g,petal(C,C,i*45+22.5,36,78,12),1.2,{class:"cut"}),dur:.24,keep:.14,group:2});CUTS++;}
+  add(circleD(C,C,26),1.5,.45,.4,1,2);
+  add(circleD(C,C,18),1,.4,.4,1,2);
+  const mini="M -7 -7 L 7 -7 L 7 7 L -7 7 L -7 -2.5 L 2.5 -2.5 L 2.5 2.5 L -2 2.5";
+  ORDER.push({p:mkPath(g,mini,1.1,{class:"cut",transform:`translate(${C} ${C})`}),dur:.6,keep:.5,group:2});
+  CUTS++;
+  return {ORDER,CUTS};
+}
+
+/* ============ 序幕：静态底纹 + 滚动淡出 ============ */
+(function(){
+  const svg=document.getElementById("heroSvg");
+  const g=document.createElementNS(svgNS,"g"); svg.appendChild(g);
+  buildRosette(g,"hero");
+  gsap.to("#heroSvg",{rotate:12,ease:"none",scrollTrigger:{trigger:"#hero",start:"top top",end:"bottom top",scrub:1}});
+  gsap.to(".hero-inner,.scroll-hint",{autoAlpha:0,y:-50,ease:"none",scrollTrigger:{trigger:"#hero",start:"top top",end:"70% top",scrub:1}});
+})();
+
+/* ============ 一 · 灯：横向千年 ============ */
+(function(){
+  const track=document.getElementById("track");
+  const dist=()=>track.scrollWidth-innerWidth+innerWidth*.24;
+  gsap.to(track,{x:()=>-dist(),ease:"none",
+    scrollTrigger:{trigger:"#lamp",start:"top top",end:()=>"+="+dist(),pin:true,scrub:1,invalidateOnRefresh:true}});
+})();
+
+/* ============ 二 · 刀：数字 + 逐刀刻制（scrub） ============ */
+(function(){
+  const g=document.getElementById("carveG");
+  const {ORDER,CUTS}=buildRosette(g,"carve");
+  document.getElementById("cutTotal").textContent=CUTS;
+  const dot=document.getElementById("knifeDot");
+  ORDER.forEach(it=>{
+    const L=it.p.getTotalLength();
+    gsap.set(it.p,{strokeDasharray:L,strokeDashoffset:L});
+  });
+  const master=gsap.timeline({
+    scrollTrigger:{trigger:"#knife",start:"top top",end:"+=3600",pin:true,scrub:1},
+    onUpdate(){document.getElementById("cutNow").textContent=Math.round(master.progress()*CUTS);}
+  });
+  /* 数字砸落 */
+  const nums=[["#n1",12],["#n2",0.5],["#n3",10]];
+  nums.forEach(([sel,v],i)=>{
+    const o={val:0}, el=document.querySelector(sel);
+    master.to(o,{val:v,duration:.5,ease:"power1.out",
+      onUpdate(){el.textContent=v%1?o.val.toFixed(1):Math.round(o.val);}},i*.3);
+  });
+  master.set(dot,{opacity:1},1.2);
+  let t=1.2;
+  ORDER.forEach(it=>{
+    master.to(it.p,{strokeDashoffset:0,duration:it.dur,ease:"none"},t);
+    t+=it.dur*it.keep;
+  });
+  master.to(dot,{opacity:0,duration:.4},t);
+  /* 刀尖跟随最后一条正在刻的线 */
+  master.eventCallback("onUpdate",()=>{
+    document.getElementById("cutNow").textContent=Math.round(master.progress()*CUTS);
+    let cur=null;
+    for(const it of ORDER){
+      const off=parseFloat(gsap.getProperty(it.p,"strokeDashoffset"))||0;
+      const L=it.p.getTotalLength();
+      if(off>0.5&&off<L-0.5){cur=it;break;}
+    }
+    if(cur){
+      try{
+        const L=cur.p.getTotalLength();
+        const off=parseFloat(gsap.getProperty(cur.p,"strokeDashoffset"))||0;
+        const pt=cur.p.getPointAtLength(Math.max(0,Math.min(L,L-off)));
+        const m=cur.p.getCTM(), root=cur.p.ownerSVGElement.getCTM();
+        /* 转到 svg 用户坐标 */
+        const sp=new DOMPoint(pt.x,pt.y).matrixTransform(root.inverse().multiply(m));
+        dot.setAttribute("transform",`translate(${sp.x} ${sp.y})`);
+      }catch(e){}
+    }
+  });
+})();
+
+/* ============ 三 · 矩：三圈层点亮 ============ */
+(function(){
+  const svg=document.getElementById("ruleSvg");
+  const g=document.createElementNS(svgNS,"g"); svg.appendChild(g);
+  const {ORDER}=buildRosette(g,"rule");
+  const groups=[[],[],[]];
+  ORDER.forEach(it=>groups[it.group].push(it.p));
+  groups.flat().forEach(p=>gsap.set(p,{autoAlpha:.06}));
+  const tl=gsap.timeline({scrollTrigger:{trigger:"#rule",start:"top top",end:"+=2600",pin:true,scrub:1}});
+  const caps=["#cap0","#cap1","#cap2"];
+  groups.forEach((ps,i)=>{
+    tl.to(ps,{autoAlpha:1,stroke:i===2?"var(--ink)":"var(--ink)",duration:.8,stagger:.002},i);
+    tl.to(caps[i],{autoAlpha:1,y:0,duration:.35},i+".15");
+    if(i<2) tl.to(caps[i],{autoAlpha:0,duration:.25},i+".85");
+  });
+  caps.forEach(c=>gsap.set(c,{y:24}));
+})();
+
+/* ============ 四 · 断：入夜 ============ */
+(function(){
+  ScrollTrigger.create({
+    trigger:"#break",start:"top 62%",end:"bottom 30%",
+    onToggle(self){document.body.classList.toggle("dark",self.isActive);}
+  });
+  gsap.utils.toArray(".bstat").forEach((el,i)=>{
+    gsap.to(el,{opacity:1,y:0,duration:.8,delay:i*.12,ease:"power2.out",
+      scrollTrigger:{trigger:el,start:"top 82%",toggleActions:"play none none reverse"}});
+  });
+  gsap.from(".break-quote",{opacity:0,y:40,duration:1,
+    scrollTrigger:{trigger:".break-quote",start:"top 80%",toggleActions:"play none none reverse"}});
+})();
+
+/* ============ 终 · 接刀 ============ */
+(function(){
+  gsap.utils.toArray(".relay-lines .l").forEach((el,i)=>{
+    gsap.to(el,{opacity:1,y:0,duration:.7,delay:i*.18,ease:"power2.out",
+      scrollTrigger:{trigger:"#relay",start:"top 65%",toggleActions:"play none none reverse"}});
+  });
+})();
+
+/* ============ 进度与章名 ============ */
+gsap.to("#progress",{scaleX:1,ease:"none",
+  scrollTrigger:{trigger:document.body,start:"top top",end:"bottom bottom",scrub:.3}});
+[["#hero","序幕"],["#lamp","一 · 灯"],["#knife","二 · 刀"],["#rule","三 · 矩"],["#break","四 · 断"],["#relay","终 · 接刀"]]
+.forEach(([sel,name])=>{
+  ScrollTrigger.create({trigger:sel,start:"top 50%",end:"bottom 50%",
+    onToggle(self){if(self.isActive)document.getElementById("chapname").textContent=name;}});
+});
+
+/* 降级：reduce-motion 直接展示终态 */
+if(reduced){
+  document.querySelectorAll("path.cut").forEach(p=>gsap.set(p,{strokeDashoffset:0,autoAlpha:1}));
+  document.querySelectorAll(".bstat,.relay-lines .l,.rule-cap").forEach(el=>gsap.set(el,{opacity:1,y:0}));
+}
+</script>
+</body>
+</html>

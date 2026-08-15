@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>薪火之危 · 乐清细纹刻纸传承实录</title>
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --paper:#F4F3ED; --ink:#161511; --indigo:#6E9CC9; --red:#C23720; --red-lit:#E04A30;
+  --dim:rgba(244,243,237,.5); --line:rgba(244,243,237,.14);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --mono:"IBM Plex Mono",Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#141210; color:var(--paper); font-family:var(--serif);
+  overflow-x:hidden; -webkit-font-smoothing:antialiased;
+  transition:background 1.2s ease;
+}
+body.dawn{background:var(--paper); color:var(--ink);}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:1; opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.cross{position:fixed; width:18px; height:18px; z-index:40; pointer-events:none;}
+.cross::before,.cross::after{content:""; position:absolute; background:var(--red);}
+.cross::before{left:8px; top:0; width:2px; height:18px;}
+.cross::after{left:0; top:8px; width:18px; height:2px;}
+.c-tl{top:16px; left:16px;} .c-tr{top:16px; right:16px;}
+.c-bl{bottom:16px; left:16px;} .c-br{bottom:16px; right:16px;}
+#progress{
+  position:fixed; top:0; left:0; height:3px; width:100%; z-index:50;
+  background:var(--red); transform-origin:0 50%; transform:scaleX(0);
+}
+section{position:relative; z-index:2;}
+
+/* ——— 开场：透光团花 ——— */
+#hero{height:100vh; display:flex; align-items:center; justify-content:center; text-align:center;}
+#heroSvg{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(80vh,700px); height:auto;
+}
+#heroSvg path{stroke:rgba(244,243,237,.16); fill:none;}
+#heroSvg .lit{stroke:rgba(224,74,48,.55);}
+.hero-inner{position:relative;}
+.hero-title{
+  writing-mode:vertical-rl; margin:0 auto; font-size:clamp(42px,7vw,80px);
+  font-weight:700; letter-spacing:.26em; line-height:1.4;
+  text-shadow:0 0 40px rgba(20,18,16,.9);
+}
+.hero-sub{margin-top:30px; font-size:14px; letter-spacing:.5em; color:var(--dim);}
+.hero-line{margin-top:22px; font-size:clamp(16px,2vw,20px); letter-spacing:.18em; color:var(--dim);}
+.hero-line em{font-style:normal; color:var(--red-lit);}
+.scroll-hint{
+  position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+  font-family:var(--mono); font-size:11px; letter-spacing:.3em; color:var(--dim); text-align:center;
+}
+.scroll-hint::after{
+  content:""; display:block; width:1px; height:44px; margin:10px auto 0;
+  background:linear-gradient(rgba(244,243,237,.6),transparent);
+  animation:drop 1.8s ease-in-out infinite;
+}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ——— 章头 ——— */
+.chap-head{display:flex; align-items:baseline; gap:18px; padding:0 8vw; margin-bottom:8vh;}
+.chap-no{font-family:var(--mono); font-size:13px; letter-spacing:.25em; color:var(--red-lit);}
+.chap-title{font-size:clamp(26px,3.6vw,40px); font-weight:700; letter-spacing:.15em;}
+.chap-line{flex:1; height:1px; background:var(--line); align-self:center;}
+body.dawn .chap-line{background:rgba(22,21,17,.16);}
+
+/* ——— 一 · 灰烬（危机数据） ——— */
+#ash{padding:20vh 8vw;}
+.ash-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:10vh 5vw; max-width:1200px; margin:0 auto; padding-top:4vh;
+}
+.astat{text-align:center; opacity:0; transform:translateY(50px);}
+.astat .anum{
+  font-family:var(--mono); font-size:clamp(56px,7.5vw,92px); color:var(--red-lit); line-height:1;
+}
+.astat .anum small{font-size:.32em; color:var(--dim); letter-spacing:.1em;}
+.astat .alab{margin-top:18px; font-size:14px; letter-spacing:.28em; color:var(--dim);}
+.astat .asrc{margin-top:8px; font-family:var(--mono); font-size:10px; letter-spacing:.15em; color:rgba(244,243,237,.28);}
+.ladder{
+  max-width:640px; margin:14vh auto 0; padding:0 2vw;
+}
+.ladder h3{font-size:16px; letter-spacing:.3em; color:var(--dim); text-align:center; margin-bottom:5vh; font-weight:400;}
+.lrow{display:flex; align-items:center; gap:18px; margin-bottom:26px; opacity:0; transform:translateX(-30px);}
+.lrow .ltier{flex:0 0 96px; font-size:14px; letter-spacing:.2em; color:var(--paper); text-align:right;}
+.lrow .lbar{height:26px; background:var(--red); opacity:.85; min-width:2px;}
+.lrow .lcount{font-family:var(--mono); font-size:16px; color:var(--red-lit);}
+.ash-quote{
+  margin:18vh auto 0; max-width:640px; text-align:center;
+  font-size:clamp(18px,2.6vw,26px); line-height:2.4; letter-spacing:.14em;
+}
+.ash-quote em{font-style:normal; color:var(--red-lit);}
+
+/* ——— 二 · 微光（希望数据） ——— */
+#ember{padding:20vh 8vw;}
+#ember .chap-no{color:var(--indigo);}
+.ember-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:9vh 5vw; max-width:1200px; margin:0 auto; padding-top:4vh;
+}
+.estat{text-align:center; opacity:0; transform:translateY(50px);}
+.estat .enum{
+  font-family:var(--mono); font-size:clamp(44px,5.6vw,68px); color:var(--indigo); line-height:1;
+}
+.estat .enum small{font-size:.36em; color:var(--dim); letter-spacing:.1em;}
+.estat .elab{margin-top:16px; font-size:14px; letter-spacing:.28em; color:var(--dim);}
+.ember-quote{
+  margin:15vh auto 0; max-width:640px; text-align:center;
+  font-size:clamp(18px,2.6vw,26px); line-height:2.4; letter-spacing:.14em;
+}
+.ember-quote b{color:var(--indigo); font-weight:400;}
+
+/* ——— 三 · 接刀（天亮） ——— */
+#dawn{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16vh 8vw;}
+.dawn-lines{font-size:clamp(20px,3.2vw,32px); line-height:2.6; letter-spacing:.2em;}
+.dawn-lines .l{opacity:0; transform:translateY(30px); display:block;}
+.dawn-lines em{font-style:normal; color:var(--red);}
+body.dawn .dawn-lines{color:var(--ink);}
+.cta{margin-top:9vh; display:flex; gap:22px; flex-wrap:wrap; justify-content:center;}
+.cta a{
+  display:inline-block; padding:15px 44px; text-decoration:none; letter-spacing:.3em;
+  font-size:15px; border:1.5px solid currentColor; color:inherit; transition:all .25s;
+}
+body.dawn .cta a.primary{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+.cta a:hover{color:var(--red); border-color:var(--red);}
+body.dawn .cta a.primary:hover{background:var(--red); border-color:var(--red); color:var(--paper);}
+footer{
+  padding:6vh 8vw 12vh; text-align:center; font-family:var(--mono);
+  font-size:11px; letter-spacing:.3em; color:var(--dim);
+}
+body.dawn footer{color:#8a877e;}
+footer .seal{
+  display:inline-block; border:1.5px solid var(--red); color:var(--red);
+  padding:6px 10px; letter-spacing:.2em; margin-bottom:18px;
+  font-family:var(--serif); font-size:13px;
+}
+@media (max-width:860px){
+  .lrow .ltier{flex:0 0 80px; font-size:13px;}
+}
+</style>
+</head>
+<body>
+<div class="cross c-tl"></div><div class="cross c-tr"></div>
+<div class="cross c-bl"></div><div class="cross c-br"></div>
+<div id="progress"></div>
+
+<!-- 开场 -->
+<section id="hero">
+  <svg id="heroSvg" viewBox="0 0 640 640" aria-hidden="true"></svg>
+  <div class="hero-inner">
+    <h1 class="hero-title">薪火之危</h1>
+    <div class="hero-sub">乐清细纹刻纸 · 传承实录</div>
+    <div class="hero-line">灯还亮着，但<em>掌灯的人</em>正在老去</div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- 一 · 灰烬 -->
+<section id="ash">
+  <div class="chap-head">
+    <span class="chap-no">01 · FACTS</span>
+    <h2 class="chap-title">一 · 数字不会说谎</h2>
+    <span class="chap-line"></span>
+  </div>
+  <div class="ash-grid">
+    <div class="astat">
+      <div class="anum" data-v="63"><span>0</span><small>岁</small></div>
+      <div class="alab">国家级非遗传承人平均年龄</div>
+      <div class="asrc">SOURCE · 中国非物质文化遗产网</div>
+    </div>
+    <div class="astat">
+      <div class="anum" data-v="1" data-lt="1">&lt;<span>0</span><small>%</small></div>
+      <div class="alab">传承人中 40 岁以下占比</div>
+      <div class="asrc">SOURCE · 文化和旅游部统计</div>
+    </div>
+    <div class="astat">
+      <div class="anum" data-v="55"><span>0</span><small>%</small></div>
+      <div class="alab">国家级传承人无正式徒弟</div>
+      <div class="asrc">SOURCE · 非遗传承发展报告</div>
+    </div>
+  </div>
+  <div class="ladder">
+    <h3>乐清细纹刻纸 · 传承人梯队</h3>
+    <div class="lrow"><span class="ltier">国家级</span><div class="lbar" data-n="2"></div><span class="lcount">2 人</span></div>
+    <div class="lrow"><span class="ltier">省级</span><div class="lbar" data-n="2"></div><span class="lcount">2 人</span></div>
+    <div class="lrow"><span class="ltier">温州市级</span><div class="lbar" data-n="4"></div><span class="lcount">4 人</span></div>
+    <div class="lrow"><span class="ltier">乐清市级</span><div class="lbar" data-n="2"></div><span class="lcount">2 人</span></div>
+  </div>
+  <div class="ash-quote">
+    一厘米十二刀、刀距半毫米的手艺，<br>
+    全国能教的人，<em>坐不满一张八仙桌</em>。
+  </div>
+</section>
+
+<!-- 二 · 微光 -->
+<section id="ember">
+  <div class="chap-head">
+    <span class="chap-no">02 · EMBERS</span>
+    <h2 class="chap-title">二 · 火没有灭</h2>
+    <span class="chap-line"></span>
+  </div>
+  <div class="ember-grid">
+    <div class="estat">
+      <div class="enum" data-v="20"><span>0</span><small>余所</small></div>
+      <div class="elab">乐清刻纸传承教学基地学校</div>
+    </div>
+    <div class="estat">
+      <div class="enum" data-v="2"><span>0</span><small>亿人次</small></div>
+      <div class="elab">全国非遗商品年消费规模</div>
+    </div>
+    <div class="estat">
+      <div class="enum" data-v="31"><span>0</span><small>%</small></div>
+      <div class="elab">短视频平台非遗内容年增速</div>
+    </div>
+  </div>
+  <div class="ember-quote">
+    想看的人从来不少，<b>缺的是一座桥</b>——<br>
+    把千年的规矩，翻译给这个时代。
+  </div>
+</section>
+
+<!-- 三 · 接刀 -->
+<section id="dawn">
+  <div class="chap-head" style="align-self:stretch">
+    <span class="chap-no">03 · RELAY</span>
+    <h2 class="chap-title">三 · 我们接刀</h2>
+    <span class="chap-line"></span>
+  </div>
+  <div class="dawn-lines">
+    <span class="l">把老艺人心里的规矩，写成机器能懂的语法；</span>
+    <span class="l">让 AI 像学徒一样，<em>先学规矩，再动刀</em>；</span>
+    <span class="l">让下一双手，从屏幕前伸过来。</span>
+  </div>
+  <div class="cta">
+    <a class="primary" href="/#/" target="_blank">进入纹样语法实验室</a>
+    <a href="一张纸的千年.html">看千年长卷 →</a>
+  </div>
+</section>
+
+<footer>
+  <span class="seal">纹样语法</span><br>
+  乐清细纹刻纸 AI 转绘 · 国家级大学生创新创业训练计划<br>
+  数据出处：中国非物质文化遗产网 · 文旅部统计 · 项目背景调研报告 2026
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const svgNS = "http://www.w3.org/2000/svg";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============ 开场透光团花 ============ */
+function polarPt(cx,cy,r,aDeg){const t=(aDeg-90)*Math.PI/180;return [cx+r*Math.cos(t),cy+r*Math.sin(t)];}
+function circleD(cx,cy,r){return `M ${cx+r} ${cy} A ${r} ${r} 0 1 1 ${cx-r} ${cy} A ${r} ${r} 0 1 1 ${cx+r} ${cy}`;}
+function mkPath(parent,d,sw,extra){
+  const p=document.createElementNS(svgNS,"path");
+  p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke-width",sw);
+  if(extra)for(const k in extra)p.setAttribute(k,extra[k]);
+  parent.appendChild(p);return p;
+}
+(function(){
+  const svg=document.getElementById("heroSvg");
+  const g=document.createElementNS(svgNS,"g");svg.appendChild(g);
+  const C=320;
+  mkPath(g,circleD(C,C,300),1.6);
+  mkPath(g,circleD(C,C,292),1);
+  let d="";const zn=48;
+  for(let i=0;i<=zn*2;i++){const a=i*360/(zn*2),r=i%2?282:266,[x,y]=polarPt(C,C,r,a);d+=(i===0?"M ":"L ")+x+" "+y+" ";}
+  mkPath(g,d+"Z",1.1);
+  mkPath(g,circleD(C,C,252),.9);
+  for(let i=0;i<24;i++){
+    const a=i*15,[x,y]=polarPt(C,C,226,a);
+    mkPath(g,"M -13 4 A 13 13 0 0 1 13 4 A 26 26 0 0 0 -13 4 Z",1.1,
+      {transform:`translate(${x} ${y}) rotate(${a}) scale(1.1)`});
+  }
+  mkPath(g,circleD(C,C,196),.9);
+  /* 只有零星几刀是"亮"的——薪火意象 */
+  const litIdx=[3,11,19];
+  for(let i=0;i<16;i++){
+    const a=i*22.5,[x,y]=polarPt(C,C,168,a);
+    const p=mkPath(g,"M -14 -14 L 14 -14 L 14 14 L -14 14 L -14 -5 L 5 -5 L 5 5 L -4 5",1.2,
+      {transform:`translate(${x} ${y}) rotate(${a}) scale(0.8)`});
+    if(litIdx.includes(i))p.setAttribute("class","lit");
+  }
+  mkPath(g,circleD(C,C,132),.9);
+  mkPath(g,circleD(C,C,26),1.4,{class:"lit"});
+  mkPath(g,circleD(C,C,18),1,{class:"lit"});
+  /* 微弱呼吸 */
+  if(!reduced){
+    gsap.to("#heroSvg .lit",{opacity:.35,duration:2.2,yoyo:true,repeat:-1,ease:"sine.inOut",stagger:.4});
+  }
+  gsap.to("#heroSvg",{rotate:-10,ease:"none",scrollTrigger:{trigger:"#hero",start:"top top",end:"bottom top",scrub:1}});
+  gsap.to(".hero-inner,.scroll-hint",{autoAlpha:0,y:-50,ease:"none",scrollTrigger:{trigger:"#hero",start:"top top",end:"70% top",scrub:1}});
+})();
+
+/* ============ 数字砸落（通用） ============ */
+function countUp(numEl){
+  const v=parseFloat(numEl.dataset.v);
+  const span=numEl.querySelector("span");
+  const o={val:0};
+  return gsap.to(o,{val:v,duration:1.2,ease:"power1.out",
+    onUpdate(){span.textContent=Math.round(o.val);}});
+}
+gsap.utils.toArray(".astat,.estat").forEach((el,i)=>{
+  const tl=gsap.timeline({
+    scrollTrigger:{trigger:el,start:"top 80%",toggleActions:"play none none reverse"}});
+  tl.to(el,{opacity:1,y:0,duration:.8,ease:"power2.out"},0);
+  tl.add(countUp(el.querySelector(".anum,.enum")),0.2);
+});
+
+/* ============ 梯队条形 ============ */
+gsap.utils.toArray(".lrow").forEach((row,i)=>{
+  const bar=row.querySelector(".lbar");
+  const n=parseInt(bar.dataset.n);
+  gsap.set(bar,{width:0});
+  const tl=gsap.timeline({
+    scrollTrigger:{trigger:row,start:"top 85%",toggleActions:"play none none reverse"}});
+  tl.to(row,{opacity:1,x:0,duration:.6,ease:"power2.out"},i*.06);
+  tl.to(bar,{width:n*44,duration:.8,ease:"power2.out"},.25);
+});
+gsap.from(".ash-quote",{opacity:0,y:40,duration:1,
+  scrollTrigger:{trigger:".ash-quote",start:"top 82%",toggleActions:"play none none reverse"}});
+gsap.from(".ember-quote",{opacity:0,y:40,duration:1,
+  scrollTrigger:{trigger:".ember-quote",start:"top 82%",toggleActions:"play none none reverse"}});
+
+/* ============ 天亮：进入终章底色反转 ============ */
+ScrollTrigger.create({
+  trigger:"#dawn",start:"top 55%",
+  onEnter(){document.body.classList.add("dawn");},
+  onLeaveBack(){document.body.classList.remove("dawn");}
+});
+gsap.utils.toArray(".dawn-lines .l").forEach((el,i)=>{
+  gsap.to(el,{opacity:1,y:0,duration:.7,delay:i*.2,ease:"power2.out",
+    scrollTrigger:{trigger:"#dawn",start:"top 60%",toggleActions:"play none none reverse"}});
+});
+
+gsap.to("#progress",{scaleX:1,ease:"none",
+  scrollTrigger:{trigger:document.body,start:"top top",end:"bottom bottom",scrub:.3}});
+
+if(reduced){
+  document.querySelectorAll(".astat,.estat,.lrow,.dawn-lines .l").forEach(el=>gsap.set(el,{opacity:1,x:0,y:0}));
+}
+</script>
+</body>
+</html>

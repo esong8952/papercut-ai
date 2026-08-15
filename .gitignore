@@ -21,9 +21,20 @@ ai/新建 文本文档 (4).txt
 !.vscode/extensions.json
 .idea/
 .qoder/
+.reasonix/
+.zcode/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# 构建产物与部署包（不入库）
+deploy.zip
+deploy/
+deploy1/
+yqkz/deploy.zip
+yqkz/deploy/
+yqkz/deploy(story)/
+yqkz/__pycache__/

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>故事页 · 乐清细纹刻纸</title>
+<style>
+:root{
+  --paper:#F4F3ED; --ink:#161511; --indigo:#2B5C8F; --red:#C23720;
+  --gray:#8a877e; --line:rgba(22,21,17,.16);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --mono:"IBM Plex Mono",Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--serif);
+  min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:8vh 6vw;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.cross{position:fixed; width:18px; height:18px; pointer-events:none;}
+.cross::before,.cross::after{content:""; position:absolute; background:var(--red);}
+.cross::before{left:8px; top:0; width:2px; height:18px;}
+.cross::after{left:0; top:8px; width:18px; height:2px;}
+.c-tl{top:16px; left:16px;} .c-tr{top:16px; right:16px;}
+.c-bl{bottom:16px; left:16px;} .c-br{bottom:16px; right:16px;}
+h1{font-size:clamp(28px,4vw,40px); letter-spacing:.24em; font-weight:700;}
+.sub{margin-top:14px; font-size:13px; letter-spacing:.4em; color:var(--gray);}
+.cards{
+  margin-top:7vh; display:grid; gap:26px;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  width:min(1080px,100%);
+}
+a.card{
+  display:block; text-decoration:none; color:var(--ink);
+  border:1.5px solid var(--ink); padding:34px 30px 30px; position:relative;
+  background:rgba(255,255,255,.35); transition:all .25s;
+}
+a.card:hover{border-color:var(--red); transform:translateY(-4px);}
+a.card:hover .go{color:var(--red);}
+.tag{
+  position:absolute; top:-11px; left:22px; font-family:var(--mono); font-size:11px;
+  letter-spacing:.25em; background:var(--paper); padding:2px 10px; color:var(--indigo);
+}
+.card h2{font-size:24px; letter-spacing:.18em; margin-bottom:6px;}
+.card .en{font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--gray);}
+.card p{margin-top:16px; font-size:14px; line-height:2; color:#3c3a33;}
+.card .meta{
+  margin-top:18px; padding-top:14px; border-top:1px solid var(--line);
+  display:flex; justify-content:space-between; font-family:var(--mono);
+  font-size:11px; letter-spacing:.15em; color:var(--gray);
+}
+.card .go{letter-spacing:.1em;}
+.card.dark{background:#141210; color:var(--paper); border-color:#141210;}
+.card.dark p{color:rgba(244,243,237,.65);}
+.card.dark .meta{border-top-color:rgba(244,243,237,.14);}
+.card.dark:hover{border-color:var(--red);}
+.foot{
+  margin-top:8vh; font-family:var(--mono); font-size:11px;
+  letter-spacing:.3em; color:var(--gray); text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="cross c-tl"></div><div class="cross c-tr"></div>
+<div class="cross c-bl"></div><div class="cross c-br"></div>
+
+<h1>三个故事，同一把刀</h1>
+<div class="sub">乐清细纹刻纸 · 叙事页选辑</div>
+
+<div class="cards">
+  <a class="card" href="一张纸的千年.html">
+    <span class="tag">VER. A · 长卷</span>
+    <h2>一张纸的千年</h2>
+    <div class="en">A MILLENNIUM OF PAPER</div>
+    <p>从五代彩纸代锦缎，到 2009 年人类非遗名录。六章完整弧光：灯、刀、矩、断、接刀。适合完整讲述。</p>
+    <div class="meta"><span>约 3 分钟 · 6 章</span><span class="go">进入 →</span></div>
+  </a>
+  <a class="card" href="一刀的一生.html">
+    <span class="tag">VER. B · 特写</span>
+    <h2>一刀的一生</h2>
+    <div class="en">THE LIFE OF A BLADE</div>
+    <p>只讲工艺：画稿、选纸、固定、镌刻、揭离、装裱。六道工序逐一动起来，短小精悍。适合快节奏开场。</p>
+    <div class="meta"><span>约 1 分钟 · 6 步</span><span class="go">进入 →</span></div>
+  </a>
+  <a class="card dark" href="薪火之危.html">
+    <span class="tag">VER. C · 暗色</span>
+    <h2>薪火之危</h2>
+    <div class="en">EMBERS AT RISK</div>
+    <p>以传承危机数据开场：平均 63 岁、40 岁以下不足 1%。从黑到亮，落在"我们接刀"。情绪最重，适合答辩开场。</p>
+    <div class="meta"><span>约 2 分钟 · 3 幕</span><span class="go">进入 →</span></div>
+  </a>
+</div>
+
+<div class="foot">
+  双击即放 · 离线可用 · GSAP 已本地化<br><br>
+  乐清细纹刻纸 AI 转绘 · 国家级大学生创新创业训练计划
+</div>
+</body>
+</html>
