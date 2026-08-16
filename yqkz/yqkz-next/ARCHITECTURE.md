@@ -82,7 +82,7 @@ to circle/
 
 - bare 路由在 `App.vue` 用 `route.meta.bare` 控制不渲染 AppHeader/BreadcrumbNav。
 - `/hand` 与 `/ar` 都从 **URL query**（`f`/`m`/`c`）读纹样组合，经 `stateFromQuery()` 白名单校验，非法值回落默认组合——**两处共用同一口径**，改动注意保持同步。
-- Header 里还有 `/story/` 导航：故事页是**独立 HTML 目录**（Vercel 静态部署 `story/` 子目录），不是 Vue 路由，`AppHeader.go()` 用 `location.href` 直跳。
+- Header 里还有 `/story/` 导航：故事页是**独立 HTML 目录**（Vercel 静态部署 `story/` 子目录），不是 Vue 路由，`AppHeader.go()` 用 `location.href` 直跳。2026-08-16 起导航**按叙事线排序**（故事→实验室→转绘→对比→关于，"同一把刀"主线），并常驻**进度锚点**（`第X期 · XX`，取自 `data/phases.ts`，移动端隐藏）；顶栏为纸墨直角语言（无毛玻璃/胶囊圆角，激活态墨底纸字）。故事页选单为单主线（第一幕危机→第二幕工艺→长卷），三篇结尾 CTA 用相对路径 `../index.html#/` 回主站（勿改回绝对 `/#/`）。
 
 ---
 
@@ -139,7 +139,7 @@ LabState { frame, mid, core }   ← 三个纹样 unitId（如 juchi/yueya/tianzi
 
 | Store | 职责 | 要点 |
 |---|---|---|
-| `lab` | 实验室核心状态 | `state`(LabState)/`activeSlot`/`sampleCount`/`history`/`measuredLenCm`/`drawerOpen`/`verdictGen`；computed 缓存 `render`/`verdicts`；`hydrate()` 读 IndexedDB 且**容错降级**（反序列化失败清库重启，异常不冒泡）；`recordSample()` 采样；`TRAIN_TARGET=100` |
+| `lab` | 实验室核心状态 | `state`(LabState)/`activeSlot`/`sampleCount`/`history`/`measuredLenCm`/`drawerOpen`/`verdictGen`；computed 缓存 `render`/`verdicts`；`hydrate()` 读 IndexedDB 且**容错降级**（反序列化失败清库重启，异常不冒泡）；`recordSample()` 采样；`taboo()` 试忌演示（三圈同纹必触发 avoid，违规同样入样本集）；`TRAIN_TARGET=100` |
 | `app` | 全局偏好 | theme(light/dark/auto)/locale/textScale/`demoMode`；demoMode 不写 localStorage（退出即还原） |
 
 > 旧 `editor` / `gallery` 两个 store 已随死代码清理删除（2026-08-16）。
@@ -169,7 +169,7 @@ components/
 │   ├── Pattern3D.vue        ★3D 渲染器（立体预览/AR 叠加共用，见 §6.4）
 │   └── ArAnchor.vue          mind-ar 图像追踪锚定组件（懒加载）
 ├── layout/     AppHeader（含 /story/ 直跳、中/EN/日切换、主题循环）/ BreadcrumbNav / TextureOverlay
-└── shared/     SealStamp（朱砂印章三拍节奏）/ GuideSteps（三步法引导）/ DesktopHint（移动端提示层）/
+└── shared/     SealStamp（朱砂印章三拍节奏）/ GuideSteps（三步引导：选单元→标圈层→试犯忌）/ DesktopHint（移动端提示层）/
                 ProjectFooter（国创落款）
 ```
 
@@ -190,6 +190,7 @@ components/
 ### 5.6 数据/类型/样式/国际化
 
 - `src/data/compare-data.json`：对比页数据源（sliderPairs 3 条 / verdictPairs 3 条 / dashboard 4 期，全部 `mock: true` 占位）。
+- `src/data/phases.ts`：**四阶段技术路线唯一事实来源**（`PHASES` + `CURRENT_PHASE`）——AboutView 路线图 / CompareView 进度条 / ProjectFooter 落款 / AppHeader 进度锚点四处同源；推进阶段只改这里。`compare-data.json` 的 dashboard 是阶段四模型评测 mock 口径（LoRA v1/v2），语义不同，刻意不并入。
 - `src/types/`：work / editor / mind-ar（mind-ar 最小类型声明，注释里记录了为什么走 dist 预打包：源码 `?worker&inline` 会让 Vite 预打包报 UNLOADABLE_DEPENDENCY；`MindARThree` 引用了 three r152 已移除的 `sRGBEncoding`，故绕开）。
 - `src/styles/tokens.css`：**全站视觉唯一事实来源**（Design Token + 暗色主题 + 大字模式）。`base.css`：reset + 纸纹背景 + focus 规范。
 - `src/locales/`：zh-CN / en / ja，仅剩 `nav` 键（其余死键已随死代码清理删除）。
