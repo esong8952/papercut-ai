@@ -5,59 +5,5 @@
     "compare": "比較",
     "story": "物語",
     "about": "概要"
-  },
-  "home": {
-    "eyebrow": "国家級無形文化遺産",
-    "title": "楽清細紋刻紙",
-    "subtitle": "南宋時代からの伝統",
-    "desc": "南宋に始まり、明清に栄えた。髪の毛のように細い線で、複雑でありながら決して乱れない。",
-    "ctaExplore": "作品を見る",
-    "ctaLearn": "詳しく知る",
-    "ctaCreate": "創作する"
-  },
-  "gallery": {
-    "prev": "前へ",
-    "next": "次へ",
-    "counter": "{current} / {total}",
-    "watchProcess": "制作過程を見る",
-    "magnifier": "拡大鏡",
-    "deconstruct": "分解表示"
-  },
-  "editor": {
-    "newCanvas": "新規",
-    "pencil": "鉛筆",
-    "eraser": "消しゴム",
-    "line": "直線",
-    "rect": "長方形",
-    "circle": "円",
-    "symmetry": "対称",
-    "template": "テンプレート",
-    "export": "エクスポート",
-    "undo": "元に戻す",
-    "brushSize": "筆の太さ",
-    "layers": "レイヤー"
-  },
-  "education": {
-    "title": "知識",
-    "origin": "源",
-    "region": "域",
-    "craft": "芸",
-    "pattern": "紋",
-    "heritage": "承",
-    "timeline": "歴史",
-    "process": "工程"
-  },
-  "patterns": {
-    "title": "文様アーカイブ",
-    "filterAll": "全て",
-    "filterFlower": "花鳥",
-    "filterFigure": "人物",
-    "filterGeometry": "幾何",
-    "filterLucky": "吉祥",
-    "filterText": "文字",
-    "results": "{count}件の文様"
-  },
-  "about": {
-    "title": "このプロジェクトについて"
   }
 }
