@@ -1,7 +1,7 @@
 # 乐清细纹刻纸 · 纹样语法实验室 —— 项目架构档案
 
 > 本文档是给后续改造/维护 Agent 的**完整交接档案**。基于对代码的逐文件通读整理，先读本文再动手。
-> 最后核对时间：2026-08（工作区含未提交变更，见文末「改造者必读」）。
+> 最后核对时间：2026-08-16（清理加固批次提交后，工作区干净；本日变更见 CHANGELOG「2026-08-16」条）。
 >
 > **整合来源说明**：本文档整合了此前会话的分析成果——① zcode 会话 `sess_e62068c7`（2026-08-15，deepseek-v4-flash，导出存档 `D:\des\to circle - 看看这个的架构.json`，日志 `C:\Users\EDY\.zcode\cli\log\zcode-2026-08-15.jsonl`）的 4 轮架构分析（总体/核心层/组件机制/工程决策）与后续"摸透"探索；② 本档案作者对全工程的逐文件通读 + git 状态核实 + 部署链路核对。两路结论一致，本文档为合并定稿版。
 
@@ -35,12 +35,9 @@ to circle/
 │   ├── .env.local           Vercel OIDC 令牌（*.local 已被 gitignore，勿提交/勿外传）
 │   ├── index*.html          早期单文件版本（v2-v5 历史，已废弃）
 │   ├── AR集成方案.md / 构建记录*.md / 全新技术方案与实现策略.md 等  方案与决策记录
-│   └── yqkz-next-备份-20260729/  旧备份（勿动）
+│   └── yqkz-next-备份-20260729/  旧备份（已移出 git 跟踪、磁盘保留，勿动）
 ├── 故事页/                  独立 HTML 叙事页（/story/，gsap 本地 lib，不属 Vue 工程）
-├── ai/                      Python 生图脚本（generate_image.py 等，独立于前端）
-├── deploy/  deploy1/        旧版静态产物（历史，勿混淆）
-├── deploy.zip               旧发布包（历史）
-├── ArView.vue               根目录空文件（残留，未使用）
+├── ai/                      Python 生图脚本（generate_image.py 等，独立于前端；5 张生成图已移出跟踪仅存本地）
 ├── 启动网站.bat             本地预览启动脚本（自动装依赖/开 5173/--host 开放局域网）
 ├── 纹样语法实验室-概念原型.html  早期独立 HTML 原型（54KB，2026-05）
 ├── 李珈源-"国创项目"申报表.doc    项目申报文档
@@ -61,7 +58,7 @@ to circle/
 | 状态 | Pinia 3 | 4 个 store：app / lab / editor / gallery |
 | 动效 | GSAP 3.12（含 ScrollTrigger） | |
 | 3D/AR | three 0.185 + mind-ar 1.2.5（走官方预打包 `dist/mindar-image.prod.js`） | 全部动态 import |
-| 画布 | fabric 6（**仅死代码 EditorView 用**）；转绘线稿是原生 canvas | |
+| 画布 | 原生 canvas（转绘线稿板） | fabric 已随死代码清理移除（2026-08-16） |
 | 样式 | UnoCSS + CSS 自定义属性 Design Token（`styles/tokens.css`） | 视觉规范见 DESIGN_SYSTEM.md |
 | 持久化 | idb-keyval（IndexedDB） | lab 样本集 / AR 追踪目标缓存 |
 | i18n | vue-i18n（zh-CN / en / ja） | locales 在 `src/locales/` |
@@ -134,7 +131,9 @@ LabState { frame, mid, core }   ← 三个纹样 unitId（如 juchi/yueya/tianzi
 | `ar-track.ts` | 64 | **AR 追踪目标现场编译**：`compileTrackTarget()` 用 mind-ar `Compiler` 编译明信片图 → 特征 buffer，FNV-1a 图像指纹 + 版本前缀 `yqkz-artrack-v2:` 缓存进 IndexedDB，隐私模式降级每次现编 |
 | `ar-loader.ts` | 29 | three / SVGLoader / OrbitControls / BufferGeometryUtils 的**模块级缓存动态 import**（首屏零 3D 增量） |
 | `ar-camera.ts` | 192 | 摄像头会话（纯 DOM）：`cameraBlocker()` 预检（安全上下文/媒体设备）；`startCamera()` 后置优先 1280×720；错误分类（denied/notfound/busy…）带中文提示；`composeSnapshot()` 实景+纹样合成 PNG（cover 映射 + 落款压条 + 四角朱砂十字） |
-| `project-links.ts` | 7 | `PROJECT_URL` 单一来源（分享卡/关于页链接/明信片二维码共用） |
+| `project-links.ts` | 33 | 站点地址单一来源：`siteBase()`（运行时 origin+pathname，非浏览器兜底 PROJECT_URL）+ `handUrlFor()`/`arUrlFor()` 深链构造。掌上观纹、AR、分享卡、一页纸摘要五处二维码全部收口于此 |
+
+> **core 层测试**（`*.test.ts` 与源码同目录，`npm test` 运行，vitest）：21 条用例锁死语法引擎匹配优先级、`renderPattern` 确定性（**明信片/AR 逐像素同源的前提**）、`stateFromQuery` 白名单与数据完整性。改 core 后先跑测试。
 
 ### 5.2 `src/stores/`（Pinia）
 
@@ -142,8 +141,8 @@ LabState { frame, mid, core }   ← 三个纹样 unitId（如 juchi/yueya/tianzi
 |---|---|---|
 | `lab` | 实验室核心状态 | `state`(LabState)/`activeSlot`/`sampleCount`/`history`/`measuredLenCm`/`drawerOpen`/`verdictGen`；computed 缓存 `render`/`verdicts`；`hydrate()` 读 IndexedDB 且**容错降级**（反序列化失败清库重启，异常不冒泡）；`recordSample()` 采样；`TRAIN_TARGET=100` |
 | `app` | 全局偏好 | theme(light/dark/auto)/locale/textScale/`demoMode`；demoMode 不写 localStorage（退出即还原） |
-| `editor` | 画布编辑器（**仅死代码 EditorView 用**） | 工具/颜色/对称模式/笔刷预设 |
-| `gallery` | 作品画廊（**仅死代码 GalleryView 用**） | 动态 import gallery-works.json |
+
+> 旧 `editor` / `gallery` 两个 store 已随死代码清理删除（2026-08-16）。
 
 ### 5.3 `src/components/`（按功能域组织）
 
@@ -170,31 +169,30 @@ components/
 │   ├── Pattern3D.vue        ★3D 渲染器（立体预览/AR 叠加共用，见 §6.4）
 │   └── ArAnchor.vue          mind-ar 图像追踪锚定组件（懒加载）
 ├── layout/     AppHeader（含 /story/ 直跳、中/EN/日切换、主题循环）/ BreadcrumbNav / TextureOverlay
-├── shared/     SealStamp（朱砂印章三拍节奏）/ GuideSteps（三步法引导）/ DesktopHint（移动端提示层）/
-│               ProjectFooter（国创落款）/ SkeletonLoader / ToastNotification / SvgIcon
-├── home/ gallery/ editor/   【死代码域】HomeHero/ParticleSystem、StrokeReveal、EditorCanvas/EditorToolbar
-└── HelloWorld.vue           Vite 模板残留，未引用
+└── shared/     SealStamp（朱砂印章三拍节奏）/ GuideSteps（三步法引导）/ DesktopHint（移动端提示层）/
+                ProjectFooter（国创落款）
 ```
+
+> 旧 `home/`、`gallery/`、`editor/` 三个死代码组件域与 `HelloWorld.vue` 已删除（2026-08-16）。
 
 ### 5.4 `src/composables/`
 
 - `useSvgTo3D.ts`：SVG 描边 → Three.js 3D。**关键坑**：项目纹样全是 `fill="none"` 描边路径，`SVGLoader.createShapes()` 只认 fill 会得到空结果，必须走 `SVGLoader.pointsToStroke()` 三角化描边。剥掉 `<clipPath>`、路径间 z 层叠（layerGap）、`mergeGeometries` 合并单 mesh（一次 draw call）、Y 轴翻转居中。
 - `usePapercutScene.ts`：三光源布光（环境 + 侧上暖主光 + **背面透射光**模拟刻纸透光），返回背光句柄。
-- `useCanvasEditor.ts`：fabric 编辑器（死代码域，勿复用）。
 - `useInView.ts`：进视口一次性触发（数字滚动/落章/描边共用）。
 
 ### 5.5 `src/views/` 状态盘点
 
-**接入路由（活）**：Lab / Repaint / Compare / About / Hand / Ar。
-**未接入路由（死代码）**：`HomeView`（7 行 stub）、`EditorView`、`GalleryView`、`PatternsView`、`EducationView`——与 `stores/editor`、`stores/gallery`、`components/home|gallery|editor`、`data/gallery-works.json`、locales 的 home/gallery/editor/education/patterns 键、`types/edu.d.ts` 同属旧版残留。**改前先确认目标是否死代码，别在死代码上投入**。这些残留被 `tsconfig.app.json` 的 `exclude` 显式排除（上述 5 个视图 + `components/editor|gallery|home` + `composables/useCanvasEditor.ts` + `stores/editor|gallery`），不参与类型检查，删除不会影响构建；清理前先跟用户确认。
+**接入路由（活）**：Lab / Repaint / Compare / About / Hand / Ar——views 目录即全部视图。
+
+> 旧版残留的 `HomeView`/`EditorView`/`GalleryView`/`PatternsView`/`EducationView` 及其组件链、store、i18n 死键、`tsconfig.app.json` 排除项已于 **2026-08-16 全量清理**（连 fabric 依赖一并移除），构建与测试全绿。
 
 ### 5.6 数据/类型/样式/国际化
 
 - `src/data/compare-data.json`：对比页数据源（sliderPairs 3 条 / verdictPairs 3 条 / dashboard 4 期，全部 `mock: true` 占位）。
-- `src/data/gallery-works.json`：7 件作品（死代码域 GalleryView 用）。
-- `src/types/`：pattern / work / editor / edu / mind-ar（mind-ar 最小类型声明，注释里记录了为什么走 dist 预打包：源码 `?worker&inline` 会让 Vite 预打包报 UNLOADABLE_DEPENDENCY；`MindARThree` 引用了 three r152 已移除的 `sRGBEncoding`，故绕开）。
+- `src/types/`：work / editor / mind-ar（mind-ar 最小类型声明，注释里记录了为什么走 dist 预打包：源码 `?worker&inline` 会让 Vite 预打包报 UNLOADABLE_DEPENDENCY；`MindARThree` 引用了 three r152 已移除的 `sRGBEncoding`，故绕开）。
 - `src/styles/tokens.css`：**全站视觉唯一事实来源**（Design Token + 暗色主题 + 大字模式）。`base.css`：reset + 纸纹背景 + focus 规范。
-- `src/locales/`：zh-CN / en / ja，键含 nav/home/gallery/editor/education/patterns/about（含死代码域键）。
+- `src/locales/`：zh-CN / en / ja，仅剩 `nav` 键（其余死键已随死代码清理删除）。
 
 ---
 
@@ -202,10 +200,10 @@ components/
 
 ### 6.1 PatternPreview —— "预览即现场"
 
-- **量测**：`measure()` 遍历 DOM `<path>` 用 `getTotalLength()` 求总刀程，按 `30cm/468px` 换算厘米写回 store（**依赖真实 DOM**，StatsBar 首帧可能闪 0）。
+- **量测**：`measure()` 遍历 DOM `<path>` 用 `getTotalLength()` 求总刀程，按 `30cm/468px` 换算厘米写回 store（依赖真实 DOM；StatsBar 对首次出值直接落定，不再从 0 爬升）。
 - **刻制开场动画**：GSAP timeline 按 `data-layer` 串行（外框→中圈→主体），组内 `stagger` 错峰，与 `carve-sound` 走 `AudioContext` 时钟对齐；`sessionStorage` 记 `yqkz-opening-played` 一次；`Ctrl+Shift+R` 清标记重播。
 - **违例圈注**：`avoid` 评语涉及圈层用朱砂虚线圆**按笔顺画出**（`pathLength=100` + dashoffset 100→0）+ 呼吸闪烁 + "忌"章（`verdictGen` 代数递增驱动重放）。
-- **扫码带走**：`#/hand?f=&m=&c=` 生成 QR（2x 绘制），`isLocalhost` 检测弹局域网提示。⚠ **地址由 `location.origin+pathname` 拼，没走 `PROJECT_URL`**——与 share-card/postcard 口径不一致，子路径部署时可能出错。
+- **扫码带走**：`#/hand?f=&m=&c=` 生成 QR（2x 绘制），`isLocalhost` 检测弹局域网提示。地址走 `project-links.ts` 的 `handUrlFor()`，与 share-card/postcard/summary-sheet 全站同口径。
 - **透光模式**：暖黑底 + 暖白发光描边（`drop-shadow`），立体预览/AR 共用同一观感。
 - 减动效：全站 `prefers-reduced-motion` 尊重（直接呈现终态）。
 
@@ -303,25 +301,22 @@ powershell deploy_vercel.ps1  # 解包到 yqkz/deploy/，保住/重建 .vercel �
 
 ## 10. 已知问题 / 坑（改造前先看）
 
-1. **手写 `handUrl` 不走 `PROJECT_URL`**：`PatternPreview.vue` 用 `location.origin+pathname` 拼二维码地址，与 `core/project-links.ts` 口径不一致，Vercel 子路径/预览分支部署时可能出错。改造建议：统一走 `PROJECT_URL`（参考 `postcardArUrl()` 的推导方式）。
-2. **死代码面大**：EditorView/GalleryView/PatternsView/EducationView/HomeView + editor/gallery store + home|gallery|editor 组件域 + gallery-works.json + locales 死键，均为旧版残留。改前确认目标是否活代码。
-3. **`measure()` 依赖 DOM**：PatternPreview 未挂载时 `measuredLenCm` 无值，StatsBar 首帧可能闪 0。
-4. **`GrammarPanel` 打字机与 `verdicts.slice(0,6)` 截断解耦**：极端 >6 条评语时 typing 数组按全量 map，可能显示异常（当前规则数达不到，低风险）。
-5. **compare-data.json 是 mock 占位**：FID/SSIM/评分为展示用假数据，答辩前必须换阶段四真实评测；`mock: true` 字段是显式标记。
-6. **Canvas 直绘模块用色硬编码**：share-card/postcard/summary-sheet/ar-camera 的 `COLOR` 常量与 tokens.css 亮色主题值一一对应（注释已说明），改主题色必须四处同步。
-7. **mind-ar 只能走 dist 预打包**：别改成 `import from 'mind-ar'` 源码（`?worker&inline` 报 UNLOADABLE_DEPENDENCY；CJS 依赖 `long` 浏览器报 `module is not defined`；`MindARThree` 引用已移除的 `sRGBEncoding`）。类型声明在 `types/mind-ar.d.ts`。
-8. **`ignore-scripts=true`（.npmrc）**：新依赖若依赖 postinstall 原生产物需评估；本地与 Vercel 行为须一致。
-9. **`useCanvasEditor.ts` 的 `setTemplate()` 有 TDZ bug**（约 L173-179：在 `let fCanvas` 声明之前就引用它）——已被 tsconfig 排除类型检查、且 `EditorView` 未接入路由，故从未在运行时触发。**只在这两个前提都改变时才需要修**（例如将来要把 fabric 编辑器复活为转绘输入）。
-10. **工作区有未提交变更**（见 §11），改造前先确认基线。
+> 2026-08-16 已解决并从本清单移除：二维码口径不统一（统一收口 `project-links.ts`）、脚手架死代码（全量清理）、StatsBar 首帧闪 0（首次落定）、打字机数组越界风险（同源化防御）、useCanvasEditor TDZ（文件已删）。
+
+1. **compare-data.json 是 mock 占位**：FID/SSIM/评分为展示用假数据，答辩前必须换阶段四真实评测；`mock: true` 字段是显式标记。
+2. **Canvas 直绘模块用色硬编码**：share-card/postcard/summary-sheet/ar-camera 的 `COLOR` 常量与 tokens.css 亮色主题值一一对应（注释已说明），改主题色必须四处同步。
+3. **mind-ar 只能走 dist 预打包**：别改成 `import from 'mind-ar'` 源码（`?worker&inline` 报 UNLOADABLE_DEPENDENCY；CJS 依赖 `long` 浏览器报 `module is not defined`；`MindARThree` 引用已移除的 `sRGBEncoding`）。类型声明在 `types/mind-ar.d.ts`。
+4. **`ignore-scripts=true`（.npmrc）**：新依赖若依赖 postinstall 原生产物需评估；本地与 Vercel 行为须一致。
+5. **`PROJECT_URL` 仍是占位地址**（`https://github.com`，仅用于关于页"开源仓库"链接与非浏览器兜底）：部署/开源后记得替换正式地址，只需改 `project-links.ts` 一处。
 
 ---
 
 ## 11. 改造者必读（当前状态快照）
 
-- **Git 基线**：仓库 7 个提交，最近 `88cb106 feat: 一页纸项目摘要…`。初始提交即"建立版本控制回滚基线（密钥已外置并被忽略）"。
-- **未提交的修改**（`git status` 显示 M）：`package.json` / `package-lock.json`、`Pattern3D.vue`、`PatternPreview.vue`、`AppHeader.vue`、`grammar-export.ts`、`pattern-data.ts`、三个 locales、`router/index.ts`、`HandView.vue`、`vite.config.ts`——这批改动是 **2026-07-29 之后"答辩观感 + AR 集成"工作的一部分**（README/CHANGELOG 描述的状态比 git HEAD 新）。**接手先 `git diff` 看这批改动，必要时先提交或建立分支**。
-- **未跟踪**：`deploy.zip`、`deploy/`、`deploy1/`、根目录 `ArView.vue`（空文件残留）、`.reasonix/`、截图 png。
-- **开发命令**：`npm run dev` / `npm run build`（vue-tsc 类型检查 + vite build）/ `npm run preview`。
+- **Git 基线**：仓库 14 个提交（2026-08-16 清理加固后）。历史提交 `bcf291c` 之前的状态见 git log；2026-08-16 的四个提交依次为：二维码口径修复（fix）/ 死代码清理（chore）/ 部署世代与截图清理（chore）/ core 测试（test）。
+- **工作区状态**：干净（`git status` 无未提交变更）。此前"README/CHANGELOG 比 git HEAD 新"的欠账已随 2026-08-16 批次提交消化。
+- **未跟踪 / 已忽略**：`.reasonix/` 等工具目录；`ai/generated_image_*.png`（5 张生成图，磁盘保留、已停止跟踪）；`yqkz/yqkz-next-备份-20260729/`（同前）。过期部署世代（根 `deploy/`、`deploy1/`、`deploy.zip`、`yqkz/deploy(story)/`）与调试截图已删除。
+- **开发命令**：`npm run dev` / `npm run build`（vue-tsc 类型检查 + vite build）/ `npm test`（vitest，21 条 core 用例）/ `npm run preview`。
 - **环境变量**：`VITE_COMFY_URL`（配置后转绘走真实 ComfyUI）。
 - **文档优先读**：README.md → ARCHITECTURE.md（本文）→ DESIGN_SYSTEM.md → CHANGELOG.md；方案/决策史在 `yqkz/*.md`（AR集成方案、重构技术方案、构建记录系列、全新技术方案与实现策略）。
 - **改动红线**：① 色彩铁律别破（靛蓝/朱砂语义）；② 纯函数核心（`src/core/`）保持无 UI 依赖；③ mock→真实切换的接口契约（`RepaintParams`/`RepaintResult`）别改；④ 明信片/AR 的像素同源设计别破坏；⑤ `stateFromQuery` 的口径 `/hand` `/ar` 共用；⑥ 减动效尊重；⑦ 演示模式（答辩场景）不能退化。

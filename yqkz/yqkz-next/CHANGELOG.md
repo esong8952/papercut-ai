@@ -4,6 +4,43 @@
 
 ---
 
+## 2026-08-16 · 清理加固：二维码口径统一 + 死代码清零 + core 测试
+
+> 本轮目标：修掉"扫出去是坏地址"的事实性 bug，把脚手架残留清干净，给纯函数核心补上测试护栏。四步各自独立提交（fix / chore ×2 / test），build 与测试全程全绿。
+
+### 修正 · 二维码地址统一为运行时口径（五处收口）
+
+- `src/core/project-links.ts`：在 `PROJECT_URL` 之外新增 `siteBase()`（浏览器内取 `location.origin + pathname`，非浏览器兜底 PROJECT_URL）与 `handUrlFor()` / `arUrlFor()` 两个深链构造函数——站点地址的单一来源。
+- `share-card.ts`：分享卡二维码缺省值从占位 `PROJECT_URL`（`https://github.com`，扫出去是 GitHub 首页）改为**当前组合的掌上观纹深链** `#/hand?f=&m=&c=`，扫码直达这幅团花。
+- `summary-sheet.ts`：一页纸摘要二维码改用 `siteBase()`（指向站点本身）。
+- `postcard.ts`：`postcardArUrl()` 委托 `arUrlFor()`，保留 origin 覆盖参数。
+- `PatternPreview.vue`：手拼的 `handUrl` 改走 `handUrlFor()`，全站二维码口径自此一致；localhost 局域网提示保留。
+- 关于页"开源仓库"链接仍用 `PROJECT_URL`（占位地址，部署/开源后改 `project-links.ts` 一处即可）。
+
+### 修正 · 两个小瑕疵
+
+- `GrammarPanel.vue`：模板 `v-for` 列表与打字机 `typed` 数组统一从 `panelVerdicts` 单一来源派生——当前引擎内已截断 6 条不会越界，此为防将来截断位置上移的防御性同源化。
+- `StatsBar.vue`：总刀程首次量测出值直接落定，不再从 0 爬升（刀数/对称/线宽的开场滚动是刻意节奏，保留）。
+
+### 清理 · 脚手架死代码全量移除（30 文件 / -2064 行）
+
+- 5 个未接路由视图（HomeView / EditorView / GalleryView / PatternsView / EducationView）及其独占组件域（`components/home|gallery|editor`、shared 的 ToastNotification / SkeletonLoader / SvgIcon、HelloWorld.vue）、`stores/editor|gallery`、`composables/useCanvasEditor.ts`、`data/gallery-works.json`、`types/edu.d.ts|pattern.d.ts`、`assets/vite.svg|vue.svg|hero.png`。
+- 连带移除 `fabric` 依赖（唯一使用点在死代码编辑器链内）、`tsconfig.app.json` 的死代码 exclude 块、三份 locales 的 home/gallery/editor/education/patterns/about 死键（仅剩 nav）。
+
+### 清理 · 仓库瘦身
+
+- 删除过期部署世代（根 `deploy/`、`deploy1/`、`deploy.zip`、`yqkz/deploy(story)/`，磁盘释放约 28M；现役 `yqkz/deploy/` + `yqkz/deploy.zip` 保留）。
+- 删除无引用调试截图（根目录 step\*.png ×5、`yqkz/` 下 test-ar-\* / screenshot-ar-page / shots/）。
+- `ai/` 下 5 张生成图（约 14MB）与 `yqkz-next-备份-20260729/` 移出 git 跟踪（磁盘保留，.gitignore 已加模式）——仓库停止膨胀，历史未重写。
+
+### 新增 · core 纯函数层测试（vitest，21 条用例，`npm test`）
+
+- `grammar-rules.test.ts`：匹配优先级（unit 精确 > kind > 兜底）、三级判定、搭配规则 a===b、整体规则、评语上限 6 条、占位符注入。
+- `pattern-renderer.test.ts`：**确定性**（同 state 两次渲染与 SVG 序列化逐字符一致——明信片与 AR 追踪目标逐像素同源的前提，用测试锁死）、默认组合对称重数 8 轴、三圈层标记齐全、全部经典组合可渲染。
+- `pattern-data.test.ts`：`stateFromQuery` 白名单校验（坏参数回落不白屏）、单元 id 唯一、CLASSICS 组合完整性、未知 id 抛错。
+
+---
+
 ## 2026-07-29 · 答辩观感优先加固
 
 > 本轮目标：换任何一台电脑演示都「看着厉害」，且经得起评委点击与提问。
