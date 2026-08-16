@@ -39,7 +39,7 @@ a.card{
   border:1.5px solid var(--ink); padding:34px 30px 30px; position:relative;
   background:rgba(255,255,255,.35); transition:all .25s;
 }
-a.card:hover{border-color:var(--red); transform:translateY(-4px);}
+a.card:hover{border-color:var(--red);}
 a.card:hover .go{color:var(--red);}
 .tag{
   position:absolute; top:-11px; left:22px; font-family:var(--mono); font-size:11px;
@@ -58,6 +58,16 @@ a.card:hover .go{color:var(--red);}
 .card.dark p{color:rgba(244,243,237,.65);}
 .card.dark .meta{border-top-color:rgba(244,243,237,.14);}
 .card.dark:hover{border-color:var(--red);}
+.to-lab{
+  margin-top:7vh; text-align:center;
+  font-family:var(--mono); font-size:12px; letter-spacing:.2em;
+}
+.to-lab a{
+  color:var(--indigo); text-decoration:none;
+  border-bottom:1px solid var(--line); padding-bottom:3px;
+  transition:color .25s, border-color .25s;
+}
+.to-lab a:hover{color:var(--red); border-color:var(--red);}
 .foot{
   margin-top:8vh; font-family:var(--mono); font-size:11px;
   letter-spacing:.3em; color:var(--gray); text-align:center;
@@ -69,30 +79,34 @@ a.card:hover .go{color:var(--red);}
 <div class="cross c-bl"></div><div class="cross c-br"></div>
 
 <h1>三个故事，同一把刀</h1>
-<div class="sub">乐清细纹刻纸 · 叙事页选辑</div>
+<div class="sub">CH.1 · 同一把刀</div>
 
 <div class="cards">
-  <a class="card" href="一张纸的千年.html">
-    <span class="tag">VER. A · 长卷</span>
-    <h2>一张纸的千年</h2>
-    <div class="en">A MILLENNIUM OF PAPER</div>
-    <p>从五代彩纸代锦缎，到 2009 年人类非遗名录。六章完整弧光：灯、刀、矩、断、接刀。适合完整讲述。</p>
-    <div class="meta"><span>约 3 分钟 · 6 章</span><span class="go">进入 →</span></div>
-  </a>
-  <a class="card" href="一刀的一生.html">
-    <span class="tag">VER. B · 特写</span>
-    <h2>一刀的一生</h2>
-    <div class="en">THE LIFE OF A BLADE</div>
-    <p>只讲工艺：画稿、选纸、固定、镌刻、揭离、装裱。六道工序逐一动起来，短小精悍。适合快节奏开场。</p>
-    <div class="meta"><span>约 1 分钟 · 6 步</span><span class="go">进入 →</span></div>
-  </a>
   <a class="card dark" href="薪火之危.html">
-    <span class="tag">VER. C · 暗色</span>
+    <span class="tag">第一幕 · 危机</span>
     <h2>薪火之危</h2>
     <div class="en">EMBERS AT RISK</div>
-    <p>以传承危机数据开场：平均 63 岁、40 岁以下不足 1%。从黑到亮，落在"我们接刀"。情绪最重，适合答辩开场。</p>
+    <p>平均 63 岁、40 岁以下不足 1%——传承的真实处境。三幕从黑到亮，落在「我们接刀」。</p>
     <div class="meta"><span>约 2 分钟 · 3 幕</span><span class="go">进入 →</span></div>
   </a>
+  <a class="card" href="一刀的一生.html">
+    <span class="tag">第二幕 · 工艺</span>
+    <h2>一刀的一生</h2>
+    <div class="en">THE LIFE OF A BLADE</div>
+    <p>画稿、选纸、固定、镌刻、揭离、装裱——六道工序逐一动起来，看懂这门手艺。</p>
+    <div class="meta"><span>约 1 分钟 · 6 步</span><span class="go">进入 →</span></div>
+  </a>
+  <a class="card" href="一张纸的千年.html">
+    <span class="tag">长卷 · 完整弧光</span>
+    <h2>一张纸的千年</h2>
+    <div class="en">A MILLENNIUM OF PAPER</div>
+    <p>从五代彩纸代锦缎，到 2009 年人类非遗名录。六章长卷：灯、刀、矩、断、接刀。</p>
+    <div class="meta"><span>约 3 分钟 · 6 章</span><span class="go">进入 →</span></div>
+  </a>
+</div>
+
+<div class="to-lab">
+  <a href="../index.html#/">故事讲完了 → 去实验室亲手刻一幅</a>
 </div>
 
 <div class="foot">

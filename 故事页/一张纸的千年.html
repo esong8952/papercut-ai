@@ -361,7 +361,7 @@ footer .seal{
     <span class="l">让它像学徒一样——<em>先学规矩，再动刀</em>。</span>
   </div>
   <div class="cta">
-    <a class="primary" href="/#/" target="_blank">进入纹样语法实验室</a>
+    <a class="primary" href="../index.html#/" target="_blank">进入纹样语法实验室</a>
     <a href="javascript:scrollTo({top:0,behavior:'smooth'})">回到纸的开头</a>
   </div>
   <div class="cta-note">新窗口打开 · 纹样语法实验室</div>
@@ -559,6 +559,8 @@ function buildRosette(g, idSuffix){
     gsap.to(el,{opacity:1,y:0,duration:.7,delay:i*.18,ease:"power2.out",
       scrollTrigger:{trigger:"#relay",start:"top 65%",toggleActions:"play none none reverse"}});
   });
+  gsap.from("#relay .cta",{opacity:0,y:14,duration:.8,delay:.55,ease:"power2.out",
+    scrollTrigger:{trigger:"#relay",start:"top 45%",toggleActions:"play none none reverse"}});
 })();
 
 /* ============ 进度与章名 ============ */
