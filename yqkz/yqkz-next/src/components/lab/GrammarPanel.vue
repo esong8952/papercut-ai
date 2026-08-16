@@ -138,6 +138,7 @@ async function exportShareCard() {
     </TransitionGroup>
 
     <div class="gp-actions">
+      <button class="act" @click="lab.taboo()">试一次犯忌</button>
       <button class="act" @click="lab.randomClassic()">随机灵感</button>
       <button class="act" @click="lab.reset()">还原老样</button>
     </div>

@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { del, get, set } from 'idb-keyval'
 import type { LabState, SlotId } from '@/core/pattern-data'
-import { CLASSICS, DEFAULT_STATE } from '@/core/pattern-data'
+import { CLASSICS, DEFAULT_STATE, UNITS } from '@/core/pattern-data'
 import { renderPattern } from '@/core/pattern-renderer'
 import { evaluateGrammar } from '@/core/grammar-rules'
 import type { GrammarAnnotation } from '@/core/grammar-export'
@@ -81,6 +81,16 @@ export const useLabStore = defineStore('lab', () => {
     recordSample()
   }
 
+  /** 试忌演示：三圈同纹必触发「偷懒」忌评（all-same avoid），
+      把红笔圈错题这出戏变成访客必然看到的交互高潮；
+      违规组合同样是训练数据，照常记入样本集 */
+  function taboo() {
+    const u = UNITS[Math.floor(Math.random() * UNITS.length)]
+    state.value = { frame: u.id, mid: u.id, core: u.id }
+    verdictGen.value++
+    recordSample()
+  }
+
   function removeSample(id: string) {
     history.value = history.value.filter((a) => a.id !== id)
     persist() // sampleCount 不回退，保持编号唯一
@@ -94,6 +104,6 @@ export const useLabStore = defineStore('lab', () => {
   return {
     state, activeSlot, sampleCount, history, measuredLenCm, drawerOpen, verdictGen, TRAIN_TARGET,
     render, verdicts,
-    hydrate, assignUnit, setActiveSlot, randomClassic, reset, recordSample, removeSample,
+    hydrate, assignUnit, setActiveSlot, randomClassic, taboo, reset, recordSample, removeSample,
   }
 })

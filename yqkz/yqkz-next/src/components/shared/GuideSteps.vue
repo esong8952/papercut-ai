@@ -14,7 +14,7 @@ const leaving = ref(false)
 const STEPS = [
   { no: '01', label: '选单元', hint: '左侧纹样库里挑一个' },
   { no: '02', label: '标圈层', hint: '点外框 / 中圈 / 主体切换' },
-  { no: '03', label: '看评判', hint: '右侧传承人评语落章' },
+  { no: '03', label: '试犯忌', hint: '故意配错一次，看老师傅怎么说' },
 ]
 
 onMounted(() => {
