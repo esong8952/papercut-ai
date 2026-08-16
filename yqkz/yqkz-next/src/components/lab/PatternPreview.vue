@@ -37,12 +37,11 @@ function toggleSound() {
 const solid = ref(false)
 const solidSvg = computed(() => toSvgString(lab.render))
 
-/* 扫码带走：把当前组合编进 /hand 链接，评委手机扫码全屏看 3D */
+/* 扫码带走：把当前组合编进 /hand 链接，评委手机扫码全屏看 3D。
+   二维码钉死线上正式地址（project-links.SITE_URL），本地开发手机也扫得开 */
 const qrOpen = ref(false)
 const qrCanvas = ref<HTMLCanvasElement>()
 const handUrl = computed(() => handUrlFor(lab.state))
-/** localhost 地址手机扫了也打不开，弹层内给出局域网提示 */
-const isLocalhost = ['localhost', '127.0.0.1'].includes(location.hostname)
 
 /* 明信片工坊：实物明信片 + 扫码进实景 AR */
 const pcOpen = ref(false)
@@ -274,9 +273,6 @@ onUnmounted(() => {
             <p class="qr-sub">手机扫码 · 把当前组合的立体纹样带走</p>
             <canvas ref="qrCanvas" class="qr-code"></canvas>
             <p class="qr-caption">{{ caption }}</p>
-            <p v-if="isLocalhost" class="qr-warn">
-              当前为 localhost 地址，手机无法访问——请用启动窗口里的 Network 局域网地址打开本站后再扫码
-            </p>
             <p class="qr-foot">点击空白处关闭</p>
           </section>
         </div>
@@ -379,7 +375,6 @@ onUnmounted(() => {
 .qr-sub { margin-top: 6px; font-size: 11px; letter-spacing: 2px; color: var(--ink-3); }
 .qr-code { display: block; margin: 16px auto 0; width: 220px; height: 220px; border: 1px solid var(--ink-4); }
 .qr-caption { margin-top: 12px; font-family: var(--font-cn); font-size: 11.5px; letter-spacing: 1px; color: var(--ink-2); }
-.qr-warn { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--red); font-size: 10.5px; letter-spacing: 1px; line-height: 1.7; color: var(--red); text-align: left; }
 .qr-foot { margin-top: 12px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); }
 .qr-enter-active, .qr-leave-active { transition: opacity 0.2s ease; }
 .qr-enter-from, .qr-leave-to { opacity: 0; }

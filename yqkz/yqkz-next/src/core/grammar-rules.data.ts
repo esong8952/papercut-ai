@@ -8,6 +8,10 @@ import type { SlotId, UnitKind } from './pattern-data'
 
 export type VerdictLevel = 'classic' | 'rare' | 'avoid'
 
+/** 规则表版本：UI 文案与样本标注（GrammarAnnotation.version）共用此常量，
+    规则表每次增删改必须递增——旧样本按它区分口径 */
+export const RULES_VERSION = '0.2'
+
 /** 单元 × 圈层规则：匹配越具体优先级越高（unit > kind > 兜底） */
 export interface SlotRule {
   when: {

@@ -125,15 +125,15 @@ LabState { frame, mid, core }   ← 三个纹样 unitId（如 juchi/yueya/tianzi
 | `grammar-rules.data.ts` | 63 | **规则表（纯数据）**：SLOT_RULES / PAIR_RULES / GLOBAL_RULES。占位符 `{unit}`/`{slot}`。**传承人访谈后只改这个文件**——"录入规则就是填表" |
 | `grammar-export.ts` | 93 | 标注 schema（`GrammarAnnotation`）+ `buildAnnotation()`（生成 kohya caption：`yueqing_xwkz, frame:juchi, sym:8axis, grammar:valid`）+ 下载工具 |
 | `share-card.ts` | 203 | 分享卡 PNG（1080×1350@2x，4:5 竖版）：Canvas 直绘，SVG 栅格化（5s 超时）、评语分级配色、二维码。**画布用色硬编码**（读不到 CSS 变量），改色需同步 |
-| `postcard.ts` | 445 | **明信片工坊**：148×100mm@300dpi=1748×1181。正面即 AR 追踪目标图——**内部自行 renderPattern，不接受外部渲染结果**，保证与实物逐像素同源；构图**故意不对称**（题字左/纹样右/三处强特征错位）防位姿漂移。`postcardArUrl()` 按当前站点推导二维码地址 |
+| `postcard.ts` | 445 | **明信片工坊**：148×100mm@300dpi=1748×1181。正面即 AR 追踪目标图——**内部自行 renderPattern，不接受外部渲染结果**，保证与实物逐像素同源；构图**故意不对称**（题字左/纹样右/三处强特征错位）防位姿漂移。二维码走 `arUrlFor()` 钉死线上站点（打印物地址不随导出环境变） |
 | `summary-sheet.ts` | 298 | 一页纸项目摘要（A4 150dpi @2x 可打印）：答辩留档物，文案与申报书口径一致 |
 | `carve-sound.ts` | 166 | **刻刀声引擎**：Web Audio 合成（带通噪声脉冲"嗒" + 低通噪声底衬"沙沙"），零音频素材；`AudioContext` 必须在用户手势内创建（浏览器策略）；全站单例，默认静音，偏好存 localStorage |
 | `ar-track.ts` | 64 | **AR 追踪目标现场编译**：`compileTrackTarget()` 用 mind-ar `Compiler` 编译明信片图 → 特征 buffer，FNV-1a 图像指纹 + 版本前缀 `yqkz-artrack-v2:` 缓存进 IndexedDB，隐私模式降级每次现编 |
 | `ar-loader.ts` | 29 | three / SVGLoader / OrbitControls / BufferGeometryUtils 的**模块级缓存动态 import**（首屏零 3D 增量） |
 | `ar-camera.ts` | 192 | 摄像头会话（纯 DOM）：`cameraBlocker()` 预检（安全上下文/媒体设备）；`startCamera()` 后置优先 1280×720；错误分类（denied/notfound/busy…）带中文提示；`composeSnapshot()` 实景+纹样合成 PNG（cover 映射 + 落款压条 + 四角朱砂十字） |
-| `project-links.ts` | 33 | 站点地址单一来源：`siteBase()`（运行时 origin+pathname，非浏览器兜底 PROJECT_URL）+ `handUrlFor()`/`arUrlFor()` 深链构造。掌上观纹、AR、分享卡、一页纸摘要五处二维码全部收口于此 |
+| `project-links.ts` | 34 | 链接三层：`SITE_URL`（线上正式站点，暂定千问办公域名 2026-08-16，**所有二维码/深链钉死它**——打印物与转发场景不随导出环境变）+ `REPO_URL`（开源仓库占位，关于页用）+ `handUrlFor()`/`arUrlFor()` 深链构造。换域名/开源只改两个常量 |
 
-> **core 层测试**（`*.test.ts` 与源码同目录，`npm test` 运行，vitest）：21 条用例锁死语法引擎匹配优先级、`renderPattern` 确定性（**明信片/AR 逐像素同源的前提**）、`stateFromQuery` 白名单与数据完整性。改 core 后先跑测试。
+> **core 层测试**（`*.test.ts` 与源码同目录，`npm test` 运行，vitest）：26 条用例锁死语法引擎匹配优先级、`renderPattern` 确定性（**明信片/AR 逐像素同源的前提**）、`stateFromQuery` 白名单、数据完整性、**CLASSICS × 规则表一致性**（经典组合不得触发 avoid）与深链钉死 `SITE_URL` 的口径。改 core 或规则表后先跑测试。
 
 ### 5.2 `src/stores/`（Pinia）
 
@@ -203,7 +203,7 @@ components/
 - **量测**：`measure()` 遍历 DOM `<path>` 用 `getTotalLength()` 求总刀程，按 `30cm/468px` 换算厘米写回 store（依赖真实 DOM；StatsBar 对首次出值直接落定，不再从 0 爬升）。
 - **刻制开场动画**：GSAP timeline 按 `data-layer` 串行（外框→中圈→主体），组内 `stagger` 错峰，与 `carve-sound` 走 `AudioContext` 时钟对齐；`sessionStorage` 记 `yqkz-opening-played` 一次；`Ctrl+Shift+R` 清标记重播。
 - **违例圈注**：`avoid` 评语涉及圈层用朱砂虚线圆**按笔顺画出**（`pathLength=100` + dashoffset 100→0）+ 呼吸闪烁 + "忌"章（`verdictGen` 代数递增驱动重放）。
-- **扫码带走**：`#/hand?f=&m=&c=` 生成 QR（2x 绘制），`isLocalhost` 检测弹局域网提示。地址走 `project-links.ts` 的 `handUrlFor()`，与 share-card/postcard/summary-sheet 全站同口径。
+- **扫码带走**：`#/hand?f=&m=&c=` 生成 QR（2x 绘制），地址走 `project-links.ts` 的 `handUrlFor()` 钉死线上站点——本地开发手机也扫得开（原 localhost 局域网警告已随之移除），与 share-card/postcard/summary-sheet 全站同口径。
 - **透光模式**：暖黑底 + 暖白发光描边（`drop-shadow`），立体预览/AR 共用同一观感。
 - 减动效：全站 `prefers-reduced-motion` 尊重（直接呈现终态）。
 
@@ -245,7 +245,7 @@ components/
 
 ### 6.7 明信片 = AR 追踪目标（`postcard.ts`）
 
-正面图**内部自行 renderPattern**（不接受外部渲染结果），保证实物与 AR 页逐像素同源；构图故意不对称（题字竖栏左、纹样右、印章/二维码/刀距标尺三处强特征错位）防 mind-ar 位姿漂移。`postcardArUrl()` 按当前站点推导二维码目标。
+正面图**内部自行 renderPattern**（不接受外部渲染结果），保证实物与 AR 页逐像素同源；构图故意不对称（题字竖栏左、纹样右、印章/二维码/刀距标尺三处强特征错位）防 mind-ar 位姿漂移。二维码走 `arUrlFor()` 钉死线上站点——打印出来的明信片扫线上 AR 页，与导出环境无关。
 
 ### 6.8 演示模式（答辩场景一等公民）
 
@@ -307,7 +307,7 @@ powershell deploy_vercel.ps1  # 解包到 yqkz/deploy/，保住/重建 .vercel �
 2. **Canvas 直绘模块用色硬编码**：share-card/postcard/summary-sheet/ar-camera 的 `COLOR` 常量与 tokens.css 亮色主题值一一对应（注释已说明），改主题色必须四处同步。
 3. **mind-ar 只能走 dist 预打包**：别改成 `import from 'mind-ar'` 源码（`?worker&inline` 报 UNLOADABLE_DEPENDENCY；CJS 依赖 `long` 浏览器报 `module is not defined`；`MindARThree` 引用已移除的 `sRGBEncoding`）。类型声明在 `types/mind-ar.d.ts`。
 4. **`ignore-scripts=true`（.npmrc）**：新依赖若依赖 postinstall 原生产物需评估；本地与 Vercel 行为须一致。
-5. **`PROJECT_URL` 仍是占位地址**（`https://github.com`，仅用于关于页"开源仓库"链接与非浏览器兜底）：部署/开源后记得替换正式地址，只需改 `project-links.ts` 一处。
+5. **`SITE_URL` 为暂定地址**（千问办公通道域名，用户 2026-08-16 提供，"暂时"）：换正式域名改 `project-links.ts` 一处，全站二维码/深链随之更新；`REPO_URL` 仍是占位 `https://github.com`（开源后替换）。
 
 ---
 
@@ -316,7 +316,7 @@ powershell deploy_vercel.ps1  # 解包到 yqkz/deploy/，保住/重建 .vercel �
 - **Git 基线**：仓库 14 个提交（2026-08-16 清理加固后）。历史提交 `bcf291c` 之前的状态见 git log；2026-08-16 的四个提交依次为：二维码口径修复（fix）/ 死代码清理（chore）/ 部署世代与截图清理（chore）/ core 测试（test）。
 - **工作区状态**：干净（`git status` 无未提交变更）。此前"README/CHANGELOG 比 git HEAD 新"的欠账已随 2026-08-16 批次提交消化。
 - **未跟踪 / 已忽略**：`.reasonix/` 等工具目录；`ai/generated_image_*.png`（5 张生成图，磁盘保留、已停止跟踪）；`yqkz/yqkz-next-备份-20260729/`（同前）。过期部署世代（根 `deploy/`、`deploy1/`、`deploy.zip`、`yqkz/deploy(story)/`）与调试截图已删除。
-- **开发命令**：`npm run dev` / `npm run build`（vue-tsc 类型检查 + vite build）/ `npm test`（vitest，21 条 core 用例）/ `npm run preview`。
+- **开发命令**：`npm run dev` / `npm run build`（vue-tsc 类型检查 + vite build）/ `npm test`（vitest，26 条 core 用例）/ `npm run preview`。
 - **环境变量**：`VITE_COMFY_URL`（配置后转绘走真实 ComfyUI）。
 - **文档优先读**：README.md → ARCHITECTURE.md（本文）→ DESIGN_SYSTEM.md → CHANGELOG.md；方案/决策史在 `yqkz/*.md`（AR集成方案、重构技术方案、构建记录系列、全新技术方案与实现策略）。
 - **改动红线**：① 色彩铁律别破（靛蓝/朱砂语义）；② 纯函数核心（`src/core/`）保持无 UI 依赖；③ mock→真实切换的接口契约（`RepaintParams`/`RepaintResult`）别改；④ 明信片/AR 的像素同源设计别破坏；⑤ `stateFromQuery` 的口径 `/hand` `/ar` 共用；⑥ 减动效尊重；⑦ 演示模式（答辩场景）不能退化。

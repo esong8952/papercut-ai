@@ -2,8 +2,10 @@
 
 import { describe, expect, it } from 'vitest'
 import type { LabState } from './pattern-data'
-import { DEFAULT_STATE } from './pattern-data'
+import { CLASSICS, DEFAULT_STATE } from './pattern-data'
 import { evaluateGrammar } from './grammar-rules'
+import { buildAnnotation } from './grammar-export'
+import { RULES_VERSION } from './grammar-rules.data'
 
 describe('evaluateGrammar 匹配优先级（unit 精确 > kind > 兜底）', () => {
   it('unit 精确匹配：锯齿填主体 → avoid 级"锯齿填心"', () => {
@@ -68,5 +70,28 @@ describe('evaluateGrammar 判定与来源', () => {
   it('评语上限 6 条（引擎内截断）', () => {
     const state: LabState = { frame: 'juchi', mid: 'juchi', core: 'juchi' }
     expect(evaluateGrammar(state).length).toBeLessThanOrEqual(6)
+  })
+})
+
+describe('CLASSICS × 规则表一致性（数据资产最重要的不变量）', () => {
+  it('每条经典组合（传承人认可的老样子）都不得触发 avoid 级评语', () => {
+    for (const [f, m, c] of CLASSICS) {
+      const avoids = evaluateGrammar({ frame: f, mid: m, core: c }).filter((v) => v.level === 'avoid')
+    expect(avoids, `经典组合 ${f}/${m}/${c} 不应违规`).toHaveLength(0)
+    }
+  })
+})
+
+describe('样本标注版本口径', () => {
+  it('GrammarAnnotation 带 schemaVersion 与规则表版本，版本升级后旧样本可区分', () => {
+    const anno = buildAnnotation(
+      DEFAULT_STATE,
+      evaluateGrammar(DEFAULT_STATE),
+      // 任意合法渲染结果即可，版本断言不依赖几何
+      { paths: [], cuts: 1, symmetry: 1, size: 480, center: 240, clipRadius: 146 },
+      1,
+    )
+    expect(anno.schemaVersion).toBe(1)
+    expect(anno.version).toBe(RULES_VERSION)
   })
 })

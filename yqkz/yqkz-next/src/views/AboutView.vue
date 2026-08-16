@@ -4,7 +4,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { PROJECT_URL } from '@/core/project-links'
+import { REPO_URL, SITE_URL } from '@/core/project-links'
 import { buildSummarySheet } from '@/core/summary-sheet'
 import ProjectFooter from '@/components/shared/ProjectFooter.vue'
 import { CLASSICS, UNITS } from '@/core/pattern-data'
@@ -33,10 +33,10 @@ const phases = [
   { no: '四', name: '效果对比', desc: '通用模型 vs 语法约束模型 拉杆对比', out: '量化评估报告（FID / SSIM / 传承人评分）', status: '待开始' },
 ]
 
-/* 项目链接：地址统一取自 PROJECT_URL，部署 / 开源后只改那一处 */
+/* 项目链接：开源仓库地址取自 REPO_URL（project-links），开源后只改那一处 */
 const links = [
-  { label: '开源仓库', note: 'GITHUB · 即将开源 · OPENING SOON', href: PROJECT_URL },
-  { label: '联系我们', note: 'CONTACT · 即将开放 · OPENING SOON', href: PROJECT_URL },
+  { label: '开源仓库', note: 'GITHUB · 即将开源 · OPENING SOON', href: REPO_URL },
+  { label: '线上站点', note: 'SITE · 纹样语法实验室', href: SITE_URL },
 ]
 
 /* 一页纸摘要：答辩后发给评委的留档物，A4 竖版 PNG 直接可打印 */

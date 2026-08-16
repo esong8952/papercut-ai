@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useLabStore } from '@/stores/lab'
 import type { VerdictLevel } from '@/core/grammar-rules.data'
+import { RULES_VERSION } from '@/core/grammar-rules.data'
 import type { Verdict } from '@/core/grammar-rules'
 import {
   annotationFileName,
@@ -110,7 +111,7 @@ async function exportShareCard() {
 <template>
   <aside class="grammar-panel">
     <h3 class="gp-title">语法评判</h3>
-    <p class="gp-sub">GRAMMAR VERDICT · 规则 v0.2 待传承人校对</p>
+    <p class="gp-sub">GRAMMAR VERDICT · 规则 v{{ RULES_VERSION }} 待传承人校对</p>
 
     <TransitionGroup name="verdict" tag="div" class="verdict-list">
       <div
@@ -126,7 +127,7 @@ async function exportShareCard() {
               <span class="bubble">
                 <b :class="v.level">{{ stateMeta[v.level] }}</b> · {{ sourceLabel[v.source] }}
                 <em>「{{ v.text }}」</em>
-                <u>传承人口述 · 规则表 v0.2</u>
+                <u>传承人口述 · 规则表 v{{ RULES_VERSION }}</u>
               </span>
             </i>
           </span>

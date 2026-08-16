@@ -33,11 +33,28 @@
 - 删除无引用调试截图（根目录 step\*.png ×5、`yqkz/` 下 test-ar-\* / screenshot-ar-page / shots/）。
 - `ai/` 下 5 张生成图（约 14MB）与 `yqkz-next-备份-20260729/` 移出 git 跟踪（磁盘保留，.gitignore 已加模式）——仓库停止膨胀，历史未重写。
 
-### 新增 · core 纯函数层测试（vitest，21 条用例，`npm test`）
+### 新增 · core 纯函数层测试（vitest，首批 21 条，`npm test`）
 
 - `grammar-rules.test.ts`：匹配优先级（unit 精确 > kind > 兜底）、三级判定、搭配规则 a===b、整体规则、评语上限 6 条、占位符注入。
 - `pattern-renderer.test.ts`：**确定性**（同 state 两次渲染与 SVG 序列化逐字符一致——明信片与 AR 追踪目标逐像素同源的前提，用测试锁死）、默认组合对称重数 8 轴、三圈层标记齐全、全部经典组合可渲染。
 - `pattern-data.test.ts`：`stateFromQuery` 白名单校验（坏参数回落不白屏）、单元 id 唯一、CLASSICS 组合完整性、未知 id 抛错。
+
+### 新增 · 线上地址落地与链接三层分层（同日第二批）
+
+- `project-links.ts`：拆出 `SITE_URL`（线上正式站点，暂定千问办公通道 `https://ku8xen45.qwenwork.host`，2026-08-16 用户提供）与 `REPO_URL`（开源仓库占位）。**所有二维码/深链一律钉死 `SITE_URL`**——打印物（明信片、A4 摘要）与转发的分享卡不随导出时的访问环境变化，本地跑工坊打印的明信片 QR 从此指向线上而非 localhost。
+- `postcard.ts` 的 AR 二维码、`summary-sheet.ts` 的一页纸二维码、分享卡与掌上观纹的深链全部走 `SITE_URL` 口径；关于页第二张链接卡由占位"联系我们"改为"线上站点"。
+- `PatternPreview.vue`：删除 localhost 弹层警告——二维码已钉线上地址，本地开发手机也扫得开。
+- 换正式域名/开源时只改 `SITE_URL` / `REPO_URL` 两个常量。
+
+### 新增 · 规则表版本常量化 + 样本 schema 版本化
+
+- `grammar-rules.data.ts` 导出 `RULES_VERSION = '0.2'`（单一事实来源）：GrammarPanel 两处"规则表 v0.2"文案与 `GrammarAnnotation.version` 此前各自硬编码，现全部引用该常量。**规则表增删改必须递增版本号**。
+- `GrammarAnnotation` 新增 `schemaVersion: 1`（导出结构版本）并与 `version`（规则表版本）区分——规则升级后旧样本按版本区分口径，避免训练集混入不一致标注。
+
+### 新增 · 测试补强（26 条，+5）
+
+- `project-links.test.ts`：深链钉死 `SITE_URL` 的不变量（打印物场景）、三圈层参数完整、两常量独立。
+- `grammar-rules.test.ts`：**CLASSICS × 规则表一致性**——每条传承人认可的经典组合都不得触发 avoid 级评语（规则表扩充时防"老样子被判违规"）；样本标注版本字段断言。
 
 ---
 

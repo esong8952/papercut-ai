@@ -6,11 +6,15 @@
 import type { LabState } from './pattern-data'
 import { unitById } from './pattern-data'
 import type { Verdict } from './grammar-rules'
+import { RULES_VERSION } from './grammar-rules.data'
 import type { RenderResult } from './pattern-renderer'
 import { toSvgString } from './pattern-renderer'
 
 export interface GrammarAnnotation {
   id: string
+  /** 导出结构本身的版本（结构变更时递增），区别于规则表版本 */
+  schemaVersion: number
+  /** 评判时所用规则表版本（RULES_VERSION），规则升级后旧样本按它区分口径 */
   version: string
   createdAt: string
   composition: 'sancai-tuanhua' // 三才式团花（当前唯一构图，后续扩展）
@@ -43,7 +47,8 @@ export function buildAnnotation(
 
   return {
     id: `GRAMMAR-${pad4(sampleCount)}`,
-    version: '0.2',
+    schemaVersion: 1,
+    version: RULES_VERSION,
     createdAt: new Date().toISOString(),
     composition: 'sancai-tuanhua',
     frame: state.frame,
