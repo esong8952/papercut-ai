@@ -5,7 +5,7 @@
    ================================================================ */
 
 import QRCode from 'qrcode'
-import { PROJECT_URL } from './project-links'
+import { handUrlFor } from './project-links'
 import type { LabState } from './pattern-data'
 import { SLOT_NAMES, unitById } from './pattern-data'
 import type { Verdict } from './grammar-rules'
@@ -14,7 +14,7 @@ import type { RenderResult } from './pattern-renderer'
 import { toSvgString } from './pattern-renderer'
 
 export interface ShareCardOptions {
-  /** 二维码指向的项目链接（缺省用 PROJECT_URL） */
+  /** 二维码指向的链接（缺省为当前组合的掌上观纹深链） */
   url?: string
 }
 
@@ -182,7 +182,7 @@ export async function buildShareCard(
   const qrSize = 132
   const qrInset = 72
   const qrCanvas = document.createElement('canvas')
-  await QRCode.toCanvas(qrCanvas, opts.url ?? PROJECT_URL, {
+  await QRCode.toCanvas(qrCanvas, opts.url ?? handUrlFor(state), {
     width: qrSize * DPR,
     margin: 1,
     color: { dark: COLOR.ink, light: COLOR.paper },

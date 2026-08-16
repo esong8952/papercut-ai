@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useLabStore } from '@/stores/lab'
 import type { VerdictLevel } from '@/core/grammar-rules.data'
 import type { Verdict } from '@/core/grammar-rules'
@@ -39,6 +39,10 @@ const reduced =
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** 面板展示的评语单一来源：模板 v-for 与打字机 typed 都从这里派生，
+    将来若把条数截断从引擎挪到展示层，两数组仍天然同长不会越界 */
+const panelVerdicts = computed(() => lab.verdicts)
+
 /** 每条评语已打出的字数（落章后开始逐字浮现） */
 const typed = ref<number[]>([])
 let typeRaf = 0
@@ -46,14 +50,14 @@ let typeRaf = 0
 function startTyping() {
   cancelAnimationFrame(typeRaf)
   if (reduced) {
-    typed.value = lab.verdicts.map((v) => v.text.length)
+    typed.value = panelVerdicts.value.map((v) => v.text.length)
     return
   }
-  typed.value = lab.verdicts.map(() => 0)
+  typed.value = panelVerdicts.value.map(() => 0)
   const t0 = performance.now()
   const tick = (now: number) => {
     let done = true
-    typed.value = lab.verdicts.map((v, i) => {
+    typed.value = panelVerdicts.value.map((v, i) => {
       const begin = t0 + i * STAGGER + 520 // 等印章盖完再开写
       const n = Math.max(0, Math.floor((now - begin) / TYPE_MS))
       if (n < v.text.length) done = false
@@ -110,7 +114,7 @@ async function exportShareCard() {
 
     <TransitionGroup name="verdict" tag="div" class="verdict-list">
       <div
-        v-for="(v, i) in lab.verdicts" :key="`${lab.verdictGen}-${i}`"
+        v-for="(v, i) in panelVerdicts" :key="`${lab.verdictGen}-${i}`"
         class="verdict" :class="v.level"
         :style="{ '--i': i }"
       >

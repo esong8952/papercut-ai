@@ -8,6 +8,7 @@ import { SLOT_NAMES, unitById } from '@/core/pattern-data'
 import type { LayerId, PathSpec } from '@/core/pattern-renderer'
 import { toSvgString } from '@/core/pattern-renderer'
 import { carveSound } from '@/core/carve-sound'
+import { handUrlFor } from '@/core/project-links'
 
 // 立体预览整条 three 链路懒加载，不开就不进主包
 const Pattern3D = defineAsyncComponent(() => import('@/components/ar/Pattern3D.vue'))
@@ -39,10 +40,7 @@ const solidSvg = computed(() => toSvgString(lab.render))
 /* 扫码带走：把当前组合编进 /hand 链接，评委手机扫码全屏看 3D */
 const qrOpen = ref(false)
 const qrCanvas = ref<HTMLCanvasElement>()
-const handUrl = computed(() => {
-  const { frame, mid, core } = lab.state
-  return `${location.origin}${location.pathname}#/hand?f=${frame}&m=${mid}&c=${core}`
-})
+const handUrl = computed(() => handUrlFor(lab.state))
 /** localhost 地址手机扫了也打不开，弹层内给出局域网提示 */
 const isLocalhost = ['localhost', '127.0.0.1'].includes(location.hostname)
 

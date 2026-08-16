@@ -27,10 +27,18 @@ const targets = computed(() => [
 const shown = ref<number[]>([0, 0, 0, 0])
 let rollRaf = 0
 
+/* 总刀程依赖 DOM 量测，量测完成前显示"—"；首次出值直接落定，
+   不从 0 爬升（刀数/对称/线宽的开场滚动是刻意节奏，保留） */
+let lenSeeded = false
+
 watch(
   targets,
   (to) => {
     cancelAnimationFrame(rollRaf)
+    if (!lenSeeded && to[1] > 0) {
+      lenSeeded = true
+      shown.value[1] = to[1]
+    }
     if (reduced) {
       shown.value = [...to]
       return

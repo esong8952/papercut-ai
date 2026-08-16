@@ -8,7 +8,7 @@
    ================================================================ */
 
 import QRCode from 'qrcode'
-import { PROJECT_URL } from './project-links'
+import { arUrlFor } from './project-links'
 import type { LabState } from './pattern-data'
 import { SLOT_NAMES, unitById } from './pattern-data'
 import { renderPattern, toSvgString } from './pattern-renderer'
@@ -190,10 +190,10 @@ async function makeQr(url: string, px: number): Promise<HTMLCanvasElement> {
  * 天然同源 —— AR 页据此重建的正面图与实物明信片一致，追踪特征才对得上。
  */
 export function postcardArUrl(state: LabState, origin?: string): string {
-  const base =
-    origin ??
-    (typeof location !== 'undefined' ? location.origin + location.pathname : PROJECT_URL + '/')
-  return `${base.replace(/#.*$/, '')}#/ar?f=${state.frame}&m=${state.mid}&c=${state.core}`
+  if (origin) {
+    return `${origin.replace(/#.*$/, '')}#/ar?f=${state.frame}&m=${state.mid}&c=${state.core}`
+  }
+  return arUrlFor(state)
 }
 
 /** 缺省题字：主体纹样名去「纹」+「团花」，如 田字纹 → 田字团花 */

@@ -6,7 +6,7 @@
    ================================================================ */
 
 import QRCode from 'qrcode'
-import { PROJECT_URL } from './project-links'
+import { siteBase } from './project-links'
 import { CLASSICS, DEFAULT_STATE, UNITS } from './pattern-data'
 import { GLOBAL_RULES, PAIR_RULES, SLOT_RULES } from './grammar-rules.data'
 import { renderPattern, toSvgString } from './pattern-renderer'
@@ -265,7 +265,7 @@ export async function buildSummarySheet(): Promise<Blob> {
 
   const qrSize = 116
   const qrCanvas = document.createElement('canvas')
-  await QRCode.toCanvas(qrCanvas, PROJECT_URL, {
+  await QRCode.toCanvas(qrCanvas, siteBase(), {
     width: qrSize * DPR,
     margin: 1,
     color: { dark: COLOR.ink, light: COLOR.paper },
