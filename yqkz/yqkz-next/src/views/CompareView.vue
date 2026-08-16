@@ -2,18 +2,15 @@
 /* 成果对比页：期数进度 → 真迹×AI 滑块 → 合规vs违规 → 数据看板 */
 import type { CompareDashboardEntry, CompareSliderPair, VerdictPair } from '@/types/work'
 import compareData from '@/data/compare-data.json'
+import { PHASES } from '@/data/phases'
 import BeforeAfterSlider from '@/components/compare/BeforeAfterSlider.vue'
 import VerdictPairCard from '@/components/compare/VerdictPairCard.vue'
 import DataDashboard from '@/components/compare/DataDashboard.vue'
 import MagnifierLens from '@/components/compare/MagnifierLens.vue'
 import ProjectFooter from '@/components/shared/ProjectFooter.vue'
 
-const phases = [
-  { no: '一', name: '语法采集', desc: '纹样单元库 + 传承人访谈校对规则表', status: '进行中' },
-  { no: '二', name: '数据构建', desc: '语法标注样本集 → LoRA 训练数据', status: '待开始' },
-  { no: '三', name: '模型训练', desc: 'kohya_ss 训练 · 触发词 yueqing_xwkz', status: '待开始' },
-  { no: '四', name: '效果对比', desc: '通用模型 vs 语法约束模型 拉杆对比', status: '待开始' },
-]
+/* 四期进度条与关于页路线图同源（data/phases.ts），改一处全站同步 */
+const phases = PHASES
 
 const sliderPairs = compareData.sliderPairs as CompareSliderPair[]
 const verdictPairs = compareData.verdictPairs as VerdictPair[]
@@ -27,7 +24,7 @@ const lensPair = sliderPairs[sliderPairs.length - 1]
   <div class="compare-view">
     <header class="cp-head">
       <h1 class="ch-title">成果对比</h1>
-      <p class="ch-sub">TRAINING PROGRESS · 每一期模型的进步，都对着传承人的标准来量</p>
+      <p class="ch-sub">FINALE · 刀见真章 · TRAINING PROGRESS · 每一期模型的进步，都对着传承人的标准来量</p>
     </header>
 
     <div class="phase-list">

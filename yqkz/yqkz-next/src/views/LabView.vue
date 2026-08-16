@@ -21,7 +21,7 @@ onMounted(() => {
     <DesktopHint />
     <header class="lab-head">
       <h1 class="lh-title">纹样语法实验室</h1>
-      <p class="lh-sub">PATTERN GRAMMAR LAB · 拆解乐清细纹刻纸的构图规则，把老艺人的手上功夫写成可传承的语法</p>
+      <p class="lh-sub">CH.2 · 刀在规矩里 · PATTERN GRAMMAR LAB · 拆解乐清细纹刻纸的构图规则，把老艺人的手上功夫写成可传承的语法</p>
     </header>
 
     <div class="lab-grid">

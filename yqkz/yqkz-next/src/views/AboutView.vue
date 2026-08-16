@@ -9,6 +9,7 @@ import { buildSummarySheet } from '@/core/summary-sheet'
 import ProjectFooter from '@/components/shared/ProjectFooter.vue'
 import { CLASSICS, UNITS } from '@/core/pattern-data'
 import { GLOBAL_RULES, PAIR_RULES, SLOT_RULES } from '@/core/grammar-rules.data'
+import { PHASES } from '@/data/phases'
 
 /* 研究基座：实时统计自语法引擎真实数据，规则表扩充后数字自动增长 */
 const scale = [
@@ -25,13 +26,16 @@ const innovations = [
   { no: '03', title: '传承人在环的评判闭环', desc: '语法标注数据集驱动 LoRA 训练，生成结果再交回传承人打分，FID / SSIM 与人工评分双轨量化，AI 先学规矩再动刀。' },
 ]
 
-/* 四阶段与 CompareView 期数保持一致，每期标注可验收的产出物 */
-const phases = [
-  { no: '一', name: '语法采集', desc: '纹样单元库 + 传承人访谈校对规则表', out: '纹样单元库 · 语法规则表 · 语法实验室工具', status: '进行中' },
-  { no: '二', name: '数据构建', desc: '语法标注样本集 → LoRA 训练数据', out: 'JSON 语法标注数据集', status: '待开始' },
-  { no: '三', name: '模型训练', desc: 'kohya_ss 训练 · 触发词 yueqing_xwkz', out: '细纹刻纸 LoRA 模型权重', status: '待开始' },
-  { no: '四', name: '效果对比', desc: '通用模型 vs 语法约束模型 拉杆对比', out: '量化评估报告（FID / SSIM / 传承人评分）', status: '待开始' },
-]
+/* 四阶段路线：全站唯一事实来源 data/phases.ts（顶栏进度锚点 / CompareView / 落款同源） */
+const phases = PHASES
+
+/* 传承人口述活档案：访谈完成前先亮出已录入的规矩原文，
+   让「传承人在环」的承诺有实体；访谈校对后整卡换为传承人档案 */
+const ruleCount = SLOT_RULES.length + PAIR_RULES.length + GLOBAL_RULES.length
+const oralQuotes = [
+  SLOT_RULES.find((r) => r.when.unit === 'juchi')?.note,
+  PAIR_RULES.find((r) => r.a === 'juchi' && r.b === 'juchi')?.note,
+].filter((s): s is string => Boolean(s))
 
 /* 项目链接：开源仓库地址取自 REPO_URL（project-links），开源后只改那一处 */
 const links = [
@@ -147,18 +151,17 @@ onBeforeUnmount(() => ctx?.revert())
       </div>
     </section>
 
-    <!-- 传承人介绍 -->
+    <!-- 传承人：访谈前的口述采集活档案（访谈后换真人卡） -->
     <section class="sec">
       <h2 class="sec-title">传承人</h2>
       <div class="master-card">
         <div class="mc-avatar">像</div>
-        <dl class="mc-fields">
-          <!-- TODO: 传承人访谈后填充以下字段 -->
-          <div class="mf"><dt>姓名</dt><dd>待访谈后填充</dd></div>
-          <div class="mf"><dt>刀龄</dt><dd>待访谈后填充</dd></div>
-          <div class="mf"><dt>代表作</dt><dd>待访谈后填充</dd></div>
-        </dl>
-        <p class="mc-note">INTERVIEW PENDING · 访谈资料整理中</p>
+        <div class="mc-body">
+          <p class="mc-name">传承人口述 · 采集进行中</p>
+          <p v-for="q in oralQuotes" :key="q" class="mc-quote">「{{ q }}」</p>
+          <p class="mc-progress">已录 {{ ruleCount }} 条规矩 · 规则表 v0.2 · 持续录入中</p>
+        </div>
+        <p class="mc-note">INTERVIEW PENDING · 访谈资料整理中，逐条校对后替换本卡</p>
       </div>
     </section>
 
@@ -228,13 +231,13 @@ onBeforeUnmount(() => ctx?.revert())
 .in-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 3px; color: var(--ink); font-weight: 500; }
 .in-desc { margin-top: 6px; font-size: 12.5px; line-height: 1.9; letter-spacing: 1px; color: var(--ink-2); text-align: justify; }
 
-/* 传承人占位卡 */
+/* 传承人口述活档案卡（访谈后换真人档案） */
 .master-card { border: 1px solid var(--ink-4); background: var(--bg-card); padding: 20px; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; align-items: center; }
 .mc-avatar { width: 72px; height: 72px; display: grid; place-items: center; border: 1px solid var(--ink-4); background: var(--bg-2); font-family: var(--font-cn); font-size: 24px; color: var(--ink-4); }
-.mc-fields { display: flex; flex-direction: column; gap: 8px; }
-.mf { display: flex; gap: 14px; align-items: baseline; }
-.mf dt { flex: none; font-family: var(--font-cn); font-size: 13px; letter-spacing: 3px; color: var(--ink-2); }
-.mf dd { font-family: var(--font-cn); font-size: 13px; letter-spacing: 1px; color: var(--ink-3); }
+.mc-body { display: flex; flex-direction: column; gap: 8px; }
+.mc-name { font-family: var(--font-cn); font-size: 13px; letter-spacing: 3px; color: var(--ink-2); }
+.mc-quote { font-family: var(--font-cn); font-size: 14px; line-height: 1.9; letter-spacing: 1px; color: var(--ink-2); }
+.mc-progress { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.5px; color: var(--accent); }
 .mc-note { grid-column: 1 / -1; margin-top: 4px; border-top: 1px solid var(--ink-4); padding-top: 10px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; }
 
 /* 技术路线（与 CompareView 期数进度条同款） */

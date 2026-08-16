@@ -70,7 +70,7 @@ onMounted(() => {
     <header class="rp-head">
       <h1 class="rh-title">AI 转绘</h1>
       <p class="rh-sub">
-        SKETCH TO PATTERN · 随手线稿，按细纹刻纸语法重新演绎
+        CH.3 · 刀在 AI 手里 · SKETCH TO PATTERN · 随手线稿，按细纹刻纸语法重新演绎
         <span v-if="isMockMode()" class="mock-hint">语法规则引擎驱动 · RULE-BASED BASELINE · 阶段三接入 LoRA 推理</span>
       </p>
     </header>

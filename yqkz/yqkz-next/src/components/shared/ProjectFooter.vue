@@ -1,7 +1,11 @@
 <script setup lang="ts">
 /* 项目属性落款：国创项目正式性标识，挂在成果对比 / 关于两个浏览型长页面底部
    信息与申报书口径一致；朱砂只用于四角十字（品牌符号），其余走墨色层级 */
+import { CURRENT_PHASE } from '@/data/phases'
+
 const YEAR = '2026'
+/* 研究阶段与路线图同源（data/phases.ts），推进后落款自动跟随 */
+const phaseLabel = `第${CURRENT_PHASE.no}期 · ${CURRENT_PHASE.name}`
 </script>
 
 <template>
@@ -15,7 +19,7 @@ const YEAR = '2026'
     <p class="pf-name">AI 语义操作视角下乐清细纹刻纸数字化保护与活化设计</p>
     <dl class="pf-meta">
       <div class="pm"><dt>项目类别</dt><dd>创新训练项目</dd></div>
-      <div class="pm"><dt>研究阶段</dt><dd>第一期 · 语法采集</dd></div>
+      <div class="pm"><dt>研究阶段</dt><dd>{{ phaseLabel }}</dd></div>
       <div class="pm"><dt>技术路线</dt><dd>纹样语法体系 → LoRA 训练 → 传承人评判</dd></div>
     </dl>
     <p class="pf-foot">YUEQING FINE-LINE PAPERCUT × AI · {{ YEAR }}</p>
