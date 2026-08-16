@@ -29,10 +29,11 @@
   --red-d:        #8E2716;    /* 朱砂深 */
   --red-tint:     rgba(194,55,32,0.07);   /* 朱砂淡底 */
 
-  /* ── Header 色系 ── */
-  --header-bg:    #1C1C1C;    /* Header 背景：墨黑 */
-  --header-bg-d:  #0F0F0F;    /* Header 底：深墨 */
-  --header-br:    rgba(255,255,255,0.08);  /* Header 边框 */
+  /* ── Header 色系（纸墨直角语言：纸底半透明，无毛玻璃）── */
+  --header-bg:    rgba(244,243,237,0.92);  /* Header 背景：纸底半透明 */
+  --header-bg-d:  #E9E6DB;    /* Header 底：纸深 */
+  --header-br:    rgba(22,21,17,0.25);     /* Header 边框：墨线 */
+  --hover-dim:    rgba(22,21,17,0.06);     /* 中性 hover 底（导航等非语义场景） */
 
   /* ── 画布 ── */
   --canvas:       #FFFFFF;    /* 画布底色 */
@@ -79,9 +80,10 @@
   --red:          #D6543C;
   --red-d:        #A93A26;
   --red-tint:     rgba(214,84,60,0.1);
-  --header-bg:    #0A0A0A;
+  --header-bg:    rgba(18,17,14,0.92);
   --header-bg-d:  #050505;
-  --header-br:    rgba(255,255,255,0.06);
+  --header-br:    rgba(244,243,237,0.18);
+  --hover-dim:    rgba(244,243,237,0.08);
   --canvas:       #FAFAF8;
   --canvas-bdr:   #3D3D3D;
   --sep:          rgba(255,255,255,0.06);
