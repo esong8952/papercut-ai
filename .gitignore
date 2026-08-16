@@ -38,3 +38,8 @@ yqkz/deploy.zip
 yqkz/deploy/
 yqkz/deploy(story)/
 yqkz/__pycache__/
+
+# 历史产物停止跟踪（磁盘保留，git 不再跟踪）
+ai/generated_image_*.png
+ai/__pycache__/
+yqkz/yqkz-next-备份-*/
