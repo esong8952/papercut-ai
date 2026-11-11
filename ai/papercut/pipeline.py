@@ -61,7 +61,7 @@ def _fail_report(source, result):
     )
 
 
-def _report(source, result, master, labels, summary, contract, min_bridge, median_bridge):
+def _report(source, result, master, summary, contract, min_bridge, median_bridge):
     w, h = result["working_size"]
     n_regions = len(master["closed_regions"])
     n_holes = len(master["holes"])
@@ -105,6 +105,9 @@ def run_pipeline(source, output):
 
     # 1. 提取契约失败 -> 写 report.md 优雅退出（不崩溃）
     if result["contract"] != "PASS":
+        # 清理同目录上次 PASS 的旧产出，避免报告宣称"未产出"与目录残留矛盾
+        for n in ("planar_master.json", "grammar_labels.json"):
+            (output / n).unlink(missing_ok=True)
         (output / "report.md").write_text(_fail_report(source, result), encoding="utf-8")
         return dict(contract=result["contract"], ok=False, output=str(output))
 
@@ -138,7 +141,7 @@ def run_pipeline(source, output):
     (output / "grammar_labels.json").write_text(
         json.dumps(grammar, ensure_ascii=False, indent=2), encoding="utf-8")
     (output / "report.md").write_text(
-        _report(source, result, master_out, labels, summary, contract, min_bridge, median_bridge),
+        _report(source, result, master_out, summary, contract, min_bridge, median_bridge),
         encoding="utf-8")
 
     return dict(contract=contract, ok=(contract == "PASS"), summary=summary,

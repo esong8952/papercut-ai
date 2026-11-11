@@ -51,6 +51,8 @@ def test_pipeline_synthetic_red_square(tmp_path):
     # grammar_labels.json 附带指标字段齐全
     for key in ("summary", "paper_components", "min_bridge_px", "median_bridge_px", "working_size"):
         assert key in grammar
+    assert grammar["min_bridge_px"] > 0
+    assert grammar["min_bridge_px"] <= grammar["median_bridge_px"]
     assert grammar["paper_components"] == 1
     assert grammar["summary"]["total"] == len(hole_ids)
 
