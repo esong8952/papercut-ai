@@ -8,12 +8,9 @@ import argparse
 import json
 from pathlib import Path
 
-import cv2
-import numpy as np
-from skimage.morphology import skeletonize
-
 from ai.papercut._of import ensure_of
 from ai.papercut.binarize import load_rgb, paper_mask
+from ai.papercut.metrics import bridge_stats
 from ai.papercut.extract import extract_master
 from ai.papercut.units import classify_hole
 from ai.papercut.anchor import anchor_roles, grammar_summary
@@ -23,18 +20,6 @@ ensure_of()
 from ornamentforge.current.planar.contract import PlanarMasterV1
 
 _UNIT_ORDER = ["圆点", "三角", "方孔", "待确认"]
-
-
-def bridge_stats(source):
-    """最细/中位留纸：纸骨架上 EDT 直径（纸桥最窄处，太细会断）。空前景回退 0。"""
-    rgb = load_rgb(source)
-    mask, _ = paper_mask(rgb)
-    dist = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
-    skel = skeletonize(mask.astype(bool))
-    bridge = 2 * dist[skel]
-    if bridge.size == 0:
-        return 0.0, 0.0
-    return float(bridge.min()), float(np.median(bridge))
 
 
 def _unit_table(unit_counts):
@@ -125,8 +110,11 @@ def run_pipeline(source, output):
     # 5. 语法汇总
     summary = grammar_summary(labels)
 
-    # 6. 最细/中位留纸
-    min_bridge, median_bridge = bridge_stats(source)
+    # 6. 最细/中位留纸（复用 metrics.bridge_stats：掩膜 -> 厚度分布 dict）
+    rgb = load_rgb(source)
+    mask, _ = paper_mask(rgb)
+    bridges = bridge_stats(mask)
+    min_bridge, median_bridge = bridges["min"], bridges["median"]
 
     # 7. 写三个产出文件
     (output / "planar_master.json").write_text(
