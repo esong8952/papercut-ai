@@ -36,15 +36,25 @@ def bridge_stats(mask):
 
 
 def hole_density(mask, min_hole_area=2):
-    """内轮廓（hierarchy 父 != -1）即镂空孔：孔数与孔面积/设计面积。空掩膜守卫。"""
+    """镂空孔 = (1-mask) 的 8 连通分量中不触碰图像边界者（触边的是外部背景/开放切口）。
+
+    孔面积用精确像素计数，与 paper_area 的 mask.sum() 同口径，避免 contourArea
+    多边形近似对小孔的系统性高估。空掩膜时唯一背景分量触边 -> 0 孔、比例 0。
+    """
     mask = _norm(mask)
-    contours, hier = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
-    holes = []
-    if hier is not None:  # 空掩膜时 findContours 返回 hierarchy=None
-        holes = [cv2.contourArea(c) for i, c in enumerate(contours)
-                 if hier[0][i][3] != -1 and cv2.contourArea(c) >= min_hole_area]
     paper_area = int(mask.sum())
-    hole_area = float(sum(holes))
+    inv = (1 - mask).astype(np.uint8)
+    n, _, stats, _ = cv2.connectedComponentsWithStats(inv, 8)
+    h, w = mask.shape
+    hole_area = 0
+    hole_count = 0
+    for i in range(1, n):
+        x, y, bw, bh, area = stats[i]
+        if x == 0 or y == 0 or x + bw >= w or y + bh >= h:
+            continue  # 触边 = 外部背景，不是孔
+        if area >= min_hole_area:
+            hole_area += int(area)
+            hole_count += 1
     design_area = paper_area + hole_area
-    return dict(hole_count=len(holes), hole_area_total=hole_area, paper_area=paper_area,
+    return dict(hole_count=hole_count, hole_area_total=float(hole_area), paper_area=paper_area,
                 hole_area_ratio=hole_area / design_area if design_area > 0 else 0.0)
