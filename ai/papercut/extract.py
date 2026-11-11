@@ -3,18 +3,16 @@
 
 移植自已验证原型 papercut_adapt.py（第 1-4 节），契约校验复用 OrnamentForge。
 """
-import os
-import sys
 from hashlib import sha256
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+from ai.papercut._of import ensure_of
 from ai.papercut.binarize import CHROMA_THR, load_rgb, paper_mask
 
-_OF_SRC = os.environ.get("ORNAMENTFORGE_SRC", r"D:\des\临时\ref-repos\OrnamentForge\scripts\runtime\src")
-sys.path.insert(0, _OF_SRC)
+ensure_of()
 from ornamentforge.current.planar.contract import PlanarMasterV1
 
 

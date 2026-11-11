@@ -2,12 +2,20 @@
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PIL import Image
+
+# OF 缺失（换机/外发）时整模块优雅 skip，而非 collection error
+pytest.importorskip("ornamentforge.current.planar.contract")
 
 from ai.papercut.extract import extract_master
 
-SRC = Path(r"D:\des\PR\to circle\样本\导出\图片\00-未标注_卢发良馆孤儿图\LF-11.jpeg")
+# 样本路径相对仓库根（tests/papercut/ 上两级），缺失时仅该测试 skip
+SRC = (Path(__file__).resolve().parents[2]
+       / "样本" / "导出" / "图片" / "00-未标注_卢发良馆孤儿图" / "LF-11.jpeg")
 
+
+@pytest.mark.skipif(not SRC.exists(), reason=f"样本缺失：{SRC}")
 def test_lf11_contract_pass():
     result = extract_master(SRC)
     assert result["contract"] == "PASS"

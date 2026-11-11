@@ -2,7 +2,11 @@
 import json
 
 import numpy as np
+import pytest
 from PIL import Image
+
+# OF 缺失（换机/外发）时整模块优雅 skip，而非 collection error
+pytest.importorskip("ornamentforge.current.planar.contract")
 
 from ai.papercut.pipeline import run_pipeline
 

@@ -6,23 +6,20 @@
 """
 import argparse
 import json
-import os
-import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
 from skimage.morphology import skeletonize
 
+from ai.papercut._of import ensure_of
 from ai.papercut.binarize import load_rgb, paper_mask
 from ai.papercut.extract import extract_master
 from ai.papercut.units import classify_hole
 from ai.papercut.anchor import anchor_roles, grammar_summary
 
-# 契约校验复用 OrnamentForge（与 extract.py 同源）
-_OF_SRC = os.environ.get("ORNAMENTFORGE_SRC", r"D:\des\临时\ref-repos\OrnamentForge\scripts\runtime\src")
-if _OF_SRC not in sys.path:
-    sys.path.insert(0, _OF_SRC)
+# 契约校验复用 OrnamentForge（路径引导与 extract.py 共用 _of.ensure_of）
+ensure_of()
 from ornamentforge.current.planar.contract import PlanarMasterV1
 
 _UNIT_ORDER = ["圆点", "三角", "方孔", "待确认"]

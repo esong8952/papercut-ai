@@ -1,0 +1,16 @@
+# 刻纸矢量化管线（ai/papercut）依赖 —— scoped 到本包，不扰动 TS 项目根。
+# 安装：python -m pip install -r ai/papercut/requirements.txt
+#
+# 另有外部仓库依赖 OrnamentForge（不在 PyPI，契约校验用）：
+#   默认路径 D:\des\临时\ref-repos\OrnamentForge\scripts\runtime\src，
+#   可用环境变量 ORNAMENTFORGE_SRC 覆盖；缺失时相关测试自动 skip。
+
+# 运行时
+numpy>=1.24
+opencv-python-headless>=4.8
+scikit-image>=0.22,<0.27    # 本机验证版本 0.26.0
+Pillow>=10.0
+jsonschema>=4.0             # OrnamentForge 契约校验使用
+
+# 测试
+pytest>=7.0
