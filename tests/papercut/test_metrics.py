@@ -1,8 +1,12 @@
 # tests/papercut/test_metrics.py
+import json
+
 import cv2
 import numpy as np
+from PIL import Image
 
-from ai.papercut.metrics import connectivity, bridge_stats, hole_density, symmetry
+from ai.papercut.metrics import (connectivity, bridge_stats, hole_density, symmetry,
+                                 width_distribution, compute_metrics)
 
 
 def test_connectivity_single():
@@ -161,9 +165,6 @@ def test_symmetry_large_nonsquare_downsample():
     assert s["reflection"] > 0.95
 
 
-from ai.papercut.metrics import width_distribution, compute_metrics
-
-
 def test_width_distribution_histogram():
     mask = np.zeros((100,100), np.uint8); mask[20:80,20:80]=1
     d = width_distribution(mask)
@@ -171,8 +172,32 @@ def test_width_distribution_histogram():
     assert sum(d["histogram"]) > 0
 
 
+def test_width_distribution_empty_mask():
+    """空前景：骨架为空 -> 全 0 直方图/全 0 bin_edges/全 0 bridge 统计，不崩溃。"""
+    d = width_distribution(np.zeros((100, 100), np.uint8))
+    assert d["histogram"] == [0] * 20
+    assert d["bin_edges"] == [0.0] * 21
+    for k in ("min", "median", "mean", "std", "p5", "p95"):
+        assert d[k] == 0.0
+
+
+def test_bridge_stats_full_mask():
+    """全前景（饱和图二值化失败）：EDT 全为 FLT_MAX，守卫须回退全 0 而非 inf/nan。"""
+    b = bridge_stats(np.ones((100, 100), np.uint8))
+    assert b == dict(min=0.0, median=0.0, mean=0.0, std=0.0, p5=0.0, p95=0.0)
+
+
+def test_width_distribution_full_mask():
+    """全前景：np.histogram 不得因 inf 抛 ValueError，回退与空前景一致的全 0。"""
+    d = width_distribution(np.ones((100, 100), np.uint8))
+    assert d["histogram"] == [0] * 20
+    assert d["bin_edges"] == [0.0] * 21
+    for k in ("min", "median", "mean", "std", "p5", "p95"):
+        assert d[k] == 0.0
+    json.dumps(d, allow_nan=False)
+
+
 def test_compute_metrics_keys(tmp_path):
-    from PIL import Image
     arr = np.full((300,300,3), 255, np.uint8)
     arr[50:250,50:250] = (200,20,30)
     arr[120:180,120:180] = 255
@@ -181,3 +206,16 @@ def test_compute_metrics_keys(tmp_path):
     for k in ("connectivity","bridge","hole_density","symmetry","width_distribution"):
         assert k in m
     assert m["connectivity"] == 1
+    json.dumps(m, allow_nan=False)  # JSON 契约：不得出现 Infinity/NaN
+
+
+def test_compute_metrics_saturated_red_json(tmp_path):
+    """端到端：整幅饱和纯红 (200,20,30) -> 掩膜全 1，五指标仍成功且 JSON 合法。"""
+    p = tmp_path / "saturated.png"
+    Image.fromarray(np.full((300, 300, 3), (200, 20, 30), np.uint8)).save(p)
+    m = compute_metrics(p)
+    for k in ("connectivity", "bridge", "hole_density", "symmetry", "width_distribution"):
+        assert k in m
+    assert m["bridge"] == dict(min=0.0, median=0.0, mean=0.0, std=0.0, p5=0.0, p95=0.0)
+    assert m["width_distribution"]["histogram"] == [0] * 20
+    json.dumps(m, allow_nan=False)

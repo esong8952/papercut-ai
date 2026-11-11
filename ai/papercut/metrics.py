@@ -29,35 +29,48 @@ def connectivity(mask, min_area=50):
 def _skeleton_widths(mask):
     """纸骨架上的 EDT 直径数组（2*距离）；空前景守卫返回空数组。
 
+    全前景（二值化失败的饱和图）与空前景同样回退全 0：全 1 掩膜无背景像素，
+    distanceTransform 返回 FLT_MAX，2*FLT_MAX 溢出成 inf，统计变 inf/nan 且
+    np.histogram 抛 ValueError。不补零边框，以免改变正常掩膜的 EDT 口径。
+
     bridge_stats 与 width_distribution 共用，避免各处重复写 EDT+骨架逻辑。
     """
     mask = _norm(mask)
-    if not mask.any():
+    if not mask.any() or mask.all():
         return np.empty(0, dtype=np.float64)
     dist = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
     skel = skeletonize(mask.astype(bool))
     return 2 * dist[skel]
 
 
-def bridge_stats(mask):
-    """纸骨架上 EDT 直径（2*距离）的分布统计。空前景回退全 0。"""
-    w = _skeleton_widths(mask)
+def _width_stats(w):
+    """已算好的宽度数组 -> min/median/mean/std/p5/p95；空数组回退全 0。
+
+    与 _skeleton_widths 配对：EDT+骨架只算一次，多处统计共享同一数组。
+    """
     if w.size == 0:
         return dict(min=0.0, median=0.0, mean=0.0, std=0.0, p5=0.0, p95=0.0)
     return dict(min=float(w.min()), median=float(np.median(w)), mean=float(w.mean()),
                 std=float(w.std()), p5=float(np.percentile(w, 5)), p95=float(np.percentile(w, 95)))
 
 
+def bridge_stats(mask):
+    """纸骨架上 EDT 直径（2*距离）的分布统计。空/全前景回退全 0。"""
+    return _width_stats(_skeleton_widths(mask))
+
+
 def width_distribution(mask, bins=20):
     """骨架线宽直方图（histogram/bin_edges）+ bridge_stats 统计。
 
-    空前景回退：全 0 直方图 + 全 0 bin_edges + 全 0 bridge 统计。
+    空/全前景回退：全 0 直方图 + 全 0 bin_edges + 全 0 bridge 统计。
+    EDT+骨架只算一次，直方图与 bridge 统计共享同一宽度数组。
     """
     w = _skeleton_widths(mask)
+    stats = _width_stats(w)
     if w.size == 0:
-        return dict(histogram=[0]*bins, bin_edges=[0.0]*(bins+1), **bridge_stats(mask))
+        return dict(histogram=[0]*bins, bin_edges=[0.0]*(bins+1), **stats)
     hist, edges = np.histogram(w, bins=bins)
-    return dict(histogram=hist.tolist(), bin_edges=edges.tolist(), **bridge_stats(mask))
+    return dict(histogram=hist.tolist(), bin_edges=edges.tolist(), **stats)
 
 
 def hole_density(mask, min_hole_area=2):
