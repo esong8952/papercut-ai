@@ -159,3 +159,25 @@ def test_symmetry_large_nonsquare_downsample():
     mask[100:500, 200:1000] = 1
     s = symmetry(mask)
     assert s["reflection"] > 0.95
+
+
+from ai.papercut.metrics import width_distribution, compute_metrics
+
+
+def test_width_distribution_histogram():
+    mask = np.zeros((100,100), np.uint8); mask[20:80,20:80]=1
+    d = width_distribution(mask)
+    assert "histogram" in d and "bin_edges" in d
+    assert sum(d["histogram"]) > 0
+
+
+def test_compute_metrics_keys(tmp_path):
+    from PIL import Image
+    arr = np.full((300,300,3), 255, np.uint8)
+    arr[50:250,50:250] = (200,20,30)
+    arr[120:180,120:180] = 255
+    p = tmp_path/"syn.png"; Image.fromarray(arr).save(p)
+    m = compute_metrics(p)
+    for k in ("connectivity","bridge","hole_density","symmetry","width_distribution"):
+        assert k in m
+    assert m["connectivity"] == 1

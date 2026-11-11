@@ -6,6 +6,8 @@
 - bridge_stats：留纸厚度（纸骨架 EDT 直径分布，太细会刻断）
 - hole_density：镂空密度（孔数 + 孔面积占设计面积比）
 - symmetry：对称性（反射轴扫描 / 旋转折叠的最大 IoU）
+- width_distribution：线宽分布（骨架 EDT 直径直方图 + bridge 统计）
+- compute_metrics：聚合入口（图像路径 -> 五指标 + params 的 JSON dict）
 """
 import cv2
 import numpy as np
@@ -24,16 +26,38 @@ def connectivity(mask, min_area=50):
     return int((stats[1:, cv2.CC_STAT_AREA] >= min_area).sum())
 
 
-def bridge_stats(mask):
-    """纸骨架上 EDT 直径（2*距离）的分布统计。空前景回退全 0。"""
+def _skeleton_widths(mask):
+    """纸骨架上的 EDT 直径数组（2*距离）；空前景守卫返回空数组。
+
+    bridge_stats 与 width_distribution 共用，避免各处重复写 EDT+骨架逻辑。
+    """
     mask = _norm(mask)
+    if not mask.any():
+        return np.empty(0, dtype=np.float64)
     dist = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
     skel = skeletonize(mask.astype(bool))
-    w = 2 * dist[skel]
+    return 2 * dist[skel]
+
+
+def bridge_stats(mask):
+    """纸骨架上 EDT 直径（2*距离）的分布统计。空前景回退全 0。"""
+    w = _skeleton_widths(mask)
     if w.size == 0:
         return dict(min=0.0, median=0.0, mean=0.0, std=0.0, p5=0.0, p95=0.0)
     return dict(min=float(w.min()), median=float(np.median(w)), mean=float(w.mean()),
                 std=float(w.std()), p5=float(np.percentile(w, 5)), p95=float(np.percentile(w, 95)))
+
+
+def width_distribution(mask, bins=20):
+    """骨架线宽直方图（histogram/bin_edges）+ bridge_stats 统计。
+
+    空前景回退：全 0 直方图 + 全 0 bin_edges + 全 0 bridge 统计。
+    """
+    w = _skeleton_widths(mask)
+    if w.size == 0:
+        return dict(histogram=[0]*bins, bin_edges=[0.0]*(bins+1), **bridge_stats(mask))
+    hist, edges = np.histogram(w, bins=bins)
+    return dict(histogram=hist.tolist(), bin_edges=edges.tolist(), **bridge_stats(mask))
 
 
 def hole_density(mask, min_hole_area=2):
@@ -115,3 +139,18 @@ def symmetry(mask, angle_step=5, folds=(2, 3, 4, 6, 8), work=512):
         rot = cv2.warpAffine(mask, Rm, (W, H))
         best_rot = max(best_rot, _iou(mask, rot))
     return dict(reflection=best_ref, rotational=best_rot)
+
+
+def compute_metrics(path, work=2048, angle_step=1):
+    """聚合入口：图像路径 -> 五指标 + params 的 JSON 可序列化 dict。
+
+    symmetry 用 angle_step=1（比默认 5 更准，避免漏窄对称峰）；symmetry 自身
+    默认参数不改。params 记录 work/symmetry_angle_step，保证基线跨批可比。
+    """
+    from ai.papercut.binarize import load_rgb, paper_mask
+    rgb = load_rgb(path, work=work)
+    mask, _ = paper_mask(rgb)
+    return dict(connectivity=connectivity(mask), bridge=bridge_stats(mask),
+                hole_density=hole_density(mask), symmetry=symmetry(mask, angle_step=angle_step),
+                width_distribution=width_distribution(mask),
+                params=dict(work=work, symmetry_angle_step=angle_step))
