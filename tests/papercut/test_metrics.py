@@ -118,3 +118,44 @@ def test_asymmetric_low():
     cv2.fillPoly(mask, [pts], 1)
     s = symmetry(mask)
     assert s["reflection"] < 0.8
+
+
+def test_pinwheel_chiral_rotational_not_reflection():
+    """手性风车：4 折旋转对称但无反射对称，锁住 reflection/rotational 不串位。
+
+    取一个不对称叶片，绕中心旋转复制 4 份（每份 90°）成风车。圆/方两测试的
+    reflection 与 rotational 均 ~1.0，对“反射被误算成旋转/两者结果对调”无鉴别力；
+    本图 rotational 高而 reflection 低，实测把反射误算成旋转时 reflection→1.0，
+    本断言 ref<0.8 立即失败。实测 rotational=0.9982、reflection=0.4572
+    （angle_step=1 细扫 reflection=0.4704，确属手性而非粗扫漏峰）。
+    """
+    size = 400
+    c = size / 2
+    mask = np.zeros((size, size), np.uint8)
+    blade = np.array([[10, 10], [130, -30], [150, 10], [60, 60], [20, 45]], np.float64) + np.array([c, c])
+    for k in range(4):
+        R = cv2.getRotationMatrix2D((c, c), 90.0 * k, 1.0)
+        pts = np.hstack([blade, np.ones((len(blade), 1))]) @ R.T
+        cv2.fillPoly(mask, [np.round(pts).astype(np.int32)], 1)
+    s = symmetry(mask)
+    assert s["rotational"] > 0.9
+    assert s["reflection"] < 0.8
+
+
+def test_symmetry_empty_mask():
+    """空掩膜：所有镜像/旋转仍为空，_iou 并集为空回退 0 -> 反射/旋转均 0.0。"""
+    s = symmetry(np.zeros((100, 100), np.uint8))
+    assert s["reflection"] == 0.0
+    assert s["rotational"] == 0.0
+
+
+def test_symmetry_large_nonsquare_downsample():
+    """>512 非方形对称形（1200x600 画布内居中矩形）触发 sc<1 降采样分支，反射仍高分。
+
+    sc=512/1200≈0.427<1 -> 降采样到 512x256；矩形关于水平/竖直轴镜像自重合，
+    实测 reflection=1.0，验证降采样不破坏对称性判定。
+    """
+    mask = np.zeros((600, 1200), np.uint8)
+    mask[100:500, 200:1000] = 1
+    s = symmetry(mask)
+    assert s["reflection"] > 0.95
