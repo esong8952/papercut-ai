@@ -5,6 +5,7 @@
 - connectivity：刻断检测（留纸连通分量数，理想=1）
 - bridge_stats：留纸厚度（纸骨架 EDT 直径分布，太细会刻断）
 - hole_density：镂空密度（孔数 + 孔面积占设计面积比）
+- symmetry：对称性（反射轴扫描 / 旋转折叠的最大 IoU）
 """
 import cv2
 import numpy as np
@@ -58,3 +59,49 @@ def hole_density(mask, min_hole_area=2):
     design_area = paper_area + hole_area
     return dict(hole_count=hole_count, hole_area_total=float(hole_area), paper_area=paper_area,
                 hole_area_ratio=hole_area / design_area if design_area > 0 else 0.0)
+
+
+def _centroid(mask):
+    """前景质心 (cx, cy)；空前景回退到图像中心。"""
+    M = cv2.moments(mask)
+    if M["m00"] == 0:
+        return mask.shape[1] / 2, mask.shape[0] / 2
+    return M["m10"] / M["m00"], M["m01"] / M["m00"]
+
+
+def _iou(a, b):
+    """两掩膜前景的交并比；并集为空回退 0。"""
+    a = a > 0
+    b = b > 0
+    u = (a | b).sum()
+    return float((a & b).sum() / u) if u else 0.0
+
+
+def symmetry(mask, angle_step=5, folds=(2, 3, 4, 6, 8), work=512):
+    """反射对称 = 绕过质心、倾角 0–180° 的轴镜像后与原图 IoU 的最大值；
+    旋转对称 = 绕质心旋转 360/n（n ∈ folds）后 IoU 的最大值。
+
+    长边降采样到 work 以提速（最近邻，保持二值）。轴扫描步长 angle_step 度。
+    """
+    mask = _norm(mask)
+    h, w = mask.shape
+    sc = work / max(h, w)
+    if sc < 1:
+        mask = cv2.resize(mask, (int(w * sc), int(h * sc)), interpolation=cv2.INTER_NEAREST)
+    cx, cy = _centroid(mask)
+    H, W = mask.shape
+    best_ref = 0.0
+    for theta in range(0, 180, angle_step):
+        t = np.deg2rad(theta)
+        c2, s2 = np.cos(2 * t), np.sin(2 * t)
+        # 关于过 (cx,cy)、倾角 theta 的直线做镜像：p' = R(p-c) + c
+        R = np.array([[c2, s2, cx - c2 * cx - s2 * cy],
+                      [s2, -c2, cy - s2 * cx + c2 * cy]], np.float32)
+        ref = cv2.warpAffine(mask, R, (W, H))
+        best_ref = max(best_ref, _iou(mask, ref))
+    best_rot = 0.0
+    for n in folds:
+        Rm = cv2.getRotationMatrix2D((cx, cy), 360.0 / n, 1.0)
+        rot = cv2.warpAffine(mask, Rm, (W, H))
+        best_rot = max(best_rot, _iou(mask, rot))
+    return dict(reflection=best_ref, rotational=best_rot)

@@ -1,7 +1,8 @@
 # tests/papercut/test_metrics.py
+import cv2
 import numpy as np
 
-from ai.papercut.metrics import connectivity, bridge_stats, hole_density
+from ai.papercut.metrics import connectivity, bridge_stats, hole_density, symmetry
 
 
 def test_connectivity_single():
@@ -87,3 +88,33 @@ def test_hole_density_norm_0_255_matches_0_1():
     m01[30:36, 30:36] = 0
     m255 = (m01 * 255).astype(np.uint8)
     assert hole_density(m255) == hole_density(m01)
+
+
+def test_circle_high_symmetry():
+    mask = np.zeros((200, 200), np.uint8)
+    cv2.circle(mask, (100, 100), 60, 1, -1)
+    s = symmetry(mask)
+    assert s["reflection"] > 0.95
+    assert s["rotational"] > 0.95
+
+
+def test_square_fourfold():
+    mask = np.zeros((200, 200), np.uint8); mask[40:160, 40:160] = 1
+    s = symmetry(mask)
+    assert s["reflection"] > 0.95
+    assert s["rotational"] > 0.95
+
+
+def test_asymmetric_low():
+    """非对称形状反射分应低。
+
+    原规格的凸五边形 [[20,20],[90,30],[150,120],[60,180],[30,90]] 其实近似镜像对称：
+    实测 reflection=0.8427，用解析反射顶点 + 6x 超采样栅格化独立复核得 0.8443（最佳轴 61.5°），
+    确认不是矩阵 bug 而是该形状本身不够不对称。故保留原 5 个顶点、追加一个凹口顶点 [70,100]
+    使其真正非对称（实测 0.6901，独立复核 0.6861），阈值 <0.8 语义不变。
+    """
+    mask = np.zeros((200, 200), np.uint8)
+    pts = np.array([[20, 20], [90, 30], [150, 120], [60, 180], [30, 90], [70, 100]], np.int32)
+    cv2.fillPoly(mask, [pts], 1)
+    s = symmetry(mask)
+    assert s["reflection"] < 0.8
