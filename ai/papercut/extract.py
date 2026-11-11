@@ -3,6 +3,7 @@
 
 移植自已验证原型 papercut_adapt.py（第 1-4 节），契约校验复用 OrnamentForge。
 """
+import os
 import sys
 from hashlib import sha256
 from pathlib import Path
@@ -10,9 +11,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from ai.papercut.binarize import load_rgb, paper_mask
+from ai.papercut.binarize import CHROMA_THR, load_rgb, paper_mask
 
-sys.path.insert(0, r"D:\des\临时\ref-repos\OrnamentForge\scripts\runtime\src")
+_OF_SRC = os.environ.get("ORNAMENTFORGE_SRC", r"D:\des\临时\ref-repos\OrnamentForge\scripts\runtime\src")
+sys.path.insert(0, _OF_SRC)
 from ornamentforge.current.planar.contract import PlanarMasterV1
 
 
@@ -24,12 +26,16 @@ def extract_master(path):
     factor = 10.0 / max(w, h)  # design units, 与 OrnamentForge 一致
     mask, components = paper_mask(rgb)
 
-    # 纸面主色（取纸像素中位色）
-    paper_rgb = [int(np.median(rgb[..., c][mask.astype(bool)])) for c in range(3)]
+    # 纸面主色（取纸像素中位色）；空前景回退黑色，交由契约校验报 "Empty master"
+    paper_pixels = mask.astype(bool)
+    if paper_pixels.any():
+        paper_rgb = [int(np.median(rgb[..., c][paper_pixels])) for c in range(3)]
+    else:
+        paper_rgb = [0, 0, 0]
 
     # 轮廓提取：区域（外轮廓）+ 孔洞（镂空）
     contours, hierarchy = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
-    hier = hierarchy[0]
+    hier = hierarchy[0] if hierarchy is not None else []   # 全零掩膜时 hierarchy 为 None
 
     def to_design(pts):
         return [[float((p[0] - w / 2) * factor), float((h / 2 - p[1]) * factor)] for p in pts]
@@ -40,7 +46,12 @@ def extract_master(path):
     regions, holes, geometries = [], [], []
     pixel_contours = {}
     region_by_contour = {}
-    hole_count = 0
+
+    def add_geometry(eid, pts):
+        gid = f"geom_{eid}"
+        geometries.append(dict(id=gid, representation="polyline", closed=True,
+                               data=dict(points=to_design(pts))))
+        return gid
 
     for i, c in enumerate(contours):
         parent = hier[i][3]
@@ -52,10 +63,8 @@ def extract_master(path):
             if len(pts) < 3:
                 continue
             rid = f"region_{len(regions)}"
-            gid = f"geom_{rid}"
             region_by_contour[i] = rid
-            geometries.append(dict(id=gid, representation="polyline", closed=True,
-                                   data=dict(points=to_design(pts))))
+            gid = add_geometry(rid, pts)
             regions.append(dict(id=rid, geometry_ref=gid, kind="support",
                                 palette_ref="paper_red", stroke_width=None))
         else:  # 孔洞 = 刻掉的镂空
@@ -64,11 +73,8 @@ def extract_master(path):
             pts = approx(c)
             if len(pts) < 3:
                 continue
-            hid = f"hole_{hole_count}"
-            gid = f"geom_{hid}"
-            hole_count += 1
-            geometries.append(dict(id=gid, representation="polyline", closed=True,
-                                   data=dict(points=to_design(pts))))
+            hid = f"hole_{len(holes)}"
+            gid = add_geometry(hid, pts)
             holes.append(dict(id=hid, parent_region=region_by_contour[parent], geometry_ref=gid))
             pixel_contours[hid] = [[int(p[0]), int(p[1])] for p in pts]
 
@@ -84,9 +90,10 @@ def extract_master(path):
         closed_regions=regions,
         holes=holes,
         open_stroke_graph=dict(state="NOT_EXTRACTED", nodes=[], edges=[]),
-        semantic_roles=[dict(entity_ref=e, role=("paper_support" if e.startswith("region") else "cut_hole"),
-                             basis="inferred") for e in entities],
-        z_order=[dict(entity_ref=e, layer=(0 if e.startswith("region") else 1), basis="declared") for e in entities],
+        semantic_roles=[dict(entity_ref=r["id"], role="paper_support", basis="inferred") for r in regions]
+                       + [dict(entity_ref=h["id"], role="cut_hole", basis="inferred") for h in holes],
+        z_order=[dict(entity_ref=r["id"], layer=0, basis="declared") for r in regions]
+                + [dict(entity_ref=h["id"], layer=1, basis="declared") for h in holes],
         palette=[dict(id="paper_red", rgb=paper_rgb)],
         repeat_groups=[],
         repeat_transforms=[],
@@ -95,7 +102,7 @@ def extract_master(path):
         provenance=[dict(id="paper_cut_source", kind="raster_paper_cut", source=str(path),
                          sha256=source_hash,
                          details=dict(method="chroma binarization + RETR_CCOMP region/hole",
-                                      chroma_threshold=30, working_size=[w, h],
+                                      chroma_threshold=CHROMA_THR, working_size=[w, h],
                                       paper_components=components))],
         editable_geometry_references=geometries,
         qa_state=dict(status="REVIEW_REQUIRED", contract="PASS",
