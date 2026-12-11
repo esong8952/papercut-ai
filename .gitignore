@@ -43,3 +43,7 @@ yqkz/__pycache__/
 ai/generated_image_*.png
 ai/__pycache__/
 yqkz/yqkz-next-备份-*/
+
+# 外部数据与样本素材（体积大，仅存磁盘，不进仓库）
+样本/
+外部数据集/
