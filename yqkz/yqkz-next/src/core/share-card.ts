@@ -26,17 +26,17 @@ const DPR = 2
 
 /* Canvas 读不到 CSS 变量，画布用色集中于此，值对应 tokens.css 亮色主题 */
 const COLOR = {
-  paper: '#F4F3ED', // --bg
-  ink: '#161511', // --ink
-  ink2: '#4B463B', // --ink-2
-  ink3: '#8B8474', // --ink-3
-  accent: '#2B5C8F', // --accent（数据 / 语法标注专用）
+  paper: '#F4F5F6', // --bg
+  ink: '#14161A', // --ink
+  ink2: '#4A4F57', // --ink-2
+  ink3: '#7B828C', // --ink-3
+  accent: '#14161A', // --accent（数据 / 语法标注专用）
   red: '#C23720', // --red（判定专用）
   redD: '#8E2716', // --red-d
 } as const
 
 /* 字体栈对应 tokens.css 的 --font-cn / --font-mono */
-const FONT_CN = '"Noto Serif SC", "Source Han Serif CN", "STSong", "SimSun", serif'
+const FONT_CN = '"Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif'
 const FONT_MONO = '"IBM Plex Mono", "SFMono-Regular", Consolas, "Courier New", monospace'
 
 /** 三等级视觉色规：判定色朱砂；rare 靛蓝为设计规范批准的例外 */

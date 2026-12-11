@@ -36,18 +36,18 @@ const symOptions: RepaintParams['symmetry'][] = [4, 8, 12]
 <style scoped>
 .param-sliders { display: flex; flex-direction: column; gap: 18px; }
 .pr { display: flex; flex-direction: column; gap: 6px; }
-.pl { display: flex; justify-content: space-between; font-family: var(--font-cn); font-size: 13px; letter-spacing: 2px; color: var(--ink); }
+.pl { display: flex; justify-content: space-between; font-family: var(--font-cn); font-size: 13px; letter-spacing: 0.04em; color: var(--ink); }
 /* 参数读数属数据层：靛蓝 */
 .pv { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
 .ph { font-size: 11px; letter-spacing: 0.5px; color: var(--ink-3); }
 
 input[type='range'] { -webkit-appearance: none; appearance: none; height: 2px; background: var(--ink-4); outline: none; }
 input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; background: var(--bg); border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer; transition: border-color 0.2s; }
-input[type='range']::-webkit-slider-thumb:hover { border-color: var(--red); }
+input[type='range']::-webkit-slider-thumb:hover { border-color: var(--ink); }
 input[type='range']::-moz-range-thumb { width: 14px; height: 14px; background: var(--bg); border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer; }
 
 .sym-opts { display: flex; gap: 6px; }
-.so { flex: 1; padding: 7px 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--ink-2); background: var(--bg); border: 1px solid var(--ink-4); cursor: pointer; transition: all 0.2s var(--ease-out); }
+.so { flex: 1; padding: 7px 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--ink-2); background: var(--bg); border: 1px solid var(--line); cursor: pointer; transition: all 0.2s var(--ease-out); }
 .so:hover { border-color: var(--ink); color: var(--ink); }
-.so.active { border-color: var(--red); color: var(--red); background: var(--red-tint); }
+.so.active { border-color: var(--ink); color: var(--ink); background: var(--bg-2); }
 </style>

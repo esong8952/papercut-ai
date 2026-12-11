@@ -124,12 +124,12 @@ onUnmounted(() => clearTimeout(timer))
 </template>
 
 <style scoped>
-.gen-stage { border: 1px solid var(--ink-4); background: var(--bg-card); aspect-ratio: 1; display: flex; flex-direction: column; padding: 16px; }
+.gen-stage { border: 1px solid var(--line); background: var(--bg-card); aspect-ratio: 1; display: flex; flex-direction: column; padding: 16px; }
 
 /* ── 节点流水线 ── */
 .pipeline { display: flex; align-items: flex-start; gap: 4px; }
 .node { flex: none; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 58px; }
-.nd { width: 20px; height: 20px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); border: 1px solid var(--ink-4); background: var(--bg); transition: all 0.3s var(--ease-out); }
+.nd { width: 20px; height: 20px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); border: 1px solid var(--line); background: var(--bg); transition: all 0.3s var(--ease-out); }
 .nl { font-size: 9.5px; letter-spacing: 1px; color: var(--ink-3); text-align: center; transition: color 0.3s; }
 .link { flex: 1; height: 1px; background: var(--ink-4); margin-top: 10px; transition: background 0.3s; }
 /* 数据层语义：流水线状态一律靛蓝 */
@@ -191,7 +191,7 @@ onUnmounted(() => clearTimeout(timer))
   from { opacity: 0; scale: 0.3; }
   to { opacity: 1; scale: 1; }
 }
-.cv-text { font-family: var(--font-cn); font-size: 13px; letter-spacing: 2px; color: var(--ink-2); }
+.cv-text { font-family: var(--font-cn); font-size: 13px; letter-spacing: 0.04em; color: var(--ink-2); }
 
-.stage-en { margin-top: 10px; text-align: center; font-family: var(--font-mono); font-size: 9px; letter-spacing: 3px; color: var(--ink-3); text-transform: uppercase; }
+.stage-en { margin-top: 10px; text-align: center; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; }
 </style>

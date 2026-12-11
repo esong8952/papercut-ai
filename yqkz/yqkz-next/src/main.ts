@@ -7,11 +7,10 @@ import App from './App.vue'
 import 'uno.css'
 
 /* 字体自托管（不依赖现场网络，也不赌评委机器装了什么字体）
-   中英文用可变字体：单文件覆盖 wght 100-900，且按 unicode-range 分片，
-   浏览器只拉取页面实际用到的汉字分片；IBM Plex Mono 无可变版，取 latin 静态字重 */
-import '@fontsource-variable/noto-serif-sc'
-import '@fontsource-variable/cormorant-garamond'
-import '@fontsource-variable/cormorant-garamond/wght-italic.css'
+   中文用可变字体：单文件覆盖 wght 100-900，且按 unicode-range 分片，
+   浏览器只拉取页面实际用到的汉字分片；IBM Plex Mono 无可变版，取 latin 静态字重。
+   2026-12-11 重构：衬线体（Noto Serif SC / Cormorant Garamond）退役，全站改无衬线 */
+import '@fontsource-variable/noto-sans-sc'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 

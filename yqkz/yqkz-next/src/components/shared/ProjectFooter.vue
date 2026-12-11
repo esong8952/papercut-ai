@@ -28,14 +28,14 @@ const YEAR = '2026'
   max-width: 720px;
   margin: 56px auto 0;
   padding: 26px 28px 22px;
-  border: 1px solid var(--ink-4);
+  border: 1px solid var(--line);
   background: var(--bg-card);
   text-align: center;
 }
 
 /* 四角朱砂十字：全站装裱符号 */
 .pf-cross { position: absolute; width: 9px; height: 9px; }
-.pf-cross::before, .pf-cross::after { content: ""; position: absolute; background: var(--red); }
+.pf-cross::before, .pf-cross::after { content: ""; position: absolute; background: var(--ink-4); }
 .pf-cross::before { left: 4px; top: 0; width: 1px; height: 9px; }
 .pf-cross::after { left: 0; top: 4px; width: 9px; height: 1px; }
 .pf-cross.tl { left: -5px; top: -5px; }
@@ -43,16 +43,16 @@ const YEAR = '2026'
 .pf-cross.bl { left: -5px; bottom: -5px; }
 .pf-cross.br { right: -5px; bottom: -5px; }
 
-.pf-badge { display: inline-block; border: 1px solid var(--ink-2); padding: 5px 14px; font-family: var(--font-cn); font-size: 11px; letter-spacing: 4px; color: var(--ink-2); }
-.pf-name { margin-top: 12px; font-family: var(--font-cn); font-size: 14px; letter-spacing: 2px; color: var(--ink); }
+.pf-badge { display: inline-block; border: 1px solid var(--ink-2); padding: 5px 14px; font-family: var(--font-cn); font-size: 11px; letter-spacing: 0.04em; color: var(--ink-2); }
+.pf-name { margin-top: 12px; font-family: var(--font-cn); font-size: 14px; letter-spacing: 0.04em; color: var(--ink); }
 
 .pf-meta { margin-top: 16px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; }
 .pm { display: flex; gap: 8px; align-items: baseline; }
-.pm dt { font-family: var(--font-cn); font-size: 11px; letter-spacing: 2px; color: var(--ink-3); }
+.pm dt { font-family: var(--font-cn); font-size: 11px; letter-spacing: 0.04em; color: var(--ink-3); }
 .pm dt::after { content: "·"; margin-left: 8px; color: var(--ink-4); }
 .pm dd { font-family: var(--font-cn); font-size: 11px; letter-spacing: 1px; color: var(--ink-2); }
 
-.pf-foot { margin-top: 16px; border-top: 1px solid var(--ink-4); padding-top: 12px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 3px; color: var(--ink-3); text-transform: uppercase; }
+.pf-foot { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; }
 
 @media (max-width: 640px) {
   .proj-footer { margin: 40px 14px 0; padding: 20px 16px 16px; }

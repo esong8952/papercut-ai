@@ -21,7 +21,7 @@ onMounted(() => {
     <DesktopHint />
     <header class="lab-head">
       <h1 class="lh-title">纹样语法实验室</h1>
-      <p class="lh-sub">PATTERN GRAMMAR LAB · 拆解乐清细纹刻纸的构图规则，把老艺人的手上功夫写成可传承的语法</p>
+      <p class="lh-sub">拆解乐清细纹刻纸的构图规则，把老艺人的手上功夫写成可传承的语法</p>
     </header>
 
     <div class="lab-grid">
@@ -41,23 +41,34 @@ onMounted(() => {
 <style scoped>
 .lab-view { max-width: 1280px; margin: 0 auto; padding: 36px 24px 64px; }
 
-.lab-head { text-align: center; margin-bottom: 32px; }
-.lh-title { font-family: var(--font-cn); font-size: clamp(22px, 3.2vw, 30px); letter-spacing: 10px; color: var(--ink); font-weight: 500; }
-.lh-sub { margin-top: 10px; font-size: 12px; letter-spacing: 2px; color: var(--ink-3); }
+.lab-view { max-width: 1440px; margin: 0 auto; padding: 96px 32px 64px; }
+
+.lab-head { margin-bottom: 40px; }
+.lh-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-display); line-height: var(--lh-display);
+  font-weight: 600; letter-spacing: 0.01em; color: var(--ink);
+}
+.lh-sub {
+  margin-top: 8px; max-width: 65ch;
+  font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2);
+}
 
 .lab-grid {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 300px;
-  gap: 20px;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  gap: 48px;
   align-items: start;
 }
 .lab-center { display: flex; flex-direction: column; align-items: center; }
 
 @media (max-width: 1080px) {
-  .lab-grid { grid-template-columns: 1fr 1fr; }
+  .lab-view { padding: 88px 24px 48px; }
+  .lab-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
   .lab-center { order: -1; grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
-  .lab-grid { grid-template-columns: 1fr; }
+  .lab-view { padding: 72px 16px 40px; }
+  .lab-grid { grid-template-columns: 1fr; gap: 32px; }
 }
 </style>

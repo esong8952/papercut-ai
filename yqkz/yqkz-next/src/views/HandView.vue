@@ -63,7 +63,7 @@ const lightbox = ref(false)
 .hand-view.lightbox { background: #141210; }
 
 .hv-cross { position: fixed; width: 11px; height: 11px; z-index: 2; }
-.hv-cross::before, .hv-cross::after { content: ""; position: absolute; background: var(--red); }
+.hv-cross::before, .hv-cross::after { content: ""; position: absolute; background: var(--ink-4); }
 .hv-cross::before { left: 5px; top: 0; width: 1px; height: 11px; }
 .hv-cross::after { left: 0; top: 5px; width: 11px; height: 1px; }
 .hv-cross.c1 { left: 10px; top: 10px; }
@@ -72,8 +72,8 @@ const lightbox = ref(false)
 .hv-cross.c4 { right: 10px; bottom: 10px; }
 
 .hv-head { padding: 30px 24px 10px; text-align: center; }
-.hv-title { font-family: var(--font-cn); font-size: 17px; letter-spacing: 8px; text-indent: 8px; color: var(--ink); font-weight: 500; }
-.hv-sub { margin-top: 6px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 3px; color: var(--ink-3); text-transform: uppercase; }
+.hv-title { font-family: var(--font-cn); font-size: 17px; letter-spacing: 0.04em; color: var(--ink); font-weight: 500; }
+.hv-sub { margin-top: 6px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; }
 .lightbox .hv-title { color: #fff4e0; }
 .lightbox .hv-sub { color: #8a8374; }
 
@@ -85,7 +85,7 @@ const lightbox = ref(false)
 .lightbox .hv-caption { color: #8a8374; }
 .hv-toggle {
   margin-top: 10px; padding: 9px 32px;
-  font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 3px;
+  font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 0.04em;
   color: var(--accent); background: transparent; border: 1px solid var(--accent);
   cursor: pointer; transition: all 0.25s var(--ease-out);
 }

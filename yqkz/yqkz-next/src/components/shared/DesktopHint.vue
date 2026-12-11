@@ -35,7 +35,7 @@ const dismissed = ref(false)
 
 .dh-box {
   max-width: 320px;
-  border: 1px solid var(--ink-4);
+  border: 1px solid var(--line);
   background: var(--bg-card);
   padding: 36px 28px;
   text-align: center;
@@ -45,14 +45,14 @@ const dismissed = ref(false)
   font-family: var(--font-cn);
   font-size: 15px;
   line-height: 2;
-  letter-spacing: 3px;
+  letter-spacing: 0.04em;
   color: var(--ink);
 }
 .dh-sub {
   margin-top: 10px;
   font-family: var(--font-mono);
   font-size: 9px;
-  letter-spacing: 3px;
+  letter-spacing: 0.04em;
   color: var(--ink-3);
   text-transform: uppercase;
 }
@@ -60,7 +60,7 @@ const dismissed = ref(false)
   margin-top: 24px;
   font-family: var(--font-cn);
   font-size: 13px;
-  letter-spacing: 3px;
+  letter-spacing: 0.04em;
   color: var(--ink);
   background: transparent;
   border: 1px solid var(--ink);

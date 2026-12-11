@@ -48,7 +48,7 @@ async function drawQr() {
   await QRCode.toCanvas(qrCanvas.value, arUrl.value, {
     width: 320, // 2x 绘制，CSS 缩回 160
     margin: 1,
-    color: { dark: '#161511', light: '#F4F3ED' },
+    color: { dark: '#14161A', light: '#F4F5F6' },
   })
 }
 
@@ -123,9 +123,9 @@ async function download(target: Side) {
 
 <style scoped>
 .pc-mask { position: fixed; inset: 0; z-index: 400; background: rgba(26, 24, 22, 0.38); display: grid; place-items: center; padding: 20px; overflow: auto; }
-.pc-card { position: relative; width: min(680px, calc(100vw - 40px)); border: 1px solid var(--ink-4); background: var(--bg-card); padding: 26px 26px 18px; text-align: center; box-shadow: 0 10px 40px rgba(22, 21, 17, 0.12); }
+.pc-card { position: relative; width: min(680px, calc(100vw - 40px)); border: 1px solid var(--line); background: var(--bg-card); padding: 26px 26px 18px; text-align: center; box-shadow: 0 10px 40px rgba(22, 21, 17, 0.12); }
 .pc-cross { position: absolute; width: 9px; height: 9px; }
-.pc-cross::before, .pc-cross::after { content: ""; position: absolute; background: var(--red); }
+.pc-cross::before, .pc-cross::after { content: ""; position: absolute; background: var(--ink-4); }
 .pc-cross::before { left: 4px; top: 0; width: 1px; height: 9px; }
 .pc-cross::after { left: 0; top: 4px; width: 9px; height: 1px; }
 .pc-cross.p1 { left: -5px; top: -5px; }
@@ -133,35 +133,35 @@ async function download(target: Side) {
 .pc-cross.p3 { left: -5px; bottom: -5px; }
 .pc-cross.p4 { right: -5px; bottom: -5px; }
 
-.pc-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 6px; text-indent: 6px; color: var(--ink); font-weight: 500; }
-.pc-sub { margin-top: 6px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2px; color: var(--ink-3); }
+.pc-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 0.04em; color: var(--ink); font-weight: 500; }
+.pc-sub { margin-top: 6px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.04em; color: var(--ink-3); }
 
 .pc-body { display: flex; gap: 18px; align-items: flex-start; margin-top: 18px; }
-.pc-preview { flex: 1; min-width: 0; border: 1px solid var(--ink-4); background: var(--bg); aspect-ratio: 148 / 100; display: grid; place-items: center; overflow: hidden; }
+.pc-preview { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg); aspect-ratio: 148 / 100; display: grid; place-items: center; overflow: hidden; }
 .pc-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.pc-wait { font-family: var(--font-cn); font-size: 11.5px; letter-spacing: 2px; color: var(--ink-3); }
+.pc-wait { font-family: var(--font-cn); font-size: 11.5px; letter-spacing: 0.04em; color: var(--ink-3); }
 
 .pc-side { width: 170px; flex: none; }
-.pc-qr { display: block; width: 160px; height: 160px; margin: 0 auto; border: 1px solid var(--ink-4); }
+.pc-qr { display: block; width: 160px; height: 160px; margin: 0 auto; border: 1px solid var(--line); }
 .pc-qr-note { margin-top: 8px; font-family: var(--font-cn); font-size: 11px; letter-spacing: 1px; color: var(--ink-2); }
 .pc-qr-note.dim { margin-top: 4px; font-size: 10px; line-height: 1.7; color: var(--ink-3); }
 
 .pc-caption { margin-top: 14px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 1px; color: var(--ink-2); }
 
 .pc-tabs { display: flex; justify-content: center; margin-top: 12px; }
-.pc-tab { padding: 7px 20px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 2px; color: var(--ink-3); background: transparent; border: 1px solid var(--ink-4); cursor: pointer; transition: all 0.25s var(--ease-out); }
+.pc-tab { padding: 7px 20px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 0.04em; color: var(--ink-3); background: transparent; border: 1px solid var(--line); cursor: pointer; transition: all 0.25s var(--ease-out); }
 .pc-tab + .pc-tab { border-left: none; }
 .pc-tab.on { color: var(--bg); background: var(--ink); border-color: var(--ink); }
 
 .pc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
-.pc-btn { padding: 8px 20px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 2px; color: var(--accent); background: transparent; border: 1px solid var(--accent); cursor: pointer; text-decoration: none; transition: all 0.25s var(--ease-out); }
+.pc-btn { padding: 8px 20px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 0.04em; color: var(--accent); background: transparent; border: 1px solid var(--accent); cursor: pointer; text-decoration: none; transition: all 0.25s var(--ease-out); }
 .pc-btn:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
 .pc-btn:disabled { opacity: 0.45; cursor: default; }
-.pc-btn.primary { color: var(--red); border-color: var(--red); }
-.pc-btn.primary:hover { background: var(--red); color: var(--bg); }
+.pc-btn.primary { color: var(--ink); border-color: var(--ink); }
+.pc-btn.primary:hover { background: var(--ink); color: var(--surface); }
 
 .pc-warn { margin-top: 12px; padding: 8px 10px; border: 1px dashed var(--red); font-size: 10.5px; letter-spacing: 1px; line-height: 1.7; color: var(--red); text-align: left; }
-.pc-foot { margin-top: 12px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); }
+.pc-foot { margin-top: 12px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; color: var(--ink-3); }
 
 .pc-enter-active, .pc-leave-active { transition: opacity 0.2s ease; }
 .pc-enter-from, .pc-leave-to { opacity: 0; }

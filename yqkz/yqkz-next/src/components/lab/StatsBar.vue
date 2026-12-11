@@ -75,19 +75,26 @@ const stats = computed(() => [
 </template>
 
 <style scoped>
+/* 冷调展陈：去掉外框与格线，用一条顶线 + 留白分组；数据层用墨色等宽数字 */
 .stats-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border: 1px solid var(--ink-4);
-  background: var(--bg-card);
-  margin-top: 20px;
+  gap: 24px;
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
-.stat { padding: 12px 8px; text-align: center; }
-.stat + .stat { border-left: 1px solid var(--ink-4); }
-/* 数据层一律靛蓝，与判定层朱砂严格分离 */
-.sv { display: block; font-family: var(--font-mono); font-size: 19px; color: var(--accent); }
-.sv i { font-style: normal; font-size: 10px; margin-left: 2px; color: var(--ink-3); }
-.sl { display: block; margin-top: 3px; font-size: 10.5px; letter-spacing: 2px; color: var(--ink-3); }
+.stat { text-align: left; }
+.sv {
+  display: block;
+  font-family: var(--font-mono); font-size: 22px; line-height: 1.2;
+  color: var(--ink);
+}
+.sv i { font-style: normal; font-size: 11px; margin-left: 3px; color: var(--ink-3); }
+.sl {
+  display: block; margin-top: 4px;
+  font-size: var(--fs-label); letter-spacing: 0.04em; color: var(--ink-3);
+}
 </style>

@@ -34,17 +34,19 @@ function cycleLocale() {
   locale.value = locales[(i + 1) % locales.length]
   app.setLocale(locale.value)
 }
+const themeLabel = () => (app.theme === 'light' ? '浅' : app.theme === 'dark' ? '深' : '自动')
 </script>
 
 <template>
   <header class="app-header">
     <div class="header-inner">
-      <div class="header-logo" @click="go('/')">
-        <span class="logo-cn">乐清细纹刻纸</span>
-        <span class="logo-en">Fine-line Paper-cuts</span>
+      <button class="brand" @click="go('/')" aria-label="回到纹样语法实验室">
+        <span class="brand-cn">乐清细纹刻纸</span>
+        <span class="brand-en">Fine-line Paper-cuts</span>
         <!-- 演示模式指示灯：朱砂圆点呼吸 -->
         <i v-if="app.demoMode" class="demo-dot" title="演示模式开启中 · Ctrl+Shift+D 关闭" />
-      </div>
+      </button>
+
       <nav class="header-nav" aria-label="主导航">
         <button
           v-for="item in navItems"
@@ -56,52 +58,51 @@ function cycleLocale() {
         >
           {{ t(`nav.${item.key}`) }}
         </button>
-        <div class="nav-sep" />
-        <button class="nav-ctrl" @click="cycleLocale" :aria-label="`Switch language, current: ${locale}`">
+      </nav>
+
+      <div class="header-tools">
+        <button class="tool" @click="cycleLocale" :aria-label="`Switch language, current: ${locale}`">
           {{ locale === 'zh-CN' ? '中' : locale === 'en' ? 'EN' : '日' }}
         </button>
-        <button class="nav-ctrl" @click="toggleTheme" :aria-label="`Theme: ${app.theme}`">
-          {{ app.theme === 'light' ? '☀' : app.theme === 'dark' ? '☽' : '◐' }}
+        <button class="tool" @click="toggleTheme" :aria-label="`Theme: ${app.theme}`">
+          {{ themeLabel() }}
         </button>
-      </nav>
+      </div>
     </div>
   </header>
 </template>
 
 <style scoped>
+/* 冷调展陈：整条通栏、细底线、当前页用墨色下划线标识，不用悬浮胶囊 */
 .app-header {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  display: flex; justify-content: center; padding-top: 12px;
-  pointer-events: none;
+  height: 64px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-br);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .header-inner {
-  pointer-events: auto;
-  display: flex; align-items: center; justify-content: space-between;
-  width: max-content; max-width: calc(100vw - 32px);
-  padding: 6px 6px 6px 20px;
-  background: var(--header-bg);
-  border: 1px solid var(--header-br);
-  border-radius: 999px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--shadow-sm);
+  max-width: 1440px; height: 100%; margin: 0 auto;
+  padding: 0 var(--sp-6);
+  display: flex; align-items: center; gap: 40px;
 }
-.header-logo {
-  display: flex; align-items: baseline; gap: 10px; cursor: pointer;
-  white-space: nowrap;
+.brand {
+  display: flex; align-items: baseline; gap: 10px;
+  white-space: nowrap; text-align: left;
 }
-.logo-cn {
-  font-family: var(--font-cn);
-  font-size: 16px; font-weight: 700; color: var(--accent-l);
-  letter-spacing: 3px; line-height: 1;
+.brand-cn {
+  font-family: var(--font-sans);
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  letter-spacing: 0.02em; line-height: 1;
 }
-.logo-en {
-  font-family: var(--font-en);
-  font-size: 11px; font-style: italic; color: var(--ink-3);
-  letter-spacing: 1px; line-height: 1;
+.brand-en {
+  font-family: var(--font-mono);
+  font-size: 10.5px; color: var(--ink-3);
+  letter-spacing: 0.12em; text-transform: uppercase; line-height: 1;
 }
 .demo-dot {
-  width: 7px; height: 7px; border-radius: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
   background: var(--red); align-self: center;
   animation: demo-breathe 1.6s ease-in-out infinite;
 }
@@ -112,34 +113,41 @@ function cycleLocale() {
 @media (prefers-reduced-motion: reduce) {
   .demo-dot { animation: none; }
 }
-.header-nav {
-  display: flex; align-items: center; gap: 2px;
-}
+
+.header-nav { display: flex; align-items: center; gap: 2px; }
 .nav-item {
-  padding: 8px 14px; border-radius: 999px;
-  font-family: var(--font-ui);
-  font-size: 13px; color: var(--ink-2); letter-spacing: 0.5px;
-  transition: all 0.2s var(--ease-out);
+  position: relative;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 14px; color: var(--ink-2); line-height: 1;
   white-space: nowrap;
+  transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
 }
-.nav-item:hover { color: var(--accent-l); background: var(--accent-dim); }
-.nav-item.active {
-  color: #FFFFFF; background: var(--accent); font-weight: 500;
+.nav-item:hover { color: var(--ink); background: var(--bg-2); }
+.nav-item.active { color: var(--ink); font-weight: 600; }
+.nav-item.active::after {
+  content: "";
+  position: absolute; left: 12px; right: 12px; bottom: -1px;
+  height: 2px; background: var(--ink);
 }
-.nav-sep { width: 1px; height: 20px; background: var(--sep); margin: 0 4px; }
-.nav-ctrl {
-  width: 32px; height: 32px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 13px; color: var(--ink-2);
-  transition: all 0.2s var(--ease-out);
+
+.header-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tool {
+  height: 30px; min-width: 30px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  font-family: var(--font-sans); font-size: 12px; color: var(--ink-2); line-height: 1;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
 }
-.nav-ctrl:hover { background: var(--accent-dim); color: var(--accent-l); }
+.tool:hover { color: var(--ink); border-color: var(--ink-4); background: var(--surface); }
 
 @media (max-width: 768px) {
-  .header-inner { padding: 4px 4px 4px 14px; }
-  .logo-en { display: none; }
-  .nav-item { padding: 6px 10px; font-size: 11px; }
-  .nav-sep { margin: 0 1px; }
-  .nav-ctrl { width: 28px; height: 28px; font-size: 11px; }
+  .app-header { height: 56px; }
+  .header-inner { padding: 0 var(--sp-4); gap: 16px; }
+  .brand-en { display: none; }
+  .nav-item { padding: 6px 8px; font-size: 13px; }
+  .nav-item.active::after { left: 8px; right: 8px; }
+  .tool { height: 28px; min-width: 28px; padding: 0 8px; font-size: 11px; }
 }
 </style>

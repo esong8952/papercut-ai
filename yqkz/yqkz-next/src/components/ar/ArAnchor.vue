@@ -52,7 +52,7 @@ let disposed = false
 let rise = 0
 let lastT = 0
 
-const inkColor = () => (props.lightbox ? '#fff4e0' : '#161511')
+const inkColor = () => (props.lightbox ? '#fff4e0' : '#14161A')
 
 function disposeGroup(group: Group | null) {
   if (!group) return

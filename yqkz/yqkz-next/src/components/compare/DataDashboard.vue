@@ -138,13 +138,13 @@ const radarGrid = computed(() =>
 .dash-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--ink-4);
+  border: 1px solid var(--line);
   background: var(--bg-card);
 }
 .card { padding: 18px 14px; text-align: center; }
-.card + .card { border-left: 1px solid var(--ink-4); }
+.card + .card { border-left: 1px solid var(--line); }
 
-.cl { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px; color: var(--ink-2); text-transform: uppercase; }
+.cl { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--ink-2); text-transform: uppercase; }
 .cd { display: block; font-style: normal; font-size: 9px; letter-spacing: 1px; color: var(--ink-3); margin-top: 2px; }
 
 .cv { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 30px; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -157,10 +157,10 @@ const radarGrid = computed(() =>
 .tp:last-child b { color: var(--ink-2); }
 
 /* ── 图表行 ── */
-.chart-row { display: grid; grid-template-columns: 1.6fr 1fr; border: 1px solid var(--ink-4); border-top: none; background: var(--bg-card); }
+.chart-row { display: grid; grid-template-columns: 1.6fr 1fr; border: 1px solid var(--line); border-top: none; background: var(--bg-card); }
 .chart { margin: 0; padding: 14px 16px 10px; }
-.chart + .chart { border-left: 1px solid var(--ink-4); }
-.ct { font-family: var(--font-cn); font-size: 12px; letter-spacing: 2px; color: var(--ink-2); margin-bottom: 6px; }
+.chart + .chart { border-left: 1px solid var(--line); }
+.ct { font-family: var(--font-cn); font-size: 12px; letter-spacing: 0.04em; color: var(--ink-2); margin-bottom: 6px; }
 .ct i { font-style: normal; font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px; color: var(--ink-3); margin-left: 8px; }
 .chart svg { width: 100%; height: auto; display: block; }
 
@@ -189,14 +189,14 @@ const radarGrid = computed(() =>
 @keyframes dot-in { to { opacity: 1; } }
 @keyframes radar-fill { to { fill-opacity: 1; } }
 
-.mock-note { margin-top: 8px; text-align: right; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; }
+.mock-note { margin-top: 8px; text-align: right; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; }
 
 /* 移动端：三卡横排改纵排，图表纵排 */
 @media (max-width: 640px) {
   .dash-grid { grid-template-columns: 1fr; }
-  .card + .card { border-left: none; border-top: 1px solid var(--ink-4); }
+  .card + .card { border-left: none; border-top: 1px solid var(--line); }
   .cv { font-size: clamp(24px, 7vw, 30px); }
   .chart-row { grid-template-columns: 1fr; }
-  .chart + .chart { border-left: none; border-top: 1px solid var(--ink-4); }
+  .chart + .chart { border-left: none; border-top: 1px solid var(--line); }
 }
 </style>

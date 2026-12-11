@@ -37,7 +37,7 @@ let lights: PapercutLights | null = null
 let resizeOb: ResizeObserver | null = null
 let disposed = false
 
-const inkColor = () => (props.lightbox ? '#fff4e0' : '#161511')
+const inkColor = () => (props.lightbox ? '#fff4e0' : '#14161A')
 
 function disposeGroup(group: Group | null) {
   if (!group || !scene) return
@@ -167,12 +167,12 @@ onUnmounted(() => {
 .pattern-3d :deep(canvas) { display: block; width: 100%; height: 100%; }
 .p3d-status {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 3px; color: var(--ink-3);
+  font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 0.04em; color: var(--ink-3);
   pointer-events: none;
 }
 .p3d-hint {
   position: absolute; left: 0; right: 0; bottom: 10px; text-align: center;
-  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2.5px; color: var(--ink-3);
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.04em; color: var(--ink-3);
   pointer-events: none;
 }
 .pattern-3d.lightbox .p3d-status, .pattern-3d.lightbox .p3d-hint { color: #8a8374; }

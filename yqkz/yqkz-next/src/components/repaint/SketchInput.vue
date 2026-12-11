@@ -56,7 +56,7 @@ function applyStroke(c: CanvasRenderingContext2D) {
     c.lineWidth = 22
   } else {
     c.globalCompositeOperation = 'source-over'
-    c.strokeStyle = '#161511'
+    c.strokeStyle = '#14161A'
     c.lineWidth = lineWidth.value
   }
 }
@@ -199,13 +199,13 @@ onMounted(() => {
 
 .tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .tg { display: flex; gap: 4px; align-items: center; }
-.tl { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); margin-right: 2px; }
-.tb { padding: 6px 12px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 1.5px; color: var(--ink-2); background: var(--bg); border: 1px solid var(--ink-4); cursor: pointer; transition: all 0.2s var(--ease-out); }
+.tl { font-size: 11px; letter-spacing: 0.04em; color: var(--ink-3); margin-right: 2px; }
+.tb { padding: 6px 12px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 1.5px; color: var(--ink-2); background: var(--bg); border: 1px solid var(--line); cursor: pointer; transition: all 0.2s var(--ease-out); }
 .tb:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
-.tb.active { border-color: var(--red); color: var(--red); background: var(--red-tint); }
+.tb.active { border-color: var(--ink); color: var(--ink); background: var(--bg-2); }
 .tb:disabled { opacity: 0.35; cursor: not-allowed; }
 
-.board { position: relative; aspect-ratio: 1; background: #fff; border: 1px solid var(--ink-4); }
+.board { position: relative; aspect-ratio: 1; background: #fff; border: 1px solid var(--line); }
 .board canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
 .guides { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .guides line, .guides circle { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 6; opacity: 0.3; fill: none; }

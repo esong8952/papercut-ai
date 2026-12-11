@@ -69,10 +69,8 @@ onMounted(() => {
     <DesktopHint />
     <header class="rp-head">
       <h1 class="rh-title">AI 转绘</h1>
-      <p class="rh-sub">
-        SKETCH TO PATTERN · 随手线稿，按细纹刻纸语法重新演绎
-        <span v-if="isMockMode()" class="mock-hint">语法规则引擎驱动 · RULE-BASED BASELINE · 阶段三接入 LoRA 推理</span>
-      </p>
+      <p class="rh-sub">随手线稿，按细纹刻纸语法重新演绎</p>
+      <p v-if="isMockMode()" class="mock-hint">语法规则引擎驱动 · 阶段三接入 LoRA 推理</p>
     </header>
 
     <div class="rp-grid">
@@ -99,31 +97,57 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.repaint-view { max-width: 1080px; margin: 0 auto; padding: 36px 24px 64px; }
+.repaint-view { max-width: 1200px; margin: 0 auto; padding: 96px 32px 64px; }
 
-.rp-head { text-align: center; margin-bottom: 32px; }
-.rh-title { font-family: var(--font-cn); font-size: clamp(22px, 3.2vw, 30px); letter-spacing: 10px; color: var(--ink); font-weight: 500; }
-.rh-sub { margin-top: 10px; font-size: 12px; letter-spacing: 2px; color: var(--ink-3); }
-/* 技术状态标注属数据层 → 靛蓝；朱砂只留给判定 */
-.mock-hint { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2px; color: var(--accent); }
+.rp-head { margin-bottom: 40px; }
+.rh-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-display); line-height: var(--lh-display);
+  font-weight: 600; letter-spacing: 0.01em; color: var(--ink);
+}
+.rh-sub {
+  margin-top: 8px; max-width: 65ch;
+  font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2);
+}
+/* 技术状态标注：中性墨色，朱砂只留给判定 */
+.mock-hint {
+  margin-top: 6px; font-family: var(--font-mono); font-size: var(--fs-label);
+  letter-spacing: 0.08em; color: var(--ink-3);
+}
 
-.rp-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
+.rp-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: start; }
 .rp-col { display: flex; flex-direction: column; gap: 12px; }
-.col-title { font-family: var(--font-cn); font-size: 14px; letter-spacing: 4px; color: var(--ink); display: flex; align-items: center; gap: 10px; }
-.col-title::after { content: ""; flex: 1; height: 1px; background: var(--ink-4); }
+.col-title {
+  font-family: var(--font-sans); font-size: var(--fs-h2); line-height: var(--lh-h2);
+  font-weight: 600; color: var(--ink);
+  display: flex; align-items: center; gap: 12px;
+}
+.col-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-.param-card { border: 1px solid var(--ink-4); background: var(--bg-card); padding: 20px; }
-/* 即时联动提示属数据层：靛蓝 */
-.live-hint { margin-top: 14px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2px; color: var(--accent); animation: live-blink 2s ease-in-out infinite; }
+.param-card { padding: 0; }
+.live-hint {
+  margin-top: 14px; font-family: var(--font-mono); font-size: var(--fs-label);
+  letter-spacing: 0.08em; color: var(--ink-3);
+  animation: live-blink 2s ease-in-out infinite;
+}
 @keyframes live-blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
 }
-.go { width: 100%; margin-top: 20px; padding: 12px 0; font-family: var(--font-cn); font-size: 15px; letter-spacing: 6px; color: #fff; background: var(--red); border: none; cursor: pointer; transition: background 0.25s var(--ease-out); }
-.go:hover:not(:disabled) { background: var(--red-d); }
-.go:disabled { opacity: 0.55; cursor: wait; }
+.go {
+  width: 100%; margin-top: 20px; height: 44px;
+  font-family: var(--font-sans); font-size: 14px; font-weight: 500;
+  color: var(--surface); background: var(--ink);
+  border: 1px solid var(--ink); border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.go:hover:not(:disabled) { background: var(--ink-2); border-color: var(--ink-2); }
+.go:active:not(:disabled) { transform: scale(0.99); }
+.go:disabled { opacity: 0.45; cursor: wait; }
 
 @media (max-width: 860px) {
-  .rp-grid { grid-template-columns: 1fr; }
+  .repaint-view { padding: 88px 24px 48px; }
+  .rp-grid { grid-template-columns: 1fr; gap: 32px; }
 }
 </style>

@@ -98,13 +98,13 @@ watch(
 </template>
 
 <style scoped>
-.result-viewer { border: 1px solid var(--ink-4); background: var(--bg-card); aspect-ratio: 1; display: grid; place-items: center; padding: 16px; }
+.result-viewer { border: 1px solid var(--line); background: var(--bg-card); aspect-ratio: 1; display: grid; place-items: center; padding: 16px; }
 
 .rv-state { text-align: center; }
-.rs-text { font-family: var(--font-cn); font-size: 14px; letter-spacing: 2px; color: var(--ink-2); line-height: 2; }
+.rs-text { font-family: var(--font-cn); font-size: 14px; letter-spacing: 0.04em; color: var(--ink-2); line-height: 2; }
 .rs-text.dim { color: var(--ink-3); font-size: 13px; }
 .rs-text.err { color: var(--red-d); }
-.rs-en { margin-top: 4px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 3px; color: var(--ink-3); }
+.rs-en { margin-top: 4px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; color: var(--ink-3); }
 
 .carving { width: 90px; height: 90px; margin: 0 auto 14px; display: block; }
 .carving line { fill: none; stroke-width: 1.5; stroke-linecap: round; }
@@ -121,7 +121,7 @@ watch(
 }
 
 .rv-result { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; }
-.rv-result img { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #fff; border: 1px solid var(--ink-4); }
+.rv-result img { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #fff; border: 1px solid var(--line); }
 
 /* 语法标注条：圈层构成走靛蓝数据语义，判定章走朱砂 */
 .rv-tags { margin-top: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
@@ -153,6 +153,6 @@ watch(
 .rv-meta { margin-top: 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; color: var(--ink-3); text-align: center; }
 /* 技术状态标注属数据层 → 靛蓝；朱砂只留给判定 */
 .mock-tag { display: block; margin-top: 3px; color: var(--accent); letter-spacing: 1.5px; }
-.rv-dl { margin-top: 8px; padding: 7px 22px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 3px; color: var(--ink); border: 1px solid var(--ink); text-decoration: none; transition: all 0.2s var(--ease-out); }
+.rv-dl { margin-top: 8px; padding: 7px 22px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 0.04em; color: var(--ink); border: 1px solid var(--ink); text-decoration: none; transition: all 0.2s var(--ease-out); }
 .rv-dl:hover { background: var(--ink); color: var(--bg); }
 </style>

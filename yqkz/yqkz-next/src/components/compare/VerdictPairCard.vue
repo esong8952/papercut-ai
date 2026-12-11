@@ -52,12 +52,12 @@ const levelMeta: Record<VerdictPair['level'], { tag: string; mark: string }> = {
 </template>
 
 <style scoped>
-.verdict-pair { border: 1px solid var(--ink-4); background: var(--bg-card); padding: 18px; }
+.verdict-pair { border: 1px solid var(--line); background: var(--bg-card); padding: 18px; }
 
 .vp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.vp-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 3px; color: var(--ink); font-weight: 500; }
+.vp-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 0.04em; color: var(--ink); font-weight: 500; }
 /* 判定层专用朱砂 */
-.vp-level { display: flex; align-items: center; gap: 6px; min-height: 26px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--red); }
+.vp-level { display: flex; align-items: center; gap: 6px; min-height: 26px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; color: var(--red); }
 
 .vp-body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .side { margin: 0; }
@@ -82,17 +82,17 @@ const levelMeta: Record<VerdictPair['level'], { tag: string; mark: string }> = {
   .in-view .vio-mini circle { stroke-dashoffset: 0; }
 }
 
-.cap { margin-top: 8px; display: flex; align-items: center; gap: 6px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 2px; color: var(--ink-2); }
+.cap { margin-top: 8px; display: flex; align-items: center; gap: 6px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 0.04em; color: var(--ink-2); }
 .mk { font-style: normal; color: var(--red); }
 
-.vp-quote { margin: 16px 0 0; border-top: 1px solid var(--ink-4); padding-top: 12px; }
+.vp-quote { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
 .qt { font-family: var(--font-cn); font-size: 13px; line-height: 1.9; letter-spacing: 1px; color: var(--ink); }
 .qs { display: block; margin-top: 6px; font-family: var(--font-mono); font-style: normal; font-size: 9.5px; letter-spacing: 1.5px; color: var(--ink-3); }
 
 /* 移动端：合规/违规并排改纵排 */
 @media (max-width: 640px) {
   .verdict-pair { padding: 14px; }
-  .vp-title { font-size: clamp(13px, 3.8vw, 15px); letter-spacing: 2px; }
+  .vp-title { font-size: clamp(13px, 3.8vw, 15px); letter-spacing: 0.04em; }
   .vp-body { grid-template-columns: 1fr; gap: 14px; }
   .qt { font-size: clamp(12px, 3.4vw, 13px); }
 }

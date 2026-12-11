@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
 .ba-slider {
   position: relative;
   aspect-ratio: 1 / 1;
-  border: 1px solid var(--ink-4);
+  border: 1px solid var(--line);
   background: var(--bg-2); /* 纯色占位，素材加载前不塌陷 */
   overflow: hidden;
   touch-action: none;
@@ -132,9 +132,9 @@ onBeforeUnmount(() => {
 
 .tag {
   position: absolute; top: 10px;
-  font-family: var(--font-cn); font-size: 11px; letter-spacing: 2px;
+  font-family: var(--font-cn); font-size: 11px; letter-spacing: 0.04em;
   color: var(--ink-2); background: var(--bg-card);
-  border: 1px solid var(--ink-4); padding: 3px 8px;
+  border: 1px solid var(--line); padding: 3px 8px;
   pointer-events: none;
 }
 .tag.left { left: 10px; }

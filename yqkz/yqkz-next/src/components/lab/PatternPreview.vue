@@ -54,7 +54,7 @@ async function openQr() {
   await QRCode.toCanvas(qrCanvas.value, handUrl.value, {
     width: 440, // 2x 尺寸绘制，CSS 缩回 220 保证高分屏扫码清晰
     margin: 1,
-    color: { dark: '#161511', light: '#F4F3ED' },
+    color: { dark: '#14161A', light: '#F4F5F6' },
   })
 }
 
@@ -187,10 +187,8 @@ onUnmounted(() => {
 <template>
   <section class="preview-panel">
     <div class="paper" :class="{ lightbox, opening }" @click="skipOpening">
-      <!-- 品牌符号：装裱边框 + 四角朱砂十字 -->
-      <span class="mount-frame" aria-hidden="true">
-        <i v-for="n in 4" :key="n" class="cross" />
-      </span>
+      <!-- 装裱边框：细墨线内框（冷调展陈下不再用四角朱砂十字） -->
+      <span class="mount-frame" aria-hidden="true" />
       <svg
         ref="svgRef"
         :viewBox="`0 0 ${lab.render.size} ${lab.render.size}`"
@@ -202,7 +200,7 @@ onUnmounted(() => {
             <circle :cx="lab.render.center" :cy="lab.render.center" :r="lab.render.clipRadius" />
           </clipPath>
         </defs>
-        <g class="pattern-ink" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round">
+        <g class="pattern-ink" fill="none" stroke="var(--pattern-ink)" stroke-linecap="round" stroke-linejoin="round">
           <g v-for="layer in LAYERS" :key="layer" :data-layer="layer">
             <path
               v-for="(p, i) in layeredOpen[layer]" :key="`${layer}${i}`"
@@ -269,7 +267,6 @@ onUnmounted(() => {
       <Transition name="qr">
         <div v-if="qrOpen" class="qr-mask" @click.self="qrOpen = false">
           <section class="qr-card" role="dialog" aria-label="扫码带走">
-            <span v-for="n in 4" :key="n" class="qr-cross" :class="`q${n}`" aria-hidden="true"></span>
             <h2 class="qr-title">掌上观纹</h2>
             <p class="qr-sub">手机扫码 · 把当前组合的立体纹样带走</p>
             <canvas ref="qrCanvas" class="qr-code"></canvas>
@@ -292,23 +289,14 @@ onUnmounted(() => {
   width: 100%;
   max-width: 520px;
   aspect-ratio: 1;
-  background: var(--bg-card);
-  border: 1px solid var(--ink-4);
+  background: var(--canvas);
+  border: 1px solid var(--line);
   padding: 20px;
-  box-shadow: 0 10px 40px rgba(22, 21, 17, 0.06);
 }
 .paper svg { width: 100%; height: 100%; display: block; }
 
-/* 装裱边框 + 四角朱砂十字（品牌符号，常驻；开场时先落；压在立体预览之上） */
-.mount-frame { position: absolute; inset: 9px; border: 1px solid var(--ink-4); pointer-events: none; z-index: 2; }
-.cross { position: absolute; width: 11px; height: 11px; }
-.cross::before, .cross::after { content: ""; position: absolute; background: var(--red); }
-.cross::before { left: 5px; top: 0; width: 1px; height: 11px; }
-.cross::after { left: 0; top: 5px; width: 11px; height: 1px; }
-.cross:nth-child(1) { left: -6px; top: -6px; }
-.cross:nth-child(2) { right: -6px; top: -6px; }
-.cross:nth-child(3) { left: -6px; bottom: -6px; }
-.cross:nth-child(4) { right: -6px; bottom: -6px; }
+/* 装裱边框：细墨线内框（冷调展陈；压在立体预览之上） */
+.mount-frame { position: absolute; inset: 9px; border: 1px solid var(--line); pointer-events: none; z-index: 2; }
 .paper.opening { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .paper.opening .mount-frame { animation: frame-in 0.5s var(--ease-out) both; }
@@ -319,23 +307,34 @@ onUnmounted(() => {
 }
 
 /* 开场字幕与跳过提示 */
-.carve-caption { position: absolute; left: 18px; bottom: 14px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 2.5px; color: var(--accent); }
+.carve-caption { position: absolute; left: 18px; bottom: 14px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink-2); }
 .cap-enter-active { transition: all 0.35s var(--ease-out); }
 .cap-enter-from { opacity: 0; transform: translateY(5px); }
 .cap-leave-active { transition: opacity 0.15s; }
 .cap-leave-to { opacity: 0; }
-.skip-hint { position: absolute; right: 18px; bottom: 14px; font-size: 10px; letter-spacing: 2px; color: var(--ink-3); }
+.skip-hint { position: absolute; right: 18px; bottom: 14px; font-size: 11px; color: var(--ink-3); }
 
 /* 透光模式：暖黑衬底 + 暖白发光描边（透光新视觉，非 tokens 语义色） */
 .paper.lightbox { background: #141210; border-color: #2a2620; }
 .paper.lightbox svg { filter: drop-shadow(0 0 4px rgba(255, 236, 200, 0.55)) drop-shadow(0 0 14px rgba(255, 214, 150, 0.3)); }
 .paper.lightbox .pattern-ink { stroke: #fff4e0; /* 暖白透光描边 */ }
 
-.view-toggles { margin-top: 14px; display: flex; gap: 10px; }
-.lb-toggle { padding: 8px 26px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 3px; color: var(--accent); background: transparent; border: 1px solid var(--accent); cursor: pointer; transition: all 0.25s var(--ease-out); }
-.lb-toggle:hover, .lb-toggle.on { background: var(--accent); color: var(--bg); }
-.caption { margin-top: 18px; font-family: var(--font-cn); font-size: 14.5px; letter-spacing: 2px; color: var(--ink); }
-.caption-en { margin-top: 4px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 3px; color: var(--ink-3); text-transform: uppercase; }
+.view-toggles { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lb-toggle {
+  height: 36px; padding: 0 16px;
+  font-family: var(--font-sans); font-size: 13px; color: var(--ink);
+  background: none; border: 1px solid var(--line); border-radius: var(--radius);
+  cursor: pointer; white-space: nowrap;
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+.lb-toggle:hover { border-color: var(--ink); background: var(--surface); }
+.lb-toggle:active { transform: scale(0.98); }
+.lb-toggle.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.caption { margin-top: 20px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); text-align: center; }
+.caption-en {
+  margin-top: 4px; font-family: var(--font-mono); font-size: var(--fs-label);
+  letter-spacing: 0.08em; color: var(--ink-3); text-transform: uppercase;
+}
 
 /* 判定层专用朱砂：违例圈注按笔顺画出（红笔圈错题），画完转入呼吸闪烁 */
 .vio { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
@@ -364,23 +363,24 @@ onUnmounted(() => {
   0% { opacity: 0; scale: 1.6; rotate: -8deg; }
   100% { opacity: 1; scale: 1; rotate: 0deg; }
 }
-/* 扫码带走弹层：装裱风卡片 + 四角朱砂十字（品牌符号） */
-.qr-mask { position: fixed; inset: 0; z-index: 400; background: rgba(26, 24, 22, 0.35); display: grid; place-items: center; }
-.qr-card { position: relative; width: min(340px, calc(100vw - 48px)); border: 1px solid var(--ink-4); background: var(--bg-card); padding: 26px 24px 18px; text-align: center; box-shadow: 0 10px 40px rgba(22, 21, 17, 0.12); }
-.qr-cross { position: absolute; width: 9px; height: 9px; }
-.qr-cross::before, .qr-cross::after { content: ""; position: absolute; background: var(--red); }
-.qr-cross::before { left: 4px; top: 0; width: 1px; height: 9px; }
-.qr-cross::after { left: 0; top: 4px; width: 9px; height: 1px; }
-.qr-cross.q1 { left: -5px; top: -5px; }
-.qr-cross.q2 { right: -5px; top: -5px; }
-.qr-cross.q3 { left: -5px; bottom: -5px; }
-.qr-cross.q4 { right: -5px; bottom: -5px; }
-.qr-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 6px; text-indent: 6px; color: var(--ink); font-weight: 500; }
-.qr-sub { margin-top: 6px; font-size: 11px; letter-spacing: 2px; color: var(--ink-3); }
-.qr-code { display: block; margin: 16px auto 0; width: 220px; height: 220px; border: 1px solid var(--ink-4); }
-.qr-caption { margin-top: 12px; font-family: var(--font-cn); font-size: 11.5px; letter-spacing: 1px; color: var(--ink-2); }
-.qr-warn { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--red); font-size: 10.5px; letter-spacing: 1px; line-height: 1.7; color: var(--red); text-align: left; }
-.qr-foot { margin-top: 12px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); }
+/* 扫码带走弹层：冷调卡片，不再用四角朱砂十字 */
+.qr-mask { position: fixed; inset: 0; z-index: 400; background: rgba(20, 22, 26, 0.4); display: grid; place-items: center; }
+.qr-card {
+  position: relative; width: min(340px, calc(100vw - 48px));
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); padding: 28px 24px 20px; text-align: center;
+  box-shadow: var(--shadow);
+}
+.qr-title { font-family: var(--font-sans); font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 600; color: var(--ink); }
+.qr-sub { margin-top: 6px; font-size: var(--fs-small); color: var(--ink-3); }
+.qr-code { display: block; margin: 20px auto 0; width: 220px; height: 220px; border: 1px solid var(--line); }
+.qr-caption { margin-top: 14px; font-size: var(--fs-small); color: var(--ink-2); }
+.qr-warn {
+  margin-top: 12px; padding: 10px 12px;
+  border: 1px solid var(--red); border-radius: var(--radius);
+  font-size: var(--fs-small); line-height: 1.7; color: var(--red); text-align: left;
+}
+.qr-foot { margin-top: 14px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; color: var(--ink-3); }
 .qr-enter-active, .qr-leave-active { transition: opacity 0.2s ease; }
 .qr-enter-from, .qr-leave-to { opacity: 0; }
 </style>

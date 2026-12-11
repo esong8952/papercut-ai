@@ -39,11 +39,11 @@ const props = withDefaults(
 }
 .halo { position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; opacity: 0; }
 
-/* 三等级配色（避免层朱砂饱和，少见层归靛蓝数据语义） */
+/* 三等级配色：传统=朱砂勾章（品牌符号），少见=墨色虚线（不再用靛蓝），忌用=朱砂实底 */
 .classic .face { color: var(--red); }
 .classic .halo { background: var(--red-tint); border: 1px solid rgba(194, 55, 32, 0.35); }
-.rare .face { color: var(--accent); border-style: dashed; }
-.rare .halo { background: var(--accent-dim); border: 1px solid rgba(43, 92, 143, 0.3); }
+.rare .face { color: var(--ink-2); border-style: dashed; }
+.rare .halo { background: var(--accent-dim); border: 1px solid var(--line); }
 .avoid .face { color: #fff; background: var(--red); border-color: var(--red-d); }
 .avoid .halo { background: var(--red-tint); border: 1px solid rgba(194, 55, 32, 0.45); }
 

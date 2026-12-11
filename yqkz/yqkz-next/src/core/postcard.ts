@@ -39,16 +39,16 @@ const H = POSTCARD.height
 
 /* Canvas 读不到 CSS 变量，画布用色集中于此，值对应 tokens.css 亮色主题 */
 const COLOR = {
-  paper: '#F4F3ED',
-  ink: '#161511',
-  ink2: '#4B463B',
-  ink3: '#8B8474',
-  ink4: '#D9D6C9',
-  accent: '#2B5C8F', // 数据 / 语法标注专用
+  paper: '#F4F5F6',
+  ink: '#14161A',
+  ink2: '#4A4F57',
+  ink3: '#7B828C',
+  ink4: '#B9BEC6',
+  accent: '#14161A', // 数据 / 语法标注专用
   red: '#C23720', // 判定 / 品牌符号专用
 } as const
 
-const FONT_CN = '"Noto Serif SC", "Source Han Serif CN", "STSong", "SimSun", serif'
+const FONT_CN = '"Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif'
 const FONT_MONO = '"IBM Plex Mono", "SFMono-Regular", Consolas, "Courier New", monospace'
 
 /* ── 工具 ── */

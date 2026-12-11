@@ -158,7 +158,7 @@ const exportAll = () => exportJsonl(list.value)
 <style scoped>
 .drawer-root { position: fixed; inset: 0; z-index: 100; }
 .mask { position: absolute; inset: 0; background: rgba(22, 21, 17, 0.35); }
-.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 92vw); background: var(--bg); border-left: 1px solid var(--ink-4); display: flex; flex-direction: column; padding: 20px; }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 92vw); background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column; padding: 20px; }
 
 .drawer-enter-active, .drawer-leave-active { transition: opacity 0.3s var(--ease-out); }
 .drawer-enter-active .drawer, .drawer-leave-active .drawer { transition: transform 0.3s var(--ease-out); }
@@ -166,8 +166,8 @@ const exportAll = () => exportJsonl(list.value)
 .drawer-enter-from .drawer, .drawer-leave-to .drawer { transform: translateX(100%); }
 
 .dr-head { display: flex; align-items: center; justify-content: space-between; }
-.dr-title { font-family: var(--font-cn); font-size: 16px; letter-spacing: 4px; color: var(--ink); }
-.dr-close { width: 30px; height: 30px; border: 1px solid var(--ink-4); background: var(--bg); color: var(--ink-2); cursor: pointer; transition: all 0.2s; }
+.dr-title { font-family: var(--font-cn); font-size: 16px; letter-spacing: 0.04em; color: var(--ink); }
+.dr-close { width: 30px; height: 30px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); cursor: pointer; transition: all 0.2s; }
 .dr-close:hover { border-color: var(--ink); color: var(--ink); }
 
 /* 进度：数据层靛蓝 */
@@ -179,23 +179,23 @@ const exportAll = () => exportJsonl(list.value)
 .pg-fill { height: 100%; background: var(--accent); transition: width 0.4s var(--ease-out); }
 
 .filter-tabs { display: flex; gap: 6px; margin-top: 14px; }
-.ft { flex: 1; padding: 6px 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.5px; color: var(--ink-2); background: var(--bg); border: 1px solid var(--ink-4); cursor: pointer; transition: all 0.2s var(--ease-out); }
+.ft { flex: 1; padding: 6px 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.5px; color: var(--ink-2); background: var(--bg); border: 1px solid var(--line); cursor: pointer; transition: all 0.2s var(--ease-out); }
 .ft:hover { border-color: var(--ink); color: var(--ink); }
 .ft.active { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 
-.dr-preview { margin-top: 12px; border: 1px solid var(--ink-4); background: var(--bg-card); padding: 10px; text-align: center; }
+.dr-preview { margin-top: 12px; border: 1px solid var(--line); background: var(--bg-card); padding: 10px; text-align: center; }
 .dr-preview svg { width: 150px; height: 150px; }
 .dp-caption { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 1px; color: var(--ink-3); margin-top: 4px; }
 
-.dr-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 12px; border-top: 1px solid var(--ink-4); }
-.dr-empty { padding: 40px 0; text-align: center; font-size: 13px; letter-spacing: 2px; color: var(--ink-3); }
-.row { display: flex; align-items: center; gap: 8px; padding: 9px 4px; border-bottom: 1px solid var(--ink-4); cursor: pointer; transition: background 0.15s; }
+.dr-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 12px; border-top: 1px solid var(--line); }
+.dr-empty { padding: 40px 0; text-align: center; font-size: 13px; letter-spacing: 0.04em; color: var(--ink-3); }
+.row { display: flex; align-items: center; gap: 8px; padding: 9px 4px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background 0.15s; }
 .row:hover { background: var(--bg-card); }
 .row.current { background: var(--bg-card); box-shadow: inset 2px 0 0 var(--accent); }
 .ck { flex: none; accent-color: var(--accent); cursor: pointer; }
 .rid { flex: none; font-family: var(--font-mono); font-size: 9.5px; color: var(--accent); letter-spacing: 0.5px; }
 .rn { flex: 1; min-width: 0; font-size: 12px; color: var(--ink); letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rtag { flex: none; font-family: var(--font-mono); font-size: 8px; letter-spacing: 1px; padding: 2px 6px; border: 1px solid var(--ink-4); color: var(--ink-3); }
+.rtag { flex: none; font-family: var(--font-mono); font-size: 8px; letter-spacing: 1px; padding: 2px 6px; border: 1px solid var(--line); color: var(--ink-3); }
 .rtag.vio { border-color: var(--red); color: var(--red); background: var(--red-tint); }
 .rdel { flex: none; width: 22px; height: 22px; font-size: 10px; font-family: var(--font-cn); color: var(--ink-3); background: none; border: 1px solid transparent; cursor: pointer; transition: all 0.15s; }
 .rdel:hover { color: var(--red); border-color: var(--red); }

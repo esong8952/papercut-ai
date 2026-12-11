@@ -70,29 +70,30 @@ watch(
 <style scoped>
 .guide-steps {
   position: fixed; right: 20px; bottom: 20px; z-index: 200;
-  width: 236px; padding: 14px 16px;
-  border: 1px solid var(--ink-4); background: var(--bg-card);
-  box-shadow: var(--shadow-sm);
+  width: 240px; padding: 16px 18px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
-.gs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.gs-title { font-family: var(--font-cn); font-size: 13px; letter-spacing: 3px; color: var(--ink); }
-.gs-close { font-size: 10px; color: var(--ink-3); padding: 2px 4px; }
+.gs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.gs-title { font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--ink); }
+.gs-close { font-size: 11px; color: var(--ink-3); padding: 2px 4px; }
 .gs-close:hover { color: var(--ink); }
 
-.gs-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.gs-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .gs-item { display: flex; align-items: baseline; gap: 8px; opacity: 0.45; transition: opacity 0.25s var(--ease-out); }
 .gs-item.now { opacity: 1; }
 .gs-item.done { opacity: 0.7; }
 .gn {
   flex: none; width: 20px; font-family: var(--font-mono); font-size: 10px;
-  font-weight: 500; color: var(--ink-3); letter-spacing: 0.5px;
+  font-weight: 500; color: var(--ink-3); letter-spacing: 0.04em;
 }
-/* 当前步编号走靛蓝数据语义，完成步打勾 */
-.gs-item.now .gn { color: var(--accent); }
-.gs-item.done .gn { color: var(--accent); }
-.gl { font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 2px; color: var(--ink); }
-.gs-item.now .gl { border-bottom: 1px solid var(--accent); padding-bottom: 1px; }
-.gh { font-size: 10px; letter-spacing: 0.5px; color: var(--ink-3); }
+/* 当前步与完成步用墨色，不再用彩色 */
+.gs-item.now .gn { color: var(--ink); }
+.gs-item.done .gn { color: var(--ink-2); }
+.gl { font-family: var(--font-sans); font-size: 13px; color: var(--ink); }
+.gs-item.now .gl { border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+.gh { font-size: 11px; color: var(--ink-3); }
 
 .guide-enter-active { transition: all 0.4s var(--ease-out); }
 .guide-leave-active { transition: all 0.35s ease-in; }

@@ -37,7 +37,7 @@ export function useSvgTo3D() {
    */
   async function svgStringToGroup(svgString: string, options: SvgTo3DOptions = {}): Promise<Group> {
     const {
-      color = '#161511',
+      color = '#14161A',
       scale = 0.01,
       layerGap = 0.015,
       strokeBoost = 1.2,

@@ -103,8 +103,8 @@ export async function startCamera(facingMode: 'environment' | 'user' = 'environm
 
 /* ── 实景合成截图 ── */
 
-const COLOR = { ink: '#161511', paper: '#F4F3ED', red: '#C23720' } as const
-const FONT_CN = '"Noto Serif SC", "Source Han Serif CN", "STSong", "SimSun", serif'
+const COLOR = { ink: '#14161A', paper: '#F4F5F6', red: '#C23720' } as const
+const FONT_CN = '"Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif'
 const FONT_MONO = '"IBM Plex Mono", "SFMono-Regular", Consolas, "Courier New", monospace'
 
 /** object-fit: cover 的源裁剪区域——与页面上 video 的显示方式保持一致 */

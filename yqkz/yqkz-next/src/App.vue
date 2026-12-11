@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import BreadcrumbNav from '@/components/layout/BreadcrumbNav.vue'
-import TextureOverlay from '@/components/layout/TextureOverlay.vue'
 
 const route = useRoute()
 const app = useAppStore()
@@ -60,7 +59,6 @@ function getPageTitle(name: string): string {
 </script>
 
 <template>
-  <TextureOverlay />
   <!-- bare 路由（扫码落地页）不挂全站壳，进页即是内容 -->
   <AppHeader v-if="!route.meta.bare" />
   <BreadcrumbNav v-if="!route.meta.bare" />
@@ -98,12 +96,12 @@ function getPageTitle(name: string): string {
 
 /* 快捷键面板：墨色细边框，mono 键位 */
 .hotkeys-mask { position: fixed; inset: 0; z-index: 400; background: rgba(26, 24, 22, 0.35); display: grid; place-items: center; }
-.hotkeys { width: min(420px, calc(100vw - 48px)); border: 1px solid var(--ink-4); background: var(--bg-card); padding: 22px 26px; box-shadow: var(--shadow-sm); }
-.hk-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 4px; color: var(--ink); font-weight: 500; margin-bottom: 14px; }
+.hotkeys { width: min(420px, calc(100vw - 48px)); border: 1px solid var(--line); background: var(--bg-card); padding: 22px 26px; box-shadow: var(--shadow-sm); }
+.hk-title { font-family: var(--font-cn); font-size: 15px; letter-spacing: 0.04em; color: var(--ink); font-weight: 500; margin-bottom: 14px; }
 .hk-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; align-items: baseline; }
 .hk-keys { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 1px; color: var(--accent); white-space: nowrap; }
 .hk-desc { font-size: 12px; letter-spacing: 1px; color: var(--ink-2); }
-.hk-foot { margin-top: 14px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--ink-3); text-align: right; }
+.hk-foot { margin-top: 14px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; color: var(--ink-3); text-align: right; }
 
 .hk-enter-active, .hk-leave-active { transition: opacity 0.2s ease; }
 .hk-enter-from, .hk-leave-to { opacity: 0; }

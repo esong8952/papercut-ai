@@ -139,11 +139,9 @@ async function exportShareCard() {
     <div class="gp-actions">
       <button class="act" @click="lab.randomClassic()">随机灵感</button>
       <button class="act" @click="lab.reset()">还原老样</button>
-    </div>
-    <div class="gp-actions">
       <button class="act ghost" @click="exportSvg">导出 SVG</button>
       <button class="act ghost" @click="exportJson">导出语法 JSON</button>
-      <button class="act ghost" :disabled="sharing" @click="exportShareCard">
+      <button class="act ghost span-2" :disabled="sharing" @click="exportShareCard">
         {{ sharing ? '生成中…' : '生成分享卡' }}
       </button>
     </div>
@@ -157,40 +155,62 @@ async function exportShareCard() {
 </template>
 
 <style scoped>
-.grammar-panel { border: 1px solid var(--ink-4); background: var(--bg-card); padding: 20px; display: flex; flex-direction: column; }
-.gp-title { font-family: var(--font-cn); font-size: 16px; letter-spacing: 4px; color: var(--ink); display: flex; align-items: center; gap: 10px; }
-.gp-title::after { content: ""; flex: 1; height: 1px; background: var(--ink-4); }
-.gp-sub { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; margin: 6px 0 14px; }
+/* 冷调展陈：面板不画框；评语靠左侧竖线区分等级，朱砂只给忌用 */
+.grammar-panel { display: flex; flex-direction: column; }
+.gp-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-h2); line-height: var(--lh-h2);
+  font-weight: 600; color: var(--ink);
+}
+.gp-sub {
+  font-family: var(--font-mono); font-size: var(--fs-label);
+  letter-spacing: 0.08em; color: var(--ink-3); text-transform: uppercase;
+  margin: 4px 0 24px;
+}
 
-.verdict-list { display: flex; flex-direction: column; gap: 8px; min-height: 200px; }
-.verdict { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--ink-4); background: var(--bg); padding: 10px 12px; }
-.vt { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
-.vn { margin-top: 3px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); letter-spacing: 0.5px; min-height: 21px; }
+.verdict-list { display: flex; flex-direction: column; gap: 20px; min-height: 200px; }
+.verdict {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding-left: 12px; border-left: 2px solid transparent;
+}
+.vt {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-3);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.vn { margin-top: 6px; font-size: 14px; line-height: 1.7; color: var(--ink); min-height: 24px; }
 
 /* 打字机光标 */
 .caret { display: inline-block; width: 7px; height: 13px; margin-left: 1px; vertical-align: -2px; background: currentColor; opacity: 0.6; animation: caret-blink 0.8s steps(1) infinite; }
 @keyframes caret-blink { 50% { opacity: 0; } }
 
 /* 落款：打完字后淡入 */
-.sig { display: block; margin-top: 4px; text-align: right; font-size: 10px; letter-spacing: 1.5px; color: var(--ink-3); opacity: 0; transition: opacity 0.4s var(--ease-out); }
+.sig { display: block; margin-top: 6px; font-size: 11px; color: var(--ink-3); opacity: 0; transition: opacity 0.4s var(--ease-out); }
 .sig.show { opacity: 1; }
 
-/* 传承人批注锚点 + 气泡（Figma 评论模式，朱砂属判定层） */
-.anchor { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--red); cursor: help; flex: none; }
+/* 传承人批注锚点 + 气泡（规则溯源） */
+.anchor {
+  position: relative; flex: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 1px solid var(--line); color: var(--ink-3);
+  font-family: var(--font-mono); font-size: 9px; font-style: normal;
+  display: grid; place-items: center; cursor: help;
+}
+.anchor::before { content: "i"; }
 .anchor::after { content: ""; position: absolute; inset: -6px; }
 .bubble {
   position: absolute;
   right: -8px;
-  top: 14px;
+  top: 20px;
   z-index: 5;
-  width: 190px;
-  padding: 9px 11px;
-  background: var(--bg-card);
-  border: 1px solid var(--ink);
+  width: 220px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
-  font-family: var(--font-cn);
-  font-size: 11px;
-  letter-spacing: 0.5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ink-2);
   text-transform: none;
@@ -200,48 +220,45 @@ async function exportShareCard() {
   transition: all 0.22s var(--ease-out);
 }
 .anchor:hover .bubble, .anchor:focus-visible .bubble { opacity: 1; transform: translateY(0); }
-.bubble b { font-weight: 500; letter-spacing: 1px; }
-.bubble b.classic { color: var(--red); }
-.bubble b.rare { color: var(--accent); }
-.bubble b.avoid { color: var(--red-d); }
-.bubble em { display: block; font-style: normal; margin-top: 5px; color: var(--ink); }
-.bubble u { display: block; margin-top: 5px; text-decoration: none; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 1px; color: var(--ink-3); text-transform: uppercase; }
+.bubble b { font-weight: 600; }
+.bubble b.classic { color: var(--ink); }
+.bubble b.rare { color: var(--ink-2); }
+.bubble b.avoid { color: var(--red); }
+.bubble em { display: block; font-style: normal; margin-top: 6px; color: var(--ink); }
+.bubble u { display: block; margin-top: 6px; text-decoration: none; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; color: var(--ink-3); text-transform: uppercase; }
 
-/* 三等级视觉规范：classic 墨框朱砂勾；rare 靛蓝虚线（设计规范批准的例外）；avoid 朱砂实线+微倾斜警示 */
-.verdict.classic { border-color: var(--ink); }
-.verdict.classic .vt { color: var(--red); }
-.verdict.rare { border: 1px dashed var(--accent); }
-.verdict.rare .vt { color: var(--accent); }
-.verdict.rare .anchor { background: var(--accent); }
-.verdict.avoid { border-style: solid; border-color: var(--red-d); background: var(--red-tint); transform: rotate(-0.6deg); }
-.verdict.avoid .vt { color: var(--red-d); }
+/* 三等级：classic / rare 用墨色，只有 avoid 用朱砂 */
+.verdict.avoid { border-left-color: var(--red); }
+.verdict.avoid .vt { color: var(--red); }
 .verdict.avoid .vn { color: var(--ink); }
 
 .verdict-enter-active { transition: all 0.35s var(--ease-out); transition-delay: calc(var(--i) * 350ms); }
 .verdict-enter-from { opacity: 0; transform: translateY(6px); }
 .verdict-leave-active { display: none; }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* 落章瞬间卡片微震动（时序对齐 SealStamp 盖下的一拍） */
-  .verdict.avoid { animation: card-thud 0.28s ease-out calc(var(--i) * 350ms + 500ms) both; }
+.gp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
+.act {
+  height: 36px; padding: 0 12px;
+  font-family: var(--font-sans); font-size: 13px; color: var(--ink);
+  background: none; border: 1px solid var(--line); border-radius: var(--radius);
+  cursor: pointer; white-space: nowrap;
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
-@keyframes card-thud {
-  0%, 100% { translate: 0 0; }
-  30% { translate: -2.5px 1px; }
-  60% { translate: 2px -1px; }
-}
-
-.gp-actions { display: flex; gap: 8px; margin-top: 12px; }
-.act { flex: 1; padding: 9px 0; font-family: var(--font-cn); font-size: 13px; letter-spacing: 3px; color: var(--ink); background: var(--bg); border: 1px solid var(--ink); cursor: pointer; transition: all 0.25s var(--ease-out); }
-.act:hover { background: var(--ink); color: var(--bg); }
-.act.ghost { border-color: var(--ink-4); color: var(--ink-2); letter-spacing: 1.5px; }
-.act.ghost:hover { border-color: var(--ink); background: var(--bg); color: var(--ink); }
+.act:hover { border-color: var(--ink); background: var(--surface); }
+.act:active { transform: scale(0.98); }
+.act.ghost { color: var(--ink-2); }
+.act.span-2 { grid-column: 1 / -1; }
 .act:disabled { opacity: 0.5; cursor: wait; }
-.gp-error { margin-top: 8px; font-size: 11px; letter-spacing: 1px; color: var(--red-d); }
+.gp-error { margin-top: 8px; font-size: 12px; color: var(--red); }
 
-.gp-count { margin-top: auto; padding: 16px 0 0; font-size: 12px; letter-spacing: 1px; color: var(--ink-3); background: none; border: none; text-align: left; cursor: pointer; font-family: inherit; transition: color 0.2s; }
+.gp-count {
+  margin-top: 24px; padding: 16px 0 0; width: 100%;
+  border: none; border-top: 1px solid var(--line);
+  font-family: inherit; font-size: var(--fs-small); color: var(--ink-3);
+  text-align: left; background: none; cursor: pointer;
+  transition: color 0.2s;
+}
 .gp-count:hover { color: var(--ink); }
-.gp-count:hover .gc-en { color: var(--accent); }
-.gp-count b { font-family: var(--font-mono); font-size: 15px; color: var(--accent); font-weight: 500; }
-.gc-en { display: block; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 2px; margin-top: 3px; text-transform: uppercase; }
+.gp-count b { font-family: var(--font-mono); font-size: 15px; color: var(--ink); font-weight: 500; }
+.gc-en { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; margin-top: 4px; text-transform: uppercase; }
 </style>

@@ -19,17 +19,17 @@ const DPR = 2
 const M = 88
 
 const COLOR = {
-  paper: '#F4F3ED',
-  card: '#FBFAF6',
-  ink: '#161511',
-  ink2: '#4B463B',
-  ink3: '#8B8474',
-  ink4: '#D9D6C9',
-  accent: '#2B5C8F',
+  paper: '#F4F5F6',
+  card: '#FCFDFD',
+  ink: '#14161A',
+  ink2: '#4A4F57',
+  ink3: '#7B828C',
+  ink4: '#B9BEC6',
+  accent: '#14161A',
   red: '#C23720',
 } as const
 
-const FONT_CN = '"Noto Serif SC", "Source Han Serif CN", "STSong", "SimSun", serif'
+const FONT_CN = '"Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif'
 const FONT_MONO = '"IBM Plex Mono", "SFMono-Regular", Consolas, "Courier New", monospace'
 
 /* ── 文案（与关于页 / 申报书口径一致，此处为纸面精简版） ── */

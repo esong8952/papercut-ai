@@ -1,96 +1,128 @@
 /* ============================================================
-   乐清细纹刻纸 — Design Token System
-   "纸墨朱砂" 美学方向（对齐纹样语法实验室概念原型）
-   颜色语义铁律：靛蓝只用于数据层，朱砂只用于判定层
+   乐清细纹刻纸 — Design Tokens
+   方向：冷调展陈（2026-12-11 重构）
+   - 冷灰白 + 石色中性色；暖纸底与靛蓝数据色退役
+   - 唯一强调色是朱砂，只用于判定层（印章 / 违例 / 忌用）
+   - 数据层用墨色中性色，不再用彩色
+   - 形状全站统一 2px 圆角，不用胶囊、不用大圆角卡片
+   - 字体：Noto Sans SC Variable 承担标题与正文，IBM Plex Mono 承担数据与标签
    ============================================================ */
 
 :root {
-  /* ── 背景色系（暖纸基底）── */
-  --bg:           #F4F3ED;    /* 主背景：纸底 */
-  --bg-2:         #E9E6DB;    /* 二级背景：纸深 */
-  --bg-3:         #DFDBCD;    /* 三级背景 */
-  --bg-card:      #FBFAF4;    /* 卡片：暖纸白 */
-  --bg-card-h:    #F7F5EC;    /* 卡片 hover */
+  /* ── 背景（冷灰白阶）── */
+  --bg:        #F4F5F6;   /* 页面底 */
+  --bg-2:      #ECEEF0;   /* 次级面 */
+  --bg-3:      #E3E6E9;   /* 三级面 / 分隔块 */
+  --surface:   #FCFDFD;   /* 承载面（近白，非纯白） */
+  --surface-h: #F6F7F8;   /* 承载面 hover */
 
-  /* ── 文字色系（墨色阶梯）── */
-  --ink:          #161511;    /* 主文字：墨 */
-  --ink-2:        #4B463B;    /* 二级文字：淡墨 */
-  --ink-3:        #8B8474;    /* 三级文字：灰墨 */
-  --ink-4:        #CFC9B8;    /* 四级文字/暗线 */
+  /* ── 墨色阶（文字与线）── */
+  --ink:    #14161A;      /* 主文字 */
+  --ink-2:  #4A4F57;      /* 二级文字 */
+  --ink-3:  #7B828C;      /* 三级文字 / 辅助说明 */
+  --ink-4:  #B9BEC6;      /* 四级 / 禁用 */
 
-  /* ── 强调色（靛蓝 = 数据 / 标注层专用）── */
-  --accent:       #2B5C8F;    /* 靛蓝：语法标签、统计数字、导出格式 */
-  --accent-l:     #4878AB;    /* 亮靛蓝 */
-  --accent-d:     #1E4368;    /* 暗靛蓝 */
-  --accent-dim:   rgba(43,92,143,0.08);   /* 淡靛蓝透明 */
+  /* ── 线 ── */
+  --line:   rgba(20, 22, 26, 0.08);
+  --line-2: rgba(20, 22, 26, 0.04);
 
-  /* ── 朱砂（判定层专用：评语标记 / 激活态 / 印章）── */
-  --red:          #C23720;    /* 朱砂 */
-  --red-d:        #8E2716;    /* 朱砂深 */
-  --red-tint:     rgba(194,55,32,0.07);   /* 朱砂淡底 */
+  /* ── 唯一强调色：朱砂（判定层专用）── */
+  --red:      #C23720;
+  --red-d:    #8E2716;
+  --red-tint: rgba(194, 55, 32, 0.07);
 
-  /* ── Header 色系 ── */
-  --header-bg:    #1C1C1C;    /* Header 背景：墨黑 */
-  --header-bg-d:  #0F0F0F;    /* Header 底：深墨 */
-  --header-br:    rgba(255,255,255,0.08);  /* Header 边框 */
+  /* ── 数据层：中性墨色 ── */
+  --data:   var(--ink);
+  --data-2: var(--ink-2);
 
-  /* ── 画布 ── */
-  --canvas:       #FFFFFF;    /* 画布底色 */
-  --canvas-bdr:   #D4D4D0;    /* 画布边框 */
+  /* ── 兼容旧 token（组件迁移期沿用，语义已变）── */
+  --accent:     var(--ink);                 /* 旧：靛蓝数据色 → 现在是墨色 */
+  --accent-l:   var(--ink-2);
+  --accent-d:   var(--ink);
+  --accent-dim: rgba(20, 22, 26, 0.05);
+  --bg-card:    var(--surface);
+  --bg-card-h:  var(--surface-h);
+  --sep:        var(--line);
+  --sep-2:      var(--line-2);
+  --shadow-gold: 0 0 40px rgba(20, 22, 26, 0.05);
 
-  /* ── 分隔线 / 阴影 ── */
-  --sep:          rgba(0,0,0,0.06);      /* 半透明分隔 */
-  --sep-2:        rgba(0,0,0,0.03);      /* 更淡分隔 */
-  --shadow:       0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
-  --shadow-sm:    0 1px 2px rgba(0,0,0,0.03);
-  --shadow-gold:  0 0 40px rgba(74,85,104,0.06);
+  /* ── 画布（纹样承载面保持纸白，保证红色纹样的对比）── */
+  --canvas:     #FFFFFF;
+  --canvas-bdr: #D9DCE0;
+  /* 纹样描边：画布始终是纸白，描边不能跟随主题变浅（暗色下 --ink 会变亮） */
+  --pattern-ink: #14161A;
 
-  /* ── 字体栈 ──
-     首位为自托管可变字体（@fontsource-variable 注册名带 Variable 后缀，必须显式列出才命中），
-     其后依次退化到系统已装的同族字体，最后才是 SimSun 兜底 */
-  --font-cn:      "Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif CN", "Noto Serif CJK SC", "STSong", "SimSun", serif;
-  --font-en:      "Cormorant Garamond Variable", "Cormorant Garamond", "Playfair Display", "Georgia", serif;
-  --font-ui:      system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono:    "IBM Plex Mono", "SFMono-Regular", Consolas, "Courier New", monospace;
+  /* ── Header ── */
+  --header-bg: rgba(244, 245, 246, 0.92);
+  --header-br: var(--line);
+
+  /* ── 阴影（冷调，不用纯黑）── */
+  --shadow:    0 1px 2px rgba(20, 22, 26, 0.04), 0 8px 24px rgba(20, 22, 26, 0.06);
+  --shadow-sm: 0 1px 2px rgba(20, 22, 26, 0.04);
+
+  /* ── 形状：全站统一 2px ── */
+  --radius:    2px;
+  --radius-sm: 2px;
+
+  /* ── 字体栈（自托管可变字体优先，其后退化到系统同族）── */
+  --font-sans: "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-cn:   var(--font-sans);   /* 兼容旧名 */
+  --font-en:   var(--font-sans);   /* 兼容旧名 */
+  --font-ui:   var(--font-sans);
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Courier New", monospace;
+
+  /* ── 字号阶 ── */
+  --fs-display: 28px;  --lh-display: 34px;
+  --fs-h1:      22px;  --lh-h1:      28px;
+  --fs-h2:      16px;  --lh-h2:      24px;
+  --fs-body:    14px;  --lh-body:    22px;
+  --fs-small:   12px;  --lh-small:   18px;
+  --fs-label:   11px;  --lh-label:   16px;
+
+  /* ── 间距阶 ── */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
 
   /* ── 动效曲线 ── */
-  --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ── 文字缩放 ── */
-  --text-scale:   1;
+  --text-scale: 1;
 }
 
 /* ── 暗色主题 ── */
 [data-theme="dark"] {
-  --bg:           #12110E;
-  --bg-2:         #1A1915;
-  --bg-3:         #24221C;
-  --bg-card:      #1A1915;
-  --bg-card-h:    #222018;
-  --ink:          #E9E6DB;
-  --ink-2:        #A39C8B;
-  --ink-3:        #6B6558;
-  --ink-4:        #3D3A31;
-  --accent:       #5B8BC0;
-  --accent-l:     #7AA5D4;
-  --accent-d:     #3E6B9E;
-  --accent-dim:   rgba(91,139,192,0.1);
-  --red:          #D6543C;
-  --red-d:        #A93A26;
-  --red-tint:     rgba(214,84,60,0.1);
-  --header-bg:    #0A0A0A;
-  --header-bg-d:  #050505;
-  --header-br:    rgba(255,255,255,0.06);
-  --canvas:       #FAFAF8;
-  --canvas-bdr:   #3D3D3D;
-  --sep:          rgba(255,255,255,0.06);
-  --sep-2:        rgba(255,255,255,0.03);
-  --shadow:       0 1px 3px rgba(0,0,0,0.2), 0 4px 16px rgba(0,0,0,0.2);
-  --shadow-sm:    0 1px 2px rgba(0,0,0,0.15);
-  --shadow-gold:  0 0 40px rgba(139,157,181,0.08);
+  --bg:        #0E0F11;
+  --bg-2:      #15171A;
+  --bg-3:      #1D2024;
+  --surface:   #17191C;
+  --surface-h: #1D2024;
+
+  --ink:    #E8EAED;
+  --ink-2:  #A0A6AE;
+  --ink-3:  #6C737D;
+  --ink-4:  #3A3F46;
+
+  --line:   rgba(232, 234, 237, 0.10);
+  --line-2: rgba(232, 234, 237, 0.05);
+
+  --red:      #E0563C;
+  --red-d:    #A93A26;
+  --red-tint: rgba(224, 86, 60, 0.10);
+
+  --accent-dim: rgba(232, 234, 237, 0.06);
+
+  --canvas:     #FAFAF8;
+  --canvas-bdr: #3A3F46;
+
+  --header-bg: rgba(14, 15, 17, 0.92);
+  --header-br: var(--line);
+
+  --shadow:    0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 /* ── 大字模式 ── */
-[data-scale="large"] { --text-scale: 1.25; }
+[data-scale="large"]  { --text-scale: 1.25; }
 [data-scale="xlarge"] { --text-scale: 1.5; }

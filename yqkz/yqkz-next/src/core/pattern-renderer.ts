@@ -258,7 +258,7 @@ export function toSvgString(result: RenderResult, desc?: string): string {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">`,
     desc ? `<desc>${desc}</desc>` : '',
     `<clipPath id="fclip"><circle cx="${center}" cy="${center}" r="${clipRadius}"/></clipPath>`,
-    '<g fill="none" stroke="#161511" stroke-linecap="round" stroke-linejoin="round">',
+    '<g fill="none" stroke="#14161A" stroke-linecap="round" stroke-linejoin="round">',
     open.filter((p) => !p.layer).map(pathEl).join(''),
     layerGroup('frame'),
     layerGroup('mid'),

@@ -222,7 +222,7 @@ onUnmounted(closeCamera)
 .ar-view.lightbox { background: #141210; }
 
 .av-cross { position: fixed; width: 11px; height: 11px; z-index: 4; }
-.av-cross::before, .av-cross::after { content: ""; position: absolute; background: var(--red); }
+.av-cross::before, .av-cross::after { content: ""; position: absolute; background: var(--ink-4); }
 .av-cross::before { left: 5px; top: 0; width: 1px; height: 11px; }
 .av-cross::after { left: 0; top: 5px; width: 11px; height: 1px; }
 .av-cross.c1 { left: 10px; top: 10px; }
@@ -231,8 +231,8 @@ onUnmounted(closeCamera)
 .av-cross.c4 { right: 10px; bottom: 10px; }
 
 .av-head { position: relative; z-index: 3; padding: 26px 24px 8px; text-align: center; }
-.av-title { font-family: var(--font-cn); font-size: 17px; letter-spacing: 8px; text-indent: 8px; color: var(--ink); font-weight: 500; }
-.av-sub { margin-top: 6px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 3px; color: var(--ink-3); text-transform: uppercase; }
+.av-title { font-family: var(--font-cn); font-size: 17px; letter-spacing: 0.04em; color: var(--ink); font-weight: 500; }
+.av-sub { margin-top: 6px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; }
 .lightbox .av-title { color: #fff4e0; }
 .lightbox .av-sub { color: #8a8374; }
 
@@ -248,12 +248,12 @@ onUnmounted(closeCamera)
   gap: 12px; padding-bottom: 42px; text-align: center;
   background: linear-gradient(to top, rgba(10, 9, 8, 0.5), transparent 46%);
 }
-.av-gate-t { font-family: var(--font-cn); font-size: 15px; letter-spacing: 3px; color: #fff4e0; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+.av-gate-t { font-family: var(--font-cn); font-size: 15px; letter-spacing: 0.04em; color: #fff4e0; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 .av-gate-note { max-width: 300px; font-family: var(--font-cn); font-size: 11.5px; line-height: 1.7; color: #cfc7b6; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 
 .av-status {
   position: absolute; left: 0; right: 0; bottom: 14px; z-index: 2; text-align: center;
-  font-family: var(--font-cn); font-size: 12px; letter-spacing: 2px; color: #fff4e0;
+  font-family: var(--font-cn); font-size: 12px; letter-spacing: 0.04em; color: #fff4e0;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); pointer-events: none;
 }
 
@@ -263,8 +263,8 @@ onUnmounted(closeCamera)
 
 .av-modes { display: flex; justify-content: center; margin-top: 10px; }
 .av-tab {
-  padding: 8px 22px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 2px;
-  color: var(--ink-3); background: transparent; border: 1px solid var(--ink-4);
+  padding: 8px 22px; font-family: var(--font-cn); font-size: 12.5px; letter-spacing: 0.04em;
+  color: var(--ink-3); background: transparent; border: 1px solid var(--line);
   cursor: pointer; transition: all 0.25s var(--ease-out);
 }
 .av-tab + .av-tab { border-left: none; }
@@ -274,12 +274,12 @@ onUnmounted(closeCamera)
 
 .av-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 .av-btn {
-  padding: 8px 18px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 2px;
+  padding: 8px 18px; font-family: var(--font-cn); font-size: 12px; letter-spacing: 0.04em;
   color: var(--accent); background: transparent; border: 1px solid var(--accent);
   cursor: pointer; transition: all 0.25s var(--ease-out);
 }
 .av-btn:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
 .av-btn:disabled { opacity: 0.45; cursor: default; }
-.av-btn.primary { padding: 10px 30px; font-size: 13px; color: var(--red); border-color: var(--red); }
-.av-btn.primary:hover:not(:disabled) { background: var(--red); color: var(--bg); }
+.av-btn.primary { padding: 10px 30px; font-size: 13px; color: var(--ink); border-color: var(--ink); }
+.av-btn.primary:hover:not(:disabled) { background: var(--ink); color: var(--surface); }
 </style>

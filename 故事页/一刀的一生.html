@@ -8,9 +8,9 @@
 <script src="lib/ScrollTrigger.min.js"></script>
 <style>
 :root{
-  --paper:#F4F3ED; --ink:#161511; --indigo:#2B5C8F; --red:#C23720;
-  --gray:#8a877e; --line:rgba(22,21,17,.16);
-  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --paper:#F4F5F6; --ink:#14161A; --indigo:#14161A; --red:#C23720;
+  --gray:#7B828C; --line:rgba(20,22,26,.10);
+  --serif:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --mono:"IBM Plex Mono",Consolas,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -167,7 +167,7 @@ function el(tag,attrs,parent){
   return n;
 }
 function inkPath(parent,d,sw,extra){
-  return el("path",Object.assign({d,fill:"none",stroke:"#161511","stroke-width":sw,"stroke-linecap":"round"},extra||{}),parent);
+  return el("path",Object.assign({d,fill:"none",stroke:"#14161A","stroke-width":sw,"stroke-linecap":"round"},extra||{}),parent);
 }
 /* 简版团花（工序页用小号） */
 function miniRosette(g,cx,cy,R,idSuffix){
@@ -212,11 +212,11 @@ function drawSketch(svg,tl){
   el("rect",{x:40,y:40,width:320,height:320,fill:"rgba(255,255,255,.5)",stroke:"rgba(22,21,17,.2)","stroke-width":1},g);
   const sk=el("g",{opacity:.75},g);
   const paths=miniRosette(sk,200,200,130,"sk");
-  paths.forEach(p=>{p.setAttribute("stroke","#8a877e");p.setAttribute("stroke-dasharray","3 4");});
+  paths.forEach(p=>{p.setAttribute("stroke","#7B828C");p.setAttribute("stroke-dasharray","3 4");});
   /* 毛笔杆 */
   const brush=el("g",{transform:"translate(305 95) rotate(40)"},g);
-  el("line",{x1:0,y1:0,x2:0,y2:-90,stroke:"#161511","stroke-width":4},brush);
-  el("path",{d:"M -4 0 Q 0 18 4 0 Z",fill:"#161511"},brush);
+  el("line",{x1:0,y1:0,x2:0,y2:-90,stroke:"#14161A","stroke-width":4},brush);
+  el("path",{d:"M -4 0 Q 0 18 4 0 Z",fill:"#14161A"},brush);
   paths.forEach(p=>{
     const L=p.getTotalLength();
     gsap.set(p,{strokeDashoffset:L,strokeDasharray:L+" "+L});
@@ -236,7 +236,7 @@ function drawPaper(svg,tl){
     layers.push(r);
   }
   const cap=el("text",{x:200,y:330,"text-anchor":"middle","font-size":13,
-    fill:"#8a877e","letter-spacing":"4"},g);
+    fill:"#7B828C","letter-spacing":"4"},g);
   cap.textContent="上等宣纸 × 十余层";
   cap.style.fontFamily="var(--mono)";
   layers.forEach((r,i)=>{
@@ -254,7 +254,7 @@ function drawFix(svg,tl){
   [[95,158],[305,158],[95,262],[305,262],[200,210]].forEach(([x,y])=>{
     waxes.push(el("circle",{cx:x,cy:y,r:7,fill:"#C23720",opacity:.85},g));
   });
-  const cap=el("text",{x:200,y:330,"text-anchor":"middle","font-size":13,fill:"#8a877e","letter-spacing":"4"},g);
+  const cap=el("text",{x:200,y:330,"text-anchor":"middle","font-size":13,fill:"#7B828C","letter-spacing":"4"},g);
   cap.textContent="蜡定四角 · 不得错半毫米";
   cap.style.fontFamily="var(--mono)";
   tl.from(stack,{y:-120,opacity:0,duration:.6,ease:"power2.out"},0);
@@ -300,7 +300,7 @@ function drawLift(svg,tl){
     paths.forEach(p=>p.setAttribute("stroke-width",Math.max(.5,parseFloat(p.getAttribute("stroke-width"))*.8)));
     copies.push(g);
   }
-  const cap=el("text",{x:200,y:388,"text-anchor":"middle","font-size":13,fill:"#8a877e","letter-spacing":"4"},svg);
+  const cap=el("text",{x:200,y:388,"text-anchor":"middle","font-size":13,fill:"#7B828C","letter-spacing":"4"},svg);
   cap.textContent="一刀刻透 · 一次揭出十余幅";
   cap.style.fontFamily="var(--mono)";
   copies.forEach((g,i)=>{
@@ -312,7 +312,7 @@ function drawLift(svg,tl){
 }
 /* 陆 · 装裱：染朱砂 + 装框 */
 function drawMount(svg,tl){
-  const frame=el("rect",{x:36,y:36,width:328,height:328,fill:"none",stroke:"#161511","stroke-width":3,opacity:0},svg);
+  const frame=el("rect",{x:36,y:36,width:328,height:328,fill:"none",stroke:"#14161A","stroke-width":3,opacity:0},svg);
   const frame2=el("rect",{x:50,y:50,width:300,height:300,fill:"none",stroke:"rgba(22,21,17,.3)","stroke-width":1,opacity:0},svg);
   const g=el("g",{},svg);
   const paths=miniRosette(g,200,200,128,"mt");

@@ -59,25 +59,55 @@ const usedSlot = computed(() => {
 </template>
 
 <style scoped>
-.lib-panel { border: 1px solid var(--ink-4); background: var(--bg-card); padding: 20px; }
-.lib-title { font-family: var(--font-cn); font-size: 16px; letter-spacing: 4px; color: var(--ink); display: flex; align-items: center; gap: 10px; }
-.lib-title::after { content: ""; flex: 1; height: 1px; background: var(--ink-4); }
-.lib-sub { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; margin: 6px 0 14px; }
+/* 冷调展陈：面板不画框，靠留白与字重分层；圈层与选中态用墨色，朱砂只留给判定 */
+.lib-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-h2); line-height: var(--lh-h2);
+  font-weight: 600; color: var(--ink);
+}
+.lib-sub {
+  font-family: var(--font-mono); font-size: var(--fs-label);
+  letter-spacing: 0.08em; color: var(--ink-3); text-transform: uppercase;
+  margin: 4px 0 20px;
+}
 
-.slot-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
-.slot-tab { flex: 1; padding: 7px 0; font-family: var(--font-cn); font-size: 13px; letter-spacing: 2px; color: var(--ink-2); border: 1px solid var(--ink-4); background: var(--bg); cursor: pointer; transition: all 0.25s var(--ease-out); }
-.slot-tab:hover { border-color: var(--ink); color: var(--ink); }
-.slot-tab.active { border-color: var(--red); color: var(--red); background: var(--red-tint); }
+.slot-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.slot-tab {
+  position: relative; flex: 1; padding: 8px 0 10px;
+  font-family: var(--font-sans); font-size: 13px; color: var(--ink-3);
+  background: none; cursor: pointer;
+  transition: color 0.2s var(--ease-out);
+}
+.slot-tab:hover { color: var(--ink); }
+.slot-tab.active { color: var(--ink); font-weight: 600; }
+.slot-tab.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 2px; background: var(--ink);
+}
 
-.lib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.tile { position: relative; border: 1px solid var(--ink-4); background: var(--bg); padding: 10px 6px 8px; cursor: pointer; text-align: center; color: var(--ink); transition: transform 0.25s var(--ease-out), border-color 0.25s, box-shadow 0.25s; }
-.tile:hover { transform: translateY(-3px); border-color: var(--ink); box-shadow: 0 6px 18px rgba(22, 21, 17, 0.08); }
-.tile.used { border-color: var(--red); }
-.tile svg { width: 44px; height: 44px; display: block; margin: 0 auto 6px; overflow: visible; }
-.tn { font-size: 12.5px; font-weight: 500; letter-spacing: 1px; color: var(--ink); display: block; }
-.ta { font-family: var(--font-mono); font-size: 8px; letter-spacing: 1.5px; color: var(--ink-3); text-transform: uppercase; display: block; margin-top: 2px; }
-.badge { position: absolute; top: -1px; right: -1px; width: 20px; height: 20px; background: var(--red); color: #fff; font-size: 10px; font-family: var(--font-cn); display: grid; place-items: center; }
+.lib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.tile {
+  position: relative; padding: 14px 6px 12px;
+  text-align: center; color: var(--ink-2);
+  background: none; border: none; border-radius: var(--radius); cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+.tile:hover { background: var(--bg-2); color: var(--ink); }
+.tile:active { transform: scale(0.98); }
+.tile.used { color: var(--ink); }
+.tile svg { width: 40px; height: 40px; display: block; margin: 0 auto 8px; overflow: visible; }
+.tn { font-size: 13px; font-weight: 500; color: inherit; display: block; }
+.ta {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em;
+  color: var(--ink-3); text-transform: uppercase; display: block; margin-top: 2px;
+}
+.badge {
+  position: absolute; top: 6px; right: 6px;
+  min-width: 18px; height: 18px; padding: 0 4px;
+  background: var(--ink); color: var(--surface);
+  font-size: 10px; display: grid; place-items: center; border-radius: var(--radius);
+}
 
-.lib-hint { margin-top: 14px; font-size: 12px; color: var(--ink-3); letter-spacing: 1px; }
-.lib-hint b { color: var(--red); font-weight: 500; }
+.lib-hint { margin-top: 16px; font-size: var(--fs-small); color: var(--ink-3); }
+.lib-hint b { color: var(--ink); font-weight: 600; }
 </style>
