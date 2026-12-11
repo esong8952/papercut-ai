@@ -8,7 +8,7 @@ const { t, locale } = useI18n()
 const router = useRouter()
 
 const navItems = [
-  { page: 'lab', key: 'lab', path: '/' },
+  { page: 'lab', key: 'lab', path: '/lab' },
   { page: 'repaint', key: 'repaint', path: '/repaint' },
   { page: 'compare', key: 'compare', path: '/compare' },
   { page: 'story', key: 'story', path: '/story/' },

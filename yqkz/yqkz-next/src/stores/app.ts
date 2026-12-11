@@ -5,7 +5,7 @@ import type { ThemeMode } from '@/types/editor'
 export const useAppStore = defineStore('app', () => {
   const currentPage = ref('home')
   const theme = ref<ThemeMode>(
-    (localStorage.getItem('yqkz-theme') as ThemeMode) || 'auto'
+    (localStorage.getItem('yqkz-theme') as ThemeMode) || 'light'
   )
   const locale = ref(localStorage.getItem('yqkz-locale') || 'zh-CN')
   const textScale = ref(localStorage.getItem('yqkz-text-scale') || 'normal')

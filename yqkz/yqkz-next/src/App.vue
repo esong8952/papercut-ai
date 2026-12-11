@@ -45,14 +45,17 @@ onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 watch(() => route.name, (name) => {
-  app.currentPage = (name as string) || 'lab'
-  document.title = `${getPageTitle(name as string)} · 乐清细纹刻纸`
+  app.currentPage = (name as string) || 'stage'
+  document.title = name === 'stage'
+    ? '乐清细纹刻纸'
+    : `${getPageTitle(name as string)} · 乐清细纹刻纸`
 }, { immediate: true })
 
 function getPageTitle(name: string): string {
   const map: Record<string, string> = {
     lab: '纹样语法实验室', repaint: 'AI 转绘',
     compare: '成果对比', about: '关于', hand: '掌上观纹',
+    stage: '暗场展厅',
   }
   return map[name] || '纹样语法实验室'
 }

@@ -121,7 +121,7 @@ watch(
 }
 
 .rv-result { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; }
-.rv-result img { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #fff; border: 1px solid var(--line); }
+.rv-result img { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: var(--canvas); border: 1px solid var(--line); }
 
 /* 语法标注条：圈层构成走靛蓝数据语义，判定章走朱砂 */
 .rv-tags { margin-top: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }

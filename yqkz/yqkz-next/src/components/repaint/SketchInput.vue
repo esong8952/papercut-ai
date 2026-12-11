@@ -205,7 +205,7 @@ onMounted(() => {
 .tb.active { border-color: var(--ink); color: var(--ink); background: var(--bg-2); }
 .tb:disabled { opacity: 0.35; cursor: not-allowed; }
 
-.board { position: relative; aspect-ratio: 1; background: #fff; border: 1px solid var(--line); }
+.board { position: relative; aspect-ratio: 1; background: var(--canvas); border: 1px solid var(--line); }
 .board canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
 .guides { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .guides line, .guides circle { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 6; opacity: 0.3; fill: none; }
