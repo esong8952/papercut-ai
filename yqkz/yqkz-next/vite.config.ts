@@ -43,6 +43,8 @@ function storyDevPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // GitHub Pages 部署在 /<仓库名>/ 子路径下，由工作流注入 VITE_BASE；本地与 Vercel 保持 '/'
+  base: process.env.VITE_BASE || '/',
   plugins: [vue(), UnoCSS(), storyDevPlugin()],
   resolve: {
     alias: {

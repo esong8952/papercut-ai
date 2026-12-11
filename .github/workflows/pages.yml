@@ -1,0 +1,58 @@
+name: Deploy to GitHub Pages
+
+# 线上版本 = 冲击力版分支（首页暗场叙事 + 其余页面浅色）
+on:
+  push:
+    branches: ['前端重构-冲击力版-20261211']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: yqkz/yqkz-next/package-lock.json
+
+      - name: Install
+        working-directory: yqkz/yqkz-next
+        run: npm ci
+
+      - name: Build
+        working-directory: yqkz/yqkz-next
+        env:
+          # Pages 部署在 /<仓库名>/ 子路径下
+          VITE_BASE: /papercut-ai/
+        run: npm run build
+
+      - name: Add story pages
+        run: |
+          mkdir -p yqkz/yqkz-next/dist/story
+          cp -r 故事页/. yqkz/yqkz-next/dist/story/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: yqkz/yqkz-next/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
