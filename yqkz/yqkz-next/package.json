@@ -8,8 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "postbuild": "node scripts/sync-legacy.mjs",
+    "build": "vue-tsc -b && vite build && node scripts/sync-legacy.mjs",
     "test": "vitest run",
     "preview": "vite preview"
   },
